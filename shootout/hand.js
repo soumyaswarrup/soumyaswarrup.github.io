@@ -35,11 +35,40 @@ export class HandFinder {
     this.canvas = document.createElement('canvas');
     this.canvas.width = this.canvas.height = size;
     this.ctx = this.canvas.getContext('2d');
+    this.lightCanvas = document.createElement('canvas');
+    this.lightCanvas.width = 32;
+    this.lightCanvas.height = 18;
+    this.lightCtx = this.lightCanvas.getContext('2d', { willReadFrequently: true });
+    this.lightLevel = null;
+    this.lightFrames = 0;
     this.roi = null; // { x, y, s } in video pixels
     this.misses = 0;
     this.searchIndex = 0;
     this.windowsKey = '';
     this.windows = [];
+  }
+
+  updateLight(video) {
+    this.lightFrames += 1;
+    if (this.lightLevel !== null && this.lightFrames % 6 !== 1) return;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh || !this.lightCtx) return;
+    this.lightCtx.drawImage(video, 0, 0, this.lightCanvas.width, this.lightCanvas.height);
+    const pixels = this.lightCtx.getImageData(0, 0, this.lightCanvas.width, this.lightCanvas.height).data;
+    let total = 0, count = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      total += (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) / 255;
+      count += 1;
+    }
+    const measured = count ? total / count : 0.45;
+    this.lightLevel = this.lightLevel === null ? measured : this.lightLevel * 0.75 + measured * 0.25;
+  }
+
+  imageFilter() {
+    const light = this.lightLevel === null ? 0.45 : this.lightLevel;
+    const brightness = Math.max(1, Math.min(1.8, 0.48 / Math.max(light, 0.27)));
+    const contrast = light < 0.30 ? 1.18 : light < 0.42 ? 1.08 : 1;
+    return `brightness(${brightness.toFixed(2)}) contrast(${contrast.toFixed(2)})`;
   }
 
   buildWindows(vw, vh) {
@@ -76,7 +105,11 @@ export class HandFinder {
     this.buildWindows(vw, vh);
     const win = this.roi || this.windows[this.searchIndex++ % this.windows.length];
     const size = this.canvas.width;
+    this.updateLight(video);
+    this.ctx.save();
+    this.ctx.filter = this.imageFilter();
     this.ctx.drawImage(video, win.x, win.y, win.s, win.s, 0, 0, size, size);
+    this.ctx.restore();
     const result = this.tracker.detect(this.canvas);
     const local = result.landmarks && result.landmarks[0];
     const world = result.worldLandmarks && result.worldLandmarks[0];
