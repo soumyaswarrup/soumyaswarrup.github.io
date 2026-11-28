@@ -607,8 +607,8 @@ const zone = { set: false, cx: 0.5, cy: 0.5, hw: 0.2, hh: 0.26 };
 const reach = () => (easy ? 0.15 : 0.26); // easy aim: a small hand movement covers the whole screen
 const DWELL_MS = 750;
 let dwellCard = null, dwellStart = 0;
-// Laptop webcams cut the hand off near the bottom of the frame (desk, keyboard),
-// so the aim area must never reach down there. Its bottom edge stays above SAFE_BOTTOM.
+// Keep the lower part of the camera view available for seated players.
+// A small safety margin remains at the frame edge, where the wrist can disappear.
 const SAFE_TOP = 0.04, SAFE_BOTTOM = 0.94;
 const DOWN_GAIN = 1.4; // pointing down foreshortens the finger, so downward moves count extra
 let handLow = false;
