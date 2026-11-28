@@ -607,9 +607,9 @@ const zone = { set: false, cx: 0.5, cy: 0.5, hw: 0.2, hh: 0.26 };
 const reach = () => (easy ? 0.15 : 0.26); // easy aim: a small hand movement covers the whole screen
 const DWELL_MS = 750;
 let dwellCard = null, dwellStart = 0;
-// Laptop webcams cut the hand off near the bottom of the frame (desk, keyboard),
-// so the aim area must never reach down there. Its bottom edge stays above SAFE_BOTTOM.
-const SAFE_TOP = 0.06, SAFE_BOTTOM = 0.74;
+// Keep the lower part of the camera view available for seated players.
+// A small safety margin remains at the frame edge, where the wrist can disappear.
+const SAFE_TOP = 0.04, SAFE_BOTTOM = 0.94;
 const DOWN_GAIN = 1.4; // pointing down foreshortens the finger, so downward moves count extra
 let handLow = false;
 function handToScreen(px, py) {
@@ -629,7 +629,7 @@ function handToScreen(px, py) {
   if (nx > 1) { zone.cx += (nx - 1) * 2 * zone.hw; nx = 1; }
   if (ny < 0) { zone.cy = Math.max(SAFE_TOP + zone.hh, zone.cy + ny * 2 * zone.hh); ny = 0; }
   if (ny > 1) ny = 1; // never drag the area further down: just pin to the bottom row
-  handLow = py > SAFE_BOTTOM + 0.08;
+  handLow = py > SAFE_BOTTOM + 0.04;
   return [nx, ny];
 }
 // The aim area, drawn on the camera preview so players can see where to keep their hand.
@@ -748,7 +748,11 @@ function trackHand(now) {
       aimHistory.length = 0;
     }
     if (gone > 4000) zone.set = false; // keep the aim area through short dropouts
-    if (gone > 500) setStatus('idle', 'No hand seen. Hold a finger gun up where the camera box can see it.');
+    if (gone > 500) {
+      const dim = finder.lightLevel !== null && finder.lightLevel < 0.24;
+      if (dim) setStatus('dim', 'Low light detected. Visibility boost is on; face a light and keep your hand in view.', 'error');
+      else setStatus('idle', 'No hand seen. Hold a finger gun up where the camera box can see it.');
+    }
     checks(false, false, false); motion.length = 0;
     debug(null);
     return;
@@ -804,14 +808,14 @@ function trackHand(now) {
   } else { dwellCard = null; laser.classList.remove('dwell'); }
   checks(true, pointing, now - firedFlash < 350);
 
-  if (handLow) setStatus('low', 'Hand too low for the camera. Raise it a little: chest height reaches the bottom row.', 'error');
+  if (handLow) setStatus('low', 'Hand near the bottom edge. Keep your wrist and fingers inside the camera view.', 'error');
   else if (pointing) setStatus(easy ? 'aimE' : 'aim', easy ? 'Aiming. Hold on a target until the ring fills, or flick to fire.' : 'Aiming. Flick your hand sideways or tilt the gun to fire.', 'live');
   else setStatus('hand', easy ? 'Hand found. Move it to aim and hold on a target to fire. A finger gun is steadier.' : 'Hand found. Make a finger gun: index finger out, other fingers curled.', 'live');
   debug(a);
 }
 function debug(a) {
   if (debugEl.hidden) return;
-  debugEl.textContent = `fps ${fps} ${usingCPU ? 'CPU' : 'GPU'}  video ${video.videoWidth}x${video.videoHeight}\n` +
+  debugEl.textContent = `fps ${fps} ${usingCPU ? 'CPU' : 'GPU'}  video ${video.videoWidth}x${video.videoHeight}  light ${finder && finder.lightLevel !== null ? finder.lightLevel.toFixed(2) : '—'}\n` +
     (a ? `gun ${trigger.isGun ? 'yes' : 'no'}  armed ${trigger.armed ? 'yes' : 'no'}\nindex ${a.index.toFixed(2)}  others ${a.others.map((v) => v.toFixed(2)).join(' ')}\nthumb ${a.thumb.toFixed(2)}  peak ${trigger.peak.toFixed(2)}  shots ${window.__shots || 0}` : 'no hand');
 }
 
