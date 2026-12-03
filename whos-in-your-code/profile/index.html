@@ -5,6 +5,10 @@
 <meta name="description" content="Check in with your GitHub username. We X-ray every repo you pushed in 2026, give you a security personality, and print your boarding pass.">
 <meta property="og:title" content="Secure Coder Wrapped 2026">
 <meta property="og:description" content="Is your code cleared for takeoff? Check in with your GitHub username and get your security boarding pass.">
+<meta property="og:image" content="https://soumyaswarrup.github.io/whos-in-your-code/profile/art/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://soumyaswarrup.github.io/whos-in-your-code/profile/art/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -222,6 +226,20 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
 .top nav a[aria-current]{background:#1b2c5e;color:var(--text)}
 .top nav a:hover{color:var(--text)}
 [hidden]{display:none!important}
+.hero{background:linear-gradient(90deg,rgba(12,22,49,.96) 0%,rgba(12,22,49,.9) 48%,rgba(12,22,49,.7) 100%),url(art/hero.webp) center 60%/cover}
+.archimg{width:120px;height:120px;border-radius:20px;object-fit:cover;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.08),0 14px 30px -12px rgba(0,0,0,.7)}
+.rare{font-size:15px;font-weight:700;margin:6px 0 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pg{background:#0a1228;border:1px solid #1d2b57;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pg img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pg div{padding:14px 16px 16px}
+.pg h3{margin:0 0 4px;font-size:18px;font-stretch:112%;font-weight:900;color:var(--ac)}
+.pg h3 span{font-size:12px;font-stretch:100%;background:var(--ac);color:#0c1631;padding:3px 7px;border-radius:6px;vertical-align:3px;margin-left:6px}
+.pg p{margin:0;font-size:14.5px;color:var(--dim)}
+.pg small{display:block;margin-top:8px;font-size:13px;font-weight:800;color:var(--text)}
+.pg.me{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.lihint{margin-top:12px;font-size:14px;color:var(--dim);background:#0a1228;border:1px dashed #2a3a6e;border-radius:12px;padding:10px 14px}
+.lihint b{color:var(--text)}
 form.u{margin-top:28px}
 .live{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px;font-size:14px;color:var(--dim)}
 .live b{color:var(--text);font-size:16px;font-variant-numeric:tabular-nums}
@@ -354,8 +372,9 @@ a.brow:hover{background:#0b1430}
       <div class="tag" id="tag"><div class="g x" id="grade">?</div><div class="s" id="score"></div></div>
       <div class="vtext">
         <h2 class="x" id="rname"></h2>
-        <div class="arch"><canvas id="emb" width="128" height="128" aria-hidden="true"></canvas><div><div class="x" id="archT"></div></div></div>
+        <div class="arch"><img id="archImg" class="archimg" alt=""><div><div class="x" id="archT"></div></div></div>
         <p id="archL"></p>
+        <p class="rare" id="rare"></p>
         <div class="statusrow"><span class="spill" id="spill"></span><span class="pct" id="pct"></span><span class="glow" id="glow"></span></div>
         <div class="meta" id="rmeta"></div>
         <div class="acts">
@@ -384,7 +403,9 @@ a.brow:hover{background:#0b1430}
     </div>
     <div class="share">
       <h3 class="x">Your Secure Coder Wrapped</h3>
-      <p>Your boarding pass is the last card. Share it, or the whole set, and tag a friend to duel.</p>
+      <p>Post the whole thing as a LinkedIn carousel, or share single cards. Your boarding pass is the last one.</p>
+      <div class="row" style="margin:0 0 14px"><button class="btn solid" type="button" id="pdfBtn">Download PDF for LinkedIn</button></div>
+      <div class="lihint" id="pdfTip" hidden>On LinkedIn: <b>Start a post</b>, tap <b>+</b>, choose <b>Add a document</b>, upload the PDF and give it a title. It shows up as a swipeable carousel.</div>
       <div class="caption" id="caption"></div>
       <div class="row">
         <button class="btn solid" type="button" id="copyCap">Copy caption</button>
@@ -448,6 +469,12 @@ a.brow:hover{background:#0b1430}
 </div></section>
 
 <section class="sec dark" style="padding-top:0"><div class="w">
+  <h2 class="x">Twelve security personalities. Which one are you?</h2>
+  <p class="sub">Every coder who checks in gets one, picked from what stands out most in their year.</p>
+  <div class="gallery" id="gallery"></div>
+</div></section>
+
+<section class="sec dark" style="padding-top:0"><div class="w">
   <h2 class="x">How your grade is worked out</h2>
   <div class="how">
     <div><h3>Your 2026 repos</h3><p>We take up to 15 of your own repos pushed this year, newest first. Forks and archived repos are skipped. If you pushed nothing this year, we use your most recent ones.</p></div>
@@ -472,6 +499,7 @@ a.brow:hover{background:#0b1430}
       <button class="btn" type="button" id="pClose">Close</button>
       <button class="btn" type="button" id="pPause">Pause</button>
       <button class="btn" type="button" id="pSound" aria-pressed="true">Sound on</button>
+      <button class="btn" type="button" id="pPdf">PDF</button>
       <span style="flex:1"></span>
       <button class="btn solid" type="button" id="pShare">Share</button>
     </div>
@@ -552,6 +580,18 @@ function star(cx,cy,r,on){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2
 function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function barcode(seed,x0,y0,w,h){let s=hashStr(seed)||1;const rnd=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%1000)/1000};let px=x0;x.fillStyle='#0c1631';while(px<x0+w-8){const bw=2+Math.floor(rnd()*7);x.fillRect(px,y0,bw,h);px+=bw+2+Math.floor(rnd()*6)}}
 
+/* ---------- illustrations ---------- */
+const ART={},FEATHER={};
+const artReady=Promise.all(['locksmith','bot','time','gate','night','ghost','hoarder','accountant','diary','daredevil','minimalist','optimist','contraband','skeleton','attacker','duel','glowup','hero'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{ART[n]=i;r()};i.onerror=()=>r();i.src=`art/${n}.webp`})));
+function feathered(n){if(FEATHER[n])return FEATHER[n];const im=ART[n];if(!im)return null;const c=document.createElement('canvas');c.width=c.height=900;const g=c.getContext('2d');g.drawImage(im,0,0,900,900);
+  g.globalCompositeOperation='destination-in';const r=g.createRadialGradient(450,450,260,450,450,450);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,900,900);return FEATHER[n]=c}
+function art(n,x0,y0,s,o={}){const c=feathered(n);if(!c)return false;const k=o.k??1,ss=s*k;x.save();x.globalAlpha=o.a??1;x.drawImage(c,x0+(s-ss)/2,y0+(s-ss)/2,ss,ss);x.restore();return true}
+function heroBand(h){const im=ART.hero;if(!im)return;const w=1080,ih=w*im.height/im.width,sy=Math.max(0,(ih-h)/2);x.save();x.drawImage(im,0,-sy,w,ih);x.restore();
+  const g=x.createLinearGradient(0,h*.45,0,h);g.addColorStop(0,'rgba(12,22,49,0)');g.addColorStop(1,'#0c1631');x.fillStyle=g;x.fillRect(0,0,w,h+2);x.fillStyle='#0c1631';x.fillRect(0,h,w,1350-h)}
+const ARCH_LIST=[['locksmith','The Locksmith','Locked doors, fresh keys, nothing old rattling around.'],['bot','The Bot Whisperer','Dependabot does the chores; they click merge.'],['time','The Time Traveller','Still carrying bugs from years ago.'],['gate','The Gatekeeper','A security scanner runs on every push.'],['night','The Night Patcher','Writes the security fixes themselves, usually late.'],['ghost','The Ghost','Zero known CVEs in anything they lock.'],['hoarder','The Hoarder','Hundreds of dependencies and counting.'],['accountant','The Accountant','Every version pinned, every lock committed.'],['diary','The Open Diary','Secret-looking files sitting in plain sight.'],['daredevil','The Daredevil','Critical CVEs on board and shipping anyway.'],['minimalist','The Minimalist','Barely any dependencies to check.'],['optimist','The Optimist','Trusts their dependencies. Not all have earned it.']];
+let RARITY={};
+const rarityOf=t=>{const tot=Object.values(RARITY).reduce((a,b)=>a+b,0);return tot>=3&&RARITY[t]?Math.max(1,Math.round(RARITY[t]/tot*100)):null};
+
 /* ---------- personality emblems ---------- */
 function emblem(c,id,cx,cy,s,col){c.save();c.translate(cx,cy);c.scale(s,s);c.fillStyle=col;c.strokeStyle=col;c.lineWidth=10;c.lineCap='round';c.lineJoin='round';const bg='#0c1631';
   const P=()=>c.beginPath();
@@ -578,9 +618,9 @@ function build(){
   const langs=Object.entries(d.languages.byFiles||{}).filter(([l])=>l!=='Other').sort((p,q)=>q[1]-p[1]);
   const scanned=d.repos.filter(r=>!r.error).length;
   const ac=ARCH_COL[d.archetype.id]||'#8fb0ff';
-  add(()=>{screen();circleImg(AV,780,330,170);label('Now checking in',150,'#39e6a8');
-    let y=head('Is your code cleared for takeoff?',640,912,100,{max:3});T('@'+d.user.login,fit('@'+d.user.login,912,64),y+36,{c:'#ffb02e'});
-    para(`${scanned} of your repos are on the belt. Let's see what the X-ray finds.`,38,y+120,880,{c:'#a9b6dc'});foot()});
+  add(()=>{screen();heroBand(620);circleImg(AV,210,610,118);const n='@'+d.user.login;T(n,fit(n,620,64),640,{x:370,c:'#ffb02e'});f(700,28,false);x.fillStyle='#39e6a8';x.fillText('Now checking in',370,580);
+    let y=head('Is your code cleared for takeoff?',850,912,96,{max:3});
+    para(`${scanned} of your repos are on the belt. Let's see what the X-ray finds.`,34,y+30,880,{c:'#a9b6dc',max:2});foot()});
   add(()=>{screen('rgba(57,230,168,.25)');label('Your 2026 on the belt',150);
     const big=a.commits!=null?a.commits:scanned;T(num(cn(big)),fit(num(big),912,300),440);T(a.commits!=null?'commits this year':'repos scanned',fit('commits this year',912,64),530,{c:'#39e6a8'});
     let y=660;langs.slice(0,4).forEach(([l,c])=>{bar(y,l+' files',Math.round(c*ease(K*1.3)),langs[0][1],'#39e6a8');y+=96});
@@ -588,23 +628,27 @@ function build(){
   if(d.deps.packages)add(()=>{screen('rgba(79,134,255,.35)');label('Strangers you let in',150,'#8fb0ff');T(num(cn(d.deps.packages)),fit(num(d.deps.packages),912,300),440,{c:'#8fb0ff'});
     let y=para('open-source packages ride along in your code. Every one written by someone you’ve never met.',40,540,900,{c:'#dfe6ff',w:600});
     const eco=Object.entries(d.deps.ecosystems).sort((p,q)=>q[1]-p[1]);y+=40;eco.slice(0,3).forEach(([e,c])=>{bar(y,e,c,eco[0][1],'#4f86ff');y+=96});foot()});
-  add(()=>{const n=v.advisories;screen(n?'rgba(255,71,102,.35)':'rgba(57,230,168,.3)');label(n?'Contraband found':'Nothing in the bag',150,n?'#ff4766':'#39e6a8');
-    T(num(cn(n)),fit(num(n),912,320),460,{c:n?'#ff4766':'#39e6a8'});T(n===1?'known vulnerability':'known vulnerabilities',fit('known vulnerabilities',912,64),550);
-    if(n){let y=690;const rows=[['Critical',s.CRITICAL,SEV_COL.CRITICAL],['High',s.HIGH,SEV_COL.HIGH],['Medium',s.MEDIUM,SEV_COL.MEDIUM],['Low',s.LOW,SEV_COL.LOW],['Unrated',s.UNKNOWN,SEV_COL.UNKNOWN]].filter(r=>r[1]);const mx=Math.max(...rows.map(r=>r[1]));rows.forEach(r=>{bar(y,r[0],cn(r[1]),mx,r[2]);y+=96})}
-    else para(d.deps.packages?'Nothing known in any package version you lock. Clean bags all year.':'We didn’t find lock files to check. Commit them so you know exactly what ships.',40,690,900,{c:'#dfe6ff'});foot()},s.CRITICAL?'alarm':null);
+  add(()=>{const n=v.advisories;screen(n?'rgba(255,71,102,.35)':'rgba(57,230,168,.3)');label(n?'Contraband found':'Nothing in the bag',110,n?'#ff4766':'#39e6a8');
+    art(n?'contraband':'ghost',290,120,500,{k:.88+.12*ease(K)});
+    T(num(cn(n)),fit(num(n),912,240),820,{c:n?'#ff4766':'#39e6a8'});T(n===1?'known vulnerability':'known vulnerabilities',fit('known vulnerabilities',912,56),895);
+    if(n){let y=985;const rows=[['Critical',s.CRITICAL,SEV_COL.CRITICAL],['High',s.HIGH,SEV_COL.HIGH],['Medium',s.MEDIUM,SEV_COL.MEDIUM],['Low or unrated',s.LOW+s.UNKNOWN,SEV_COL.LOW]].filter(r=>r[1]);const mx=Math.max(...rows.map(r=>r[1]));rows.forEach(r=>{bar(y,r[0],cn(r[1]),mx,r[2]);y+=74})}
+    else para(d.deps.packages?'Nothing known in any package version you lock. Clean bags all year.':'We didn’t find lock files to check. Commit them so you know exactly what ships.',38,990,900,{c:'#dfe6ff'});foot()},s.CRITICAL?'alarm':null);
   const oy=d.oldest&&d.oldest.published?new Date(d.oldest.published):null;
-  if(oy&&oy.getUTCFullYear()<d.year)add(()=>{screen('rgba(178,141,255,.32)');label('The oldest skeleton in your bag',150,'#b28dff');
-    T(String(Math.round(oy.getUTCFullYear()-(1-ease(K))*6)),fit('2018',900,330),480,{c:'#d9c8ff'});
-    let y=para(`You’re still carrying ${d.oldest.key}, a bug the world has known about since ${MONTHS[oy.getUTCMonth()]} ${oy.getUTCFullYear()}.`,42,600,900,{c:'#dfe6ff',w:600});
-    para(`It rides along in ${d.oldest.pkg}${d.oldest.repos&&d.oldest.repos[0]?`, inside ${d.oldest.repos[0]}`:''}.`,38,y+30,900,{c:'#a9b6dc'});belt(0);foot()});
-  add(()=>{screen('rgba(255,176,46,.26)');label('Rated by an attacker',150,'#ffb02e');
-    const st=d.score>=88?1:d.score>=70?2:d.score>=55?3:d.score>=40?4:5;for(let i=0;i<5;i++)star(130+i*120,290,48,i<st&&K>(i+1)*.12);
+  if(oy&&oy.getUTCFullYear()<d.year)add(()=>{screen('rgba(178,141,255,.32)');label('The oldest skeleton in your bag',110,'#b28dff');
+    art('skeleton',250,120,580,{k:.88+.12*ease(K)});
+    T(String(Math.round(oy.getUTCFullYear()-(1-ease(K))*6)),fit('2018',900,230),880,{c:'#d9c8ff'});
+    let y=para(`You’re still carrying ${d.oldest.key}, a bug the world has known about since ${MONTHS[oy.getUTCMonth()]} ${oy.getUTCFullYear()}.`,38,960,900,{c:'#dfe6ff',w:600,max:3});
+    para(`It rides along in ${d.oldest.pkg}${d.oldest.repos&&d.oldest.repos[0]?`, inside ${d.oldest.repos[0]}`:''}.`,32,y+14,900,{c:'#a9b6dc',max:2});foot()});
+  add(()=>{screen('rgba(255,176,46,.26)');label('Rated by an attacker',110,'#ffb02e');
+    art('attacker',560,130,470,{k:.88+.12*ease(K)});
+    const st=d.score>=88?1:d.score>=70?2:d.score>=55?3:d.score>=40?4:5;for(let i=0;i<5;i++)star(120+i*92,230,38,i<st&&K>(i+1)*.12);
+    f(800,30,false);x.fillStyle='#a9b6dc';x.fillText(st>=4?'Five-star target':st===3?'Worth a try':'Not worth the effort',84,320);
     const w=d.worst;let q;
     if(w&&(w.severity==='CRITICAL'||w.severity==='HIGH'))q=`“Walked straight in through ${w.pkg}. ${w.severity==='CRITICAL'?'Didn’t even need a password.':'Took me one afternoon.'} Would break in again.”`;
     else if(w)q=`“Spent a weekend poking at ${w.pkg}. Found a crack or two. Honestly, a bit of a slog.”`;
     else if(d.deps.packages)q=`“Checked all ${num(d.deps.packages)} of their packages. Nothing known to work with. Total waste of my evening.”`;
     else q='“No packages, no doors, nothing to break into. I’m going home.”';
-    let y=head(q,470,912,74,{max:6,c:'#eef2ff'});para('Anonymous attacker, verified purchase',34,y+40,900,{c:'#a9b6dc',w:700});belt(w&&w.severity==='CRITICAL'?2:-1);foot()});
+    let y=head(q,720,912,66,{max:6,c:'#eef2ff'});para('Anonymous attacker, verified purchase',32,y+30,900,{c:'#a9b6dc',w:700});foot()});
   if(d.offender&&d.offender.repos.length>1)add(()=>{screen('rgba(255,122,61,.3)');label('Repeat offender',150,'#ff7a3d');let y=head(d.offender.name,360,912,110,{max:2,c:'#ffb02e'});
     y=para(`followed you into ${d.offender.repos.length} repos with ${d.offender.advisories} known vulnerabilit${d.offender.advisories===1?'y':'ies'}.`,42,y+40,900,{c:'#dfe6ff',w:600});
     if(d.offender.fixTo)para(`Upgrade to ${d.offender.fixTo} once and every one of them gets cleaner.`,36,y+30,900,{c:'#39e6a8',w:700});belt(3);foot()});
@@ -619,8 +663,9 @@ function build(){
   add(()=>{screen('rgba(79,134,255,.3)');label('Your security habits',150,'#8fb0ff');let y=head('How your repos look after themselves',300,912,76,{max:2})+60;
     const g3=(hi,lo)=>v=>v>=hi?true:v>=lo?'mid':false;const rows=[['Lock files committed',h.lock,g3(80,40)],['Automatic updates',h.autoUpdate,g3(60,25)],['Security scan in CI',h.ciScan,g3(50,15)],['SECURITY.md',h.securityMd,g3(50,15)],['No secret files committed',h.secretRepos.length?`${h.secretRepos.length} repo${h.secretRepos.length===1?'':'s'}`:'clean',v=>v==='clean']];
     rows.forEach((r,i)=>{if(K>i*.15)check(y,r[0],r[1],r[2]);y+=110});foot()});
-  add(()=>{screen(rgba(ac,.32));label('Your security personality',150,ac);emblem(x,d.archetype.id,540,420,2.3*(0.6+0.4*ease(K*1.4)),ac);
-    let y=head(d.archetype.title,720,912,108,{max:2,a:'center',x:540});para(d.archetype.line,40,y+20,880,{c:'#dfe6ff',max:4});foot()});
+  add(()=>{screen(rgba(ac,.32));label('Your security personality',110,ac);if(!art(d.archetype.id,200,130,680,{k:.82+.18*ease(K*1.2)}))emblem(x,d.archetype.id,540,460,2.3,ac);
+    let y=head(d.archetype.title,900,912,100,{max:2,a:'center',x:540});y=para(d.archetype.line,36,y+10,900,{c:'#dfe6ff',max:3});
+    const rr=rarityOf(d.archetype.title);if(rr)para(`Only ${rr}% of coders who checked in are ${d.archetype.title}.`,32,y+16,900,{c:ac,w:700,max:2});foot()});
   const rk=rankOf(d);
   if(rk)add(()=>{const rc=rk.safe?'#39e6a8':'#ff4766';screen(rk.safe?'rgba(57,230,168,.25)':'rgba(255,71,102,.3)');label(`Out of ${num(d.rank.total)} coders who checked in`,150,rc);
     T(rk.safe?'Safer than':'Riskier than',64,330);T(cn(rk.v)+'%',fit('100%',900,330),640,{c:rc});T('of them',64,740);
@@ -632,13 +677,14 @@ function build(){
     y=Math.max(y+90,700);label('Your blind spot',y,'#ffb02e');y=head(d.blindSpot.title,y+110,912,84,{max:2,c:'#ffb02e'});para(d.blindSpot.line,36,y+10,900,{c:'#dfe6ff',max:3});foot()});
   const p=d.previous;
   if(p&&p.score<d.score)add(()=>{screen('rgba(57,230,168,.35)');label('Glow-up',150,'#39e6a8');
-    T(p.grade,300,560,{c:GRADE_COL[p.grade]||'#8fa0d4'});f(900,120,true);x.fillStyle='#eef2ff';x.fillText('→',430,520);T(d.grade,300,560,{x:640,c:GRADE_COL[d.grade]});
-    let y=para(`From ${p.score} to ${d.score} out of 100 since ${new Date(p.scanned_at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}. Upgrades really do work.`,42,700,900,{c:'#dfe6ff',w:600});belt(-1);foot()});
+    art('glowup',300,120,480,{k:.88+.12*ease(K)});
+    T(p.grade,230,850,{x:180,c:GRADE_COL[p.grade]||'#8fa0d4'});f(900,110,true);x.fillStyle='#eef2ff';x.fillText('→',450,810);T(d.grade,230,850,{x:640,c:GRADE_COL[d.grade]});
+    para(`From ${p.score} to ${d.score} out of 100 since ${new Date(p.scanned_at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}. Upgrades really do work.`,40,960,900,{c:'#dfe6ff',w:600});foot()});
   add(()=>boardingPass(),'stamp');
-  add(()=>{screen('rgba(79,134,255,.35)');label('Before 2027',150,'#39e6a8');let y=head('Catch it in the pull request, not the Wrapped.',330,912,90,{max:4});
-    y=para('CodeAnt AI checks dependencies, secrets and code on each PR, so next year’s bags come out clean.',38,y+30,900,{c:'#dfe6ff'});
-    para('Think a friend is a bigger risk? Duel them at the link below.',34,y+40,900,{c:'#ffb02e',w:700});
-    belt(-1);f(700,30,false);x.fillStyle='#ffb02e';x.fillText('Made by Soumya Swarup Sahoo',84,1030);foot()});
+  add(()=>{screen('rgba(79,134,255,.35)');heroBand(560);label('Before 2027',640,'#39e6a8');let y=head('Catch it in the pull request, not the Wrapped.',730,912,78,{max:3});
+    y=para('CodeAnt AI checks dependencies, secrets and code on each PR, so next year’s bags come out clean.',32,y+20,900,{c:'#dfe6ff',max:2});
+    y=para('Think a friend is a bigger risk? Duel them at the link below.',30,y+16,900,{c:'#ffb02e',w:700,max:2});
+    f(700,28,false);x.fillStyle='#a9b6dc';x.fillText('Made by Soumya Swarup Sahoo',84,Math.max(y+30,1215));foot()});
   return cards}
 function check(y,lab,val,good){f(700,34,false);x.fillStyle='#dfe6ff';x.fillText(lab,170,y);
   const ok=val===null?null:good(val);x.fillStyle=ok===null?'rgba(143,160,212,.35)':ok===true?'#39e6a8':ok==='mid'?'#ffb02e':'#ff4766';x.beginPath();x.arc(112,y-12,26,0,7);x.fill();
@@ -715,6 +761,17 @@ async function shareBlob(blob,name,text,btn){const file=new File([blob],name,{ty
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   if(btn){const o=btn.textContent;btn.textContent='Saved';setTimeout(()=>btn.textContent=o,1500)}}
+let jsPDFP=null;
+function loadPDF(){return jsPDFP||(jsPDFP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf.jsPDF);s.onerror=()=>{jsPDFP=null;rej()};document.head.appendChild(s)}))}
+async function downloadPDF(btn){if(!cards.length)return;const o=btn.textContent;btn.textContent='Building your PDF…';btn.disabled=true;
+  try{const JsPDF=await loadPDF();const doc=new JsPDF({orientation:'portrait',unit:'pt',format:[1080,1350],compress:true});
+    for(let i=0;i<cards.length;i++){drawCard(i,1);if(i)doc.addPage([1080,1350],'portrait');doc.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,1080,1350,undefined,'FAST')}
+    doc.link(0,1240,1080,110,{url:`${SITE}?user=${encodeURIComponent(D.user.login)}`});
+    doc.setProperties({title:`Secure Coder Wrapped 2026: @${D.user.login}`,subject:'Secure Coder Wrapped 2026',author:'Who’s in your code?'});
+    doc.save(`secure-coder-wrapped-2026-${D.user.login}.pdf`);btn.textContent='PDF saved';$('pdfTip').hidden=false}
+  catch{btn.textContent='Couldn’t build the PDF. Try again.'}
+  finally{btn.disabled=false;setTimeout(()=>btn.textContent=o,2500);if(!playing)show()}}
+$('pdfBtn').onclick=ev=>downloadPDF(ev.currentTarget);$('pPdf').onclick=ev=>{if(!paused)togglePause();downloadPDF(ev.currentTarget)};
 const cardName=i=>`secure-coder-wrapped-${D.user.login}-${String(i+1).padStart(2,'0')}.png`;
 async function shareCur(btn){const i=cur;const b=await cardBlob(i);await shareBlob(b,cardName(i),`My ${D.year} Secure Coder Wrapped. ${SITE}?user=${D.user.login}`,btn);if(!playing)show()}
 $('share1').onclick=ev=>shareCur(ev.currentTarget);$('pShare').onclick=ev=>{if(!paused)togglePause();shareCur(ev.currentTarget)};
@@ -728,7 +785,8 @@ function renderVerdict(){
   const tag=$('tag');tag.style.background=GRADE_COL[d.grade];tag.classList.remove('pop');void tag.offsetWidth;tag.classList.add('pop');
   $('grade').textContent=d.grade;$('score').textContent=`${d.score} / 100`;
   $('rname').textContent='@'+d.user.login;$('archT').textContent=d.archetype.title;$('archT').style.color=ac;$('archL').textContent=d.archetype.line;
-  const ec=$('emb').getContext('2d');ec.clearRect(0,0,128,128);emblem(ec,d.archetype.id,64,64,.72,ac);
+  $('archImg').src=`art/${d.archetype.id}.webp`;$('archImg').alt=d.archetype.title;
+  const rr=rarityOf(d.archetype.title);$('rare').textContent=rr?`Only ${rr}% of coders who checked in are ${d.archetype.title}.`:'';$('rare').style.color=ac;
   const sp=$('spill');sp.textContent=d.status;sp.className='spill '+STATUS_CLS(d.status);
   $('pct').textContent=rankOf(d)?rankOf(d).text+'.':'';
   const p=d.previous,g=$('glow');g.className='glow';g.textContent='';
@@ -792,11 +850,11 @@ async function run(gesture,fresh){
   status.textContent=msgs[0];$('flagL').textContent=msgs[0];
   const timer=setInterval(()=>{mi=Math.min(mi+1,msgs.length-1);status.textContent=msgs[mi];$('flagL').textContent=msgs[mi]},2200);
   try{
-    const d=await fetchProfile(u,fresh);clearInterval(timer);D=d;AV=await loadAvatar(d.user.avatar);
+    const d=await fetchProfile(u,fresh);clearInterval(timer);D=d;[AV]=await Promise.all([loadAvatar(d.user.avatar),artReady,loadRarity()]);
     fill(d.repos.map(r=>r.name));countTo($('r1'),d.repos.length);countTo($('r2'),d.activity.commits,1100);countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
     $('flagL').textContent=d.status;$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');status.textContent=fresh&&d.cached?'You rescanned a few minutes ago, so this is that result. Try again in 5 minutes.':'';
     $('results').style.display='block';renderVerdict();renderHabits();renderFix();renderRepos();
-    await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"><b></b></i>`).join('');show();
+    renderGallery();await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"><b></b></i>`).join('');show();
     const vs=new URLSearchParams(location.search).get('vs');
     history.replaceState(null,'','?user='+encodeURIComponent(d.user.login)+(vs?'&vs='+encodeURIComponent(vs):''));
     loadBoard();
@@ -814,7 +872,7 @@ const dv=$('dv');
 function drawDuel(){
   const main=x;x=dv.getContext('2d');
   const A=D,B=E,win=A.score===B.score?null:A.score>B.score?A:B;
-  screen('rgba(255,176,46,.28)');label('Security duel',140,'#ffb02e');
+  screen('rgba(255,176,46,.28)');art('duel',290,330,500,{a:.3});label('Security duel',140,'#ffb02e');
   const side=(p,av,y)=>{const won=win===p,lost=win&&!won;circleImg(av,220,y,120,won?'#39e6a8':lost?'#ff4766':'rgba(143,176,255,.8)');
     const n='@'+p.user.login;T(n,fit(n,600,64),y-40,{x:390});f(700,32,false);x.fillStyle=ARCH_COL[p.archetype.id]||'#8fb0ff';x.fillText(p.archetype.title,390,y+10);
     f(600,30,false);x.fillStyle='#dfe6ff';x.fillText(`Grade ${p.grade}   ${p.score}/100   ${num(p.vulns.advisories)} CVEs`,390,y+60);
@@ -827,11 +885,15 @@ function drawDuel(){
   if(win)para(`by ${Math.abs(A.score-B.score)} point${Math.abs(A.score-B.score)===1?'':'s'}. Duel your friends at the link below.`,30,y,900,{c:'#a9b6dc'});
   foot();
   x=main}
+async function loadRarity(){try{const r=await fetch(`${API}/rest/v1/rpc/archetype_stats`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:'{}'});RARITY=await r.json()||{}}catch{RARITY={}}}
+function renderGallery(){const mine=D&&D.archetype.title;
+  $('gallery').innerHTML=ARCH_LIST.map(([id,t,l])=>{const rr=rarityOf(t);return `<div class="pg${t===mine?' me':''}" style="--ac:${ARCH_COL[id]}"><img src="art/${id}.webp" alt="" loading="lazy"><div><h3>${t}${t===mine?' <span>You</span>':''}</h3><p>${l}</p>${rr?`<small>${rr}% of coders</small>`:''}</div></div>`}).join('')}
+loadRarity().then(renderGallery);
 async function duel(){
   const u=$('friend').value.trim().replace(/^@/,'');if(!u||!D)return;
   if(u.toLowerCase()===D.user.login.toLowerCase()){$('dstatus').className='status err';$('dstatus').textContent='Pick someone other than yourself.';return}
   $('dgo').disabled=true;$('dstatus').className='status';$('dstatus').textContent=`Putting @${u} through the scanner…`;
-  try{E=await fetchProfile(u);EAV=await loadAvatar(E.user.avatar);await fontsReady;drawDuel();
+  try{E=await fetchProfile(u);EAV=await loadAvatar(E.user.avatar);await Promise.all([fontsReady,artReady]);drawDuel();
     $('dEmpty').hidden=true;$('dCard').hidden=false;$('dNav').hidden=false;$('dstatus').textContent='';
     const link=`${SITE}?user=${encodeURIComponent(D.user.login)}&vs=${encodeURIComponent(E.user.login)}`;
     const win=D.score===E.score?null:D.score>E.score?D:E;

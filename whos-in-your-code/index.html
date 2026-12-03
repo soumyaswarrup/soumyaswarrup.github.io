@@ -299,6 +299,7 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
         <span style="flex:1"></span>
         <button class="btn solid" type="button" id="dl1">Save card</button>
         <button class="btn" type="button" id="dlall">Save all</button>
+        <button class="btn" type="button" id="dlpdf">PDF for LinkedIn</button>
       </div>
     </div>
     <div class="share">
@@ -476,6 +477,13 @@ ticks.onclick=ev=>{const i=ev.target.dataset.i;if(i!=null){cur=+i;show()}};
 document.addEventListener('keydown',ev=>{if(!D||ev.target.closest('input,textarea'))return;if(ev.key==='ArrowLeft')go(-1);if(ev.key==='ArrowRight')go(1)});
 function save(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`security-wrapped-${D.repo.replace('/','-')}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
 $('dl1').onclick=async()=>{await save(cur);show()};
+let jsPDFP=null;
+function loadPDF(){return jsPDFP||(jsPDFP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf.jsPDF);s.onerror=()=>{jsPDFP=null;rej()};document.head.appendChild(s)}))}
+$('dlpdf').onclick=async ev=>{const btn=ev.currentTarget,o=btn.textContent;btn.textContent='Building PDF…';btn.disabled=true;
+  try{const J=await loadPDF();const doc=new J({orientation:'portrait',unit:'pt',format:[1080,1350],compress:true});
+    for(let k=0;k<cards.length;k++){cards[k]();if(k)doc.addPage([1080,1350],'portrait');doc.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,1080,1350,undefined,'FAST')}
+    doc.setProperties({title:`Security Wrapped 2026: ${D.repo}`});doc.save(`security-wrapped-${D.mode==='upload'?'upload':D.repo.replace('/','-')}.pdf`);btn.textContent='PDF saved'}
+  catch{btn.textContent='PDF failed. Try again.'}finally{btn.disabled=false;setTimeout(()=>btn.textContent=o,2500);show()}};
 $('dlall').onclick=async()=>{for(let k=0;k<cards.length;k++){await save(k);await new Promise(r=>setTimeout(r,350))}show()};
 
 /* ---------- results ---------- */
