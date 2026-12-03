@@ -1,187 +1,299 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Who's In Your Code? 2026</title>
-<meta name="description" content="Your app is mostly other people's packages. Paste a GitHub repo and see the guest list: who came, who's banned, who never left.">
-<meta property="og:title" content="Who's In Your Code? 2026">
-<meta property="og:description" content="Paste a GitHub repo. Get its dependency guest list: who came, who's banned, who never left.">
+<title>Who's In Your Code? Security Wrapped 2026</title>
+<meta name="description" content="Put any public GitHub repo through the X-ray. See every known vulnerability (CVE) in its packages, the entry points attackers would use, and your 2026 security grade.">
+<meta property="og:title" content="Who's In Your Code? Security Wrapped 2026">
+<meta property="og:description" content="Put your repo through the X-ray: known CVEs, the doors into your app, and your security grade.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 /* Design plan
-   Idea: the door of a club. Your repo is the venue, packages are guests,
-   wristbands say who they are, the clipboard is the list. Banned = vulnerable.
-   Colour: oxblood velvet rope, paper clipboard, wristband coral / cyan / highlighter.
-   Type: Archivo only. Expanded black for stamps and wristbands, normal width for reading.
-   Boldness lives in one place: the wristband strips. Everything else stays quiet. */
+   Idea: an airport X-ray for code. Files ride the belt, the beam turns them false-colour,
+   known vulnerabilities are contraband, entry points are doors, the grade is a luggage tag.
+   Colour: the X-ray screen's own false colours on deep navy. Red only for real danger.
+   Type: Archivo. Expanded black for display, normal width for reading.
+   The one bold thing: the live scanner. Everything after it is calm and readable. */
 :root{
-  --velvet:#4a0f1f;--velvet-deep:#2d0813;--rope:#7a1f35;
-  --paper:#fbfaf6;--ink:#1c0a10;--muted:#7d6a70;--line:#e6ded8;
-  --coral:#ff6b4a;--cyan:#2fd4ff;--hi:#f4ff52;--banned:#d81f3d;--ghost:#cfc6ff;
-  --on-velvet:#ffeef1;--on-velvet-dim:#e3b6c1;
+  --screen:#0c1631;--screen-2:#12204a;--housing:#e4e8ef;--housing-2:#c9d0dc;
+  --amber:#ffb02e;--mint:#39e6a8;--cobalt:#4f86ff;--alert:#ff4766;--orange:#ff7a3d;
+  --text:#eef2ff;--dim:#a9b6dc;--paper:#f4f6fa;--ink:#0f1730;--muted:#5a6684;--rule:#dde2ec;
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px}
-body{margin:0;background:var(--velvet-deep);color:var(--on-velvet);font:400 17px/1.55 Archivo,system-ui,sans-serif;font-stretch:100%;overflow-x:clip}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--screen);color:var(--text);font:400 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
-.w{max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
+.w{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
 .x{font-stretch:125%;font-weight:900;letter-spacing:-.01em}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 
-/* hero */
-.hero{background:radial-gradient(120% 90% at 20% 0%,#6b1730 0%,var(--velvet) 45%,var(--velvet-deep) 100%);padding:56px 0 64px;position:relative;overflow:hidden}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
-h1{margin:0;font-size:clamp(44px,6.2vw,84px);line-height:.92;text-wrap:balance}
-.lede{max-width:34ch;font-size:clamp(18px,2vw,21px);color:var(--on-velvet-dim);margin:22px 0 0}
-.bands{margin-top:30px;display:grid;gap:10px;max-width:440px}
-.band{display:flex;align-items:center;height:44px;border-radius:6px 0 0 6px;padding:0 16px;color:var(--ink);font-size:15px;font-weight:800;font-stretch:125%;position:relative;
-  -webkit-mask:radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) ;mask:radial-gradient(circle 7px at 100% 50%,#0000 98%,#000)}
-.band::after{content:"";position:absolute;right:28px;top:8px;bottom:8px;border-left:2px dashed rgba(0,0,0,.25)}
-.band.c{background:var(--coral);width:96%}.band.y{background:var(--hi);width:82%}.band.b{background:var(--cyan);width:90%}
+/* ---------- hero ---------- */
+.hero{padding:40px 0 56px;background:radial-gradient(90% 70% at 85% 10%,rgba(79,134,255,.22),transparent 60%),var(--screen)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px;font-size:15px;color:var(--dim)}
+.top b{color:var(--text);font-stretch:125%;font-weight:900;font-size:17px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{margin:0;font-size:clamp(40px,5.4vw,74px);line-height:.94;text-wrap:balance}
+.lede{margin:20px 0 0;font-size:clamp(17px,1.7vw,20px);color:var(--dim);max-width:42ch}
+form{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 200px;position:relative}
+.vh{position:absolute;left:-9999px}
+.field input{width:100%;min-height:58px;padding:0 18px;border-radius:14px;border:2px solid #2a3a6e;background:#0a1228;color:var(--text);font-size:17px}
+.field input::placeholder{color:#7584b0}
+.go{min-height:58px;padding:0 26px;border:0;border-radius:14px;background:var(--amber);color:#1b1200;font-weight:900;font-stretch:115%;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:progress}
+.tries{margin-top:14px;font-size:14px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tries button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2a3a6e;background:transparent;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.tries button:hover{border-color:var(--cobalt)}
+.status{min-height:26px;margin-top:14px;font-weight:700;color:var(--amber)}
+.status.err{color:var(--alert)}
 
-/* clipboard */
-.clip{background:var(--paper);color:var(--ink);border-radius:14px;padding:46px clamp(20px,3vw,34px) 28px;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);
-  background-image:repeating-linear-gradient(to bottom,transparent 0 37px,var(--line) 37px 38px);background-position:0 128px}
-.clip::before{content:"";position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:132px;height:40px;border-radius:10px;background:linear-gradient(#cfd3d8,#9aa1a9);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
-.clip h2{margin:0 0 4px;font-size:26px;line-height:1.1}
-.clip p{margin:0 0 18px;color:var(--muted);font-size:15px}
-form{display:grid;gap:10px}
-label.v{position:absolute;left:-9999px}
-input{width:100%;font:500 17px Archivo,sans-serif;min-height:52px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
-button{font:800 16px Archivo,sans-serif;font-stretch:115%;min-height:50px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
-button.ghost{background:transparent;color:inherit;border-color:currentColor}
-button:disabled{opacity:.6;cursor:progress}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
-.tries{margin-top:14px;font-size:14px;color:var(--muted)}
-.tries button{min-height:36px;padding:0 10px;margin:4px 6px 0 0;font-size:13px;font-weight:600;font-stretch:100%;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:8px}
-.status{min-height:24px;margin-top:12px;font-weight:700;font-size:15px}
-.status.err{color:var(--banned)}
+/* scanner machine */
+.machine{background:linear-gradient(#eef1f6,var(--housing));border-radius:28px;padding:18px 18px 16px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),inset 0 -6px 0 var(--housing-2);color:var(--ink)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#4c587a;padding:0 6px 10px}
+.mhead #mrepo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lamp{display:inline-flex;align-items:center;gap:8px;flex:none}
+.lamp i{width:10px;height:10px;border-radius:50%;background:#9aa6bf}
+.scanning .lamp i{background:var(--alert);box-shadow:0 0 12px var(--alert);animation:blink 1s steps(2) infinite}
+.done .lamp i{background:#16a36b;box-shadow:0 0 10px #16a36b}
+@keyframes blink{50%{opacity:.25}}
+.tunnel{position:relative;height:250px;border-radius:16px;background:var(--screen);overflow:hidden;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:100% 4px}
+.belt{position:absolute;left:0;right:0;bottom:34px;height:150px}
+.lane{position:absolute;left:0;top:0;display:flex;gap:14px;white-space:nowrap;will-change:transform}
+.lane.l2{top:76px}
+.bag{display:inline-flex;align-items:center;gap:10px;height:62px;padding:0 18px 0 12px;border-radius:12px;background:#24345f;color:#dfe6ff;font-size:14px;font-weight:600;border:1px solid #33467c;max-width:300px;flex:none}
+.bag::before{content:"";width:26px;height:32px;border-radius:5px;background:linear-gradient(#3d5294,#2c3e74);flex:none;box-shadow:inset 0 6px 0 rgba(255,255,255,.08)}
+.bag span{overflow:hidden;text-overflow:ellipsis}
+.rails{position:absolute;left:0;right:0;bottom:22px;height:10px;background:repeating-linear-gradient(90deg,#1e2b52 0 18px,#16213f 18px 36px)}
+.beam{position:absolute;top:0;bottom:0;left:38%;width:24%;
+  -webkit-backdrop-filter:hue-rotate(185deg) saturate(5) brightness(1.55) contrast(1.2);backdrop-filter:hue-rotate(185deg) saturate(5) brightness(1.55) contrast(1.2);background:rgba(57,230,168,.06);
+  border-left:2px solid rgba(57,230,168,.8);border-right:2px solid rgba(57,230,168,.8);box-shadow:0 0 40px rgba(57,230,168,.25)}
+.flag{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#8fa0d4;z-index:2}
+.flag strong{color:var(--mint);flex:none}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.ro{background:#fff;border-radius:12px;padding:10px 12px;border:1px solid var(--housing-2)}
+.ro b{display:block;font-size:clamp(20px,2.4vw,28px);font-stretch:125%;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.ro span{font-size:12px;color:#55617f;font-weight:600}
+.ro.hot b{color:#d81f3d}
+@media(prefers-reduced-motion:no-preference){.scanning .lane{animation:ride 22s linear infinite}.scanning .lane.l2{animation-duration:30s}.idle .lane{animation:ride 70s linear infinite}}
+@keyframes ride{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-/* results */
-section{padding:56px 0}
-.results{display:none;background:var(--velvet)}
-.rhead{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:28px}
-.rhead img{width:56px;height:56px;border-radius:12px;background:var(--rope)}
-.rhead h2{margin:0;font-size:clamp(28px,4vw,44px);line-height:1;word-break:break-word}
-.rhead p{margin:6px 0 0;color:var(--on-velvet-dim);font-size:15px}
-.stage{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:clamp(22px,4vw,52px);align-items:start}
-.card{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--velvet-deep);box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+/* ---------- results ---------- */
+#results{display:none}
+.verdict{padding:64px 0 40px;background:linear-gradient(180deg,var(--screen-2),var(--screen))}
+.vgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(26px,5vw,56px);align-items:center}
+.tag{position:relative;width:clamp(170px,22vw,230px);aspect-ratio:3/4;border-radius:18px 18px 26px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0c1631;transform:rotate(-4deg);box-shadow:0 30px 60px -24px rgba(0,0,0,.7);margin-top:30px}
+.tag::before{content:"";position:absolute;top:16px;width:26px;height:26px;border-radius:50%;background:var(--screen-2);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.tag::after{content:"";position:absolute;top:-52px;left:calc(50% - 1px);width:3px;height:72px;background:#c9d0dc;transform:rotate(12deg);transform-origin:bottom}
+.tag .g{font-size:clamp(110px,14vw,150px);line-height:.9;margin-top:22px}
+.tag .s{font-size:15px;font-weight:800}
+@media(prefers-reduced-motion:no-preference){.tag.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{transform:rotate(-30deg) scale(.4);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}}
+.vtext h2{margin:0;font-size:clamp(30px,4.4vw,52px);line-height:1;word-break:break-word}
+.vtext .persona{margin:14px 0 6px;font-size:clamp(22px,2.6vw,30px)}
+.vtext p{margin:0;color:var(--dim);max-width:56ch}
+.meta{margin-top:12px;font-size:14px;color:#7f8db8;max-width:80ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-top:36px}
+.st{border-radius:16px;padding:16px 18px;background:#121f47;border:1px solid #22336a}
+.st b{display:block;font-size:clamp(26px,2.6vw,34px);font-stretch:125%;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.st span{font-size:14px;color:var(--dim)}
+.st.red b{color:var(--alert)}.st.amber b{color:var(--amber)}.st.mint b{color:var(--mint)}.st.blue b{color:#8eb0ff}
+
+.wrapped{padding:30px 0 64px;background:var(--screen)}
+.wgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:start}
+.card{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#0a1228;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
 .card canvas{position:absolute;inset:0;width:100%;height:100%}
-.ticks{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:2}
-.ticks i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3);cursor:pointer}
+.ticks{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+.ticks i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);cursor:pointer}
 .ticks i.on{background:#fff}
+.tapzones{position:absolute;inset:24px 0 0;display:grid;grid-template-columns:1fr 1fr;z-index:2}
+.tapzones button{background:transparent;border:0;cursor:pointer}
 .nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.nav .sp{flex:1}
-.nav button{min-height:46px}
-.nav .lite{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.nav .out{background:transparent;color:var(--on-velvet);border-color:rgba(255,238,241,.45)}
-.list{background:var(--paper);color:var(--ink);border-radius:14px;padding:26px clamp(18px,3vw,30px)}
-.list h3{margin:0 0 4px;font-size:22px}
-.list .sub{margin:0 0 18px;color:var(--muted);font-size:14px}
-.rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;border-radius:8px;position:relative}
-.row b{font-stretch:125%;font-weight:900;font-size:22px;white-space:nowrap}
-.row span{font-size:15px;font-weight:600}
-.row small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px;word-break:break-word}
-.r-coral{background:var(--coral)}.r-hi{background:var(--hi)}.r-cyan{background:var(--cyan)}.r-ghost{background:var(--ghost)}.r-ban{background:var(--banned);color:#fff}.r-plain{background:#f1ece6}
-.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.share a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);text-decoration:none;font-weight:700;font-size:15px}
-.note{margin-top:14px;font-size:13px;color:var(--muted)}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid #2f4280;background:transparent;color:var(--text);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.solid{background:var(--amber);border-color:var(--amber);color:#1b1200}
+.btn:hover{border-color:var(--cobalt)}
+.share h3{margin:0 0 8px;font-size:clamp(24px,3vw,34px);line-height:1.05}
+.share p{color:var(--dim);margin:0 0 16px}
+.caption{background:#0a1228;border:1px solid #22336a;border-radius:14px;padding:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;color:#dfe6ff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
-/* recent + how */
-.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.recent a{display:block;text-decoration:none;background:rgba(255,238,241,.06);border:1px solid rgba(255,238,241,.14);border-radius:12px;padding:14px 16px}
-.recent a:hover{background:rgba(255,238,241,.1)}
-.recent strong{display:block;font-size:16px;word-break:break-word}
-.recent span{font-size:14px;color:var(--on-velvet-dim)}
-h2.sec{margin:0 0 6px;font-size:clamp(26px,3.6vw,38px);line-height:1.05}
-.secsub{margin:0 0 22px;color:var(--on-velvet-dim);max-width:62ch}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.light{background:var(--paper);color:var(--ink)}
+.sec{padding:64px 0}
+.sec h2{margin:0 0 6px;font-size:clamp(28px,3.8vw,44px);line-height:1}
+.sec .sub{margin:0 0 26px;color:var(--muted);max-width:68ch}
+.dark .sub{color:var(--dim)}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.door{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.door.risky{border-color:#ffb3c0;box-shadow:inset 4px 0 0 var(--alert)}
+.door .k{font-size:13px;font-weight:800;color:var(--muted)}
+.door .f{font-weight:800;font-size:16px;word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:8px;background:#eef1f7;color:#2b3658;word-break:break-all}
+.chip.v{background:#ffe3e8;color:#b0102c;border:0;cursor:pointer;font-family:inherit}
+.chip.v:hover{background:#ffcfd8}
+.empty{background:#fff;border:1px dashed var(--housing-2);border-radius:16px;padding:22px;color:var(--muted)}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.fbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rule);background:#fff;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.fbtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fbtn .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.search{flex:1 1 220px;min-height:42px;padding:0 14px;border-radius:12px;border:1.5px solid var(--rule);font-size:16px;background:#fff;color:var(--ink)}
+.count{font-size:14px;color:var(--muted);margin:0 0 10px}
+.vlist{display:grid;gap:10px}
+.v{background:#fff;border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.v summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px}
+.v summary::-webkit-details-marker{display:none}
+.v[open] summary{background:#f8f9fc}
+.sev{font-size:12px;font-weight:900;font-stretch:115%;padding:6px 9px;border-radius:8px;color:#fff;white-space:nowrap}
+.sev.CRITICAL{background:#c8102e}.sev.HIGH{background:#d9480f}.sev.MEDIUM{background:#e7a000;color:#1b1200}.sev.LOW{background:#6b7894}.sev.UNKNOWN{background:#c3cad8;color:#26304d}
+.v .id{font-weight:800;font-size:15px}
+.v .pk{font-size:14px;color:var(--muted);word-break:break-all}
+.v .badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.b{font-size:12px;font-weight:800;padding:4px 8px;border-radius:7px;white-space:nowrap}
+.b.door{background:#ffe3e8;color:#b0102c}.b.used{background:#fff1d6;color:#8a5600}.b.fix{background:#dcf7ec;color:#0b6b46}
+.vbody{padding:0 16px 16px;font-size:15px;color:#2b3658;border-top:1px solid var(--rule)}
+.vbody p{margin:12px 0 8px}
+.vbody ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px;word-break:break-all}
+.vbody a{color:#1d4fd8;font-weight:700}
+.more{margin-top:14px}
+
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.recent a{display:flex;align-items:center;gap:12px;text-decoration:none;background:#121f47;border:1px solid #22336a;border-radius:14px;padding:12px 14px}
+.recent a:hover{border-color:var(--cobalt)}
+.recent .gr{width:40px;height:46px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-stretch:125%;font-size:22px;color:#0c1631;flex:none}
+.recent strong{display:block;font-size:15px;word-break:break-word}
+.recent span span{font-size:13px;color:var(--dim)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:22px}
 .how h3{margin:0 0 6px;font-size:18px}
-.how p{margin:0;color:var(--on-velvet-dim);font-size:15px}
-footer{border-top:1px solid rgba(255,238,241,.14);padding:30px 0 46px;font-size:15px;color:var(--on-velvet-dim)}
-footer .by{color:var(--on-velvet);font-size:17px;margin-bottom:8px}
-.empty{color:var(--on-velvet-dim)}
+.how p{margin:0;color:var(--dim);font-size:15px}
+footer{border-top:1px solid #22336a;padding:30px 0 46px;color:var(--dim);font-size:15px}
+footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
 
-@media(max-width:880px){.hero-grid,.stage{grid-template-columns:minmax(0,1fr)}.cardcol{max-width:430px;width:100%;margin:0 auto}}
-@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.row b{justify-self:start;font-size:20px;white-space:normal;word-break:break-word}}
-@media(prefers-reduced-motion:no-preference){
-  .band{transform:translateX(-110%);animation:in .7s cubic-bezier(.2,.8,.2,1) forwards}
-  .band.y{animation-delay:.12s}.band.b{animation-delay:.24s}
-  @keyframes in{to{transform:none}}
-  .card canvas{transition:opacity .18s}.card.fade canvas{opacity:.2}
-}
+@media(max-width:900px){.hero-grid,.wgrid{grid-template-columns:minmax(0,1fr)}.cardcol{max-width:420px;width:100%;margin:0 auto}}
+@media(max-width:620px){.vgrid{grid-template-columns:minmax(0,1fr);justify-items:start}.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.tunnel{height:210px}.belt{height:130px}.bag{height:54px}.lane.l2{top:66px}
+  .v summary{grid-template-columns:auto minmax(0,1fr)}.v .badges{grid-column:1/-1;justify-content:flex-start}}
 </style></head><body>
 
 <header class="hero">
-  <div class="w hero-grid">
-    <div>
-      <h1 class="x">Who's in your&nbsp;code?</h1>
-      <p class="lede">Your app is mostly other people's packages. Paste a GitHub repo and see this year's guest list: who came, who's banned, and who never left.</p>
-      <div class="bands" aria-hidden="true">
-        <div class="band c">Banned at the door</div>
-        <div class="band y">Arrived in 2017, still here</div>
-        <div class="band b">Brought 23 friends</div>
+  <div class="w">
+    <div class="top"><b>Who's in your code?</b><span>Security Wrapped 2026</span></div>
+    <div class="hero-grid">
+      <div>
+        <h1 class="x">What's hiding in your repo?</h1>
+        <p class="lede">Put any public GitHub repo through the X-ray. We open every lock file in every folder, check each package against known CVEs, find the doors into your app, and hand you a 2026 security grade you can post.</p>
+        <form id="f" autocomplete="off">
+          <div class="field"><label for="repo" class="vh">GitHub repo</label>
+            <input id="repo" placeholder="owner/repo or a github.com link" spellcheck="false" required></div>
+          <button class="go" id="go" type="submit">Scan my repo</button>
+        </form>
+        <div class="tries">Try: <span id="ex" style="display:contents"></span></div>
+        <div class="status" id="status" aria-live="polite"></div>
       </div>
-    </div>
-    <div class="clip">
-      <h2 class="x">Check the list</h2>
-      <p>Works with JavaScript (npm, yarn, pnpm) and Python (pip, Poetry, uv) projects.</p>
-      <form id="f">
-        <label class="v" for="repo">GitHub repo</label>
-        <input id="repo" placeholder="owner/repo or github.com link" autocomplete="off" spellcheck="false" required>
-        <button id="go" type="submit">Check the guest list</button>
-      </form>
-      <div class="tries">Try one: <span id="ex"></span></div>
-      <div class="status" id="status" aria-live="polite"></div>
+      <div class="machine idle" id="machine" aria-hidden="true">
+        <div class="mhead"><span class="lamp"><i></i><span id="mstate">Ready</span></span><span id="mrepo">Belt 1</span></div>
+        <div class="tunnel">
+          <div class="flag"><span id="flagL">Waiting for a repo</span><strong id="flagR"></strong></div>
+          <div class="belt"><div class="lane" id="lane1"></div><div class="lane l2" id="lane2"></div></div>
+          <div class="rails"></div>
+          <div class="beam"></div>
+        </div>
+        <div class="readouts">
+          <div class="ro"><b id="r1">0</b><span>files</span></div>
+          <div class="ro"><b id="r2">0</b><span>lock files</span></div>
+          <div class="ro"><b id="r3">0</b><span>packages</span></div>
+          <div class="ro hot"><b id="r4">0</b><span>known CVEs</span></div>
+        </div>
+      </div>
     </div>
   </div>
 </header>
 
 <main>
-<section class="results" id="results"><div class="w">
-  <div class="rhead"><img id="av" alt=""><div><h2 class="x" id="rname"></h2><p id="rmeta"></p></div></div>
-  <div class="stage">
-    <div class="cardcol">
-      <div class="card" id="card"><div class="ticks" id="ticks"></div><canvas id="cv" width="1080" height="1350" role="img" aria-label="Story card"></canvas></div>
-      <div class="nav">
-        <button type="button" class="out" id="prev" aria-label="Previous card">Back</button>
-        <button type="button" class="out" id="next" aria-label="Next card">Next</button>
-        <span class="sp"></span>
-        <button type="button" class="lite" id="dl1">Save this card</button>
-        <button type="button" class="out" id="dlall">Save all</button>
+<div id="results">
+  <section class="verdict"><div class="w">
+    <div class="vgrid">
+      <div class="tag" id="tag"><div class="g x" id="grade">?</div><div class="s" id="score"></div></div>
+      <div class="vtext">
+        <h2 class="x" id="rname"></h2>
+        <div class="persona x" id="persona"></div>
+        <p id="personaLine"></p>
+        <div class="meta" id="rmeta"></div>
       </div>
     </div>
-    <div class="list">
-      <h3 class="x" id="persona"></h3>
-      <p class="sub" id="personaLine"></p>
-      <div class="rows" id="rows"></div>
-      <div class="share" id="share"></div>
-      <p class="note" id="note"></p>
+    <div class="stats" id="stats"></div>
+  </div></section>
+
+  <section class="wrapped"><div class="w wgrid">
+    <div class="cardcol">
+      <div class="card" id="card"><div class="ticks" id="ticks"></div><div class="tapzones"><button type="button" id="tapPrev" aria-label="Previous card"></button><button type="button" id="tapNext" aria-label="Next card"></button></div><canvas id="cv" width="1080" height="1350" role="img" aria-label="Story card"></canvas></div>
+      <div class="nav">
+        <button class="btn" type="button" id="prev">Back</button>
+        <button class="btn" type="button" id="next">Next</button>
+        <span style="flex:1"></span>
+        <button class="btn solid" type="button" id="dl1">Save card</button>
+        <button class="btn" type="button" id="dlall">Save all</button>
+      </div>
     </div>
-  </div>
+    <div class="share">
+      <h3 class="x">Your Security Wrapped</h3>
+      <p>Tap the card to flip through, save the ones you like, and post them. Here's a caption to go with it.</p>
+      <div class="caption" id="caption"></div>
+      <div class="row">
+        <button class="btn solid" type="button" id="copyCap">Copy caption</button>
+        <a class="btn" id="shareX" target="_blank" rel="noopener">Post on X</a>
+        <a class="btn" id="shareLi" target="_blank" rel="noopener">Share on LinkedIn</a>
+        <button class="btn" type="button" id="copyLink">Copy link</button>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="light sec" id="doorsSec"><div class="w">
+    <h2 class="x">Doors into your app</h2>
+    <p class="sub" id="doorsSub"></p>
+    <div class="doors" id="doors"></div>
+  </div></section>
+
+  <section class="light sec" style="padding-top:0" id="cveSec"><div class="w">
+    <h2 class="x">Contraband found</h2>
+    <p class="sub">Every known vulnerability in the package versions this repo locks. Open one to see the fix and where it's used.</p>
+    <div class="filters" id="filters">
+      <button class="fbtn" data-sev="CRITICAL" aria-pressed="true"><span class="dot" style="background:#c8102e"></span>Critical</button>
+      <button class="fbtn" data-sev="HIGH" aria-pressed="true"><span class="dot" style="background:#d9480f"></span>High</button>
+      <button class="fbtn" data-sev="MEDIUM" aria-pressed="true"><span class="dot" style="background:#e7a000"></span>Medium</button>
+      <button class="fbtn" data-sev="LOW" aria-pressed="true"><span class="dot" style="background:#6b7894"></span>Low</button>
+      <button class="fbtn" data-sev="UNKNOWN" aria-pressed="true"><span class="dot" style="background:#c3cad8"></span>Unrated</button>
+      <button class="fbtn" data-only="used" aria-pressed="false">Used in code</button>
+      <button class="fbtn" data-only="door" aria-pressed="false">Behind a door</button>
+      <input class="search" id="q" type="search" placeholder="Search a package or CVE" aria-label="Search a package or CVE">
+    </div>
+    <p class="count" id="count"></p>
+    <div class="vlist" id="vlist"></div>
+    <button class="fbtn more" id="more" type="button" hidden>Show more</button>
+  </div></section>
+</div>
+
+<section class="sec dark"><div class="w">
+  <h2 class="x">Recently scanned</h2>
+  <p class="sub">Repos other people put through the X-ray. Open one to see its results.</p>
+  <div class="recent" id="recent"><p style="color:var(--dim)">Loading…</p></div>
 </div></section>
 
-<section><div class="w">
-  <h2 class="sec x">Recently checked</h2>
-  <p class="secsub">Repos other people ran through the door. Open one to see its guest list.</p>
-  <div class="recent" id="recent"><p class="empty">Loading…</p></div>
-</div></section>
-
-<section style="padding-top:0"><div class="w">
-  <h2 class="sec x">How the door works</h2>
+<section class="sec dark" style="padding-top:0"><div class="w">
+  <h2 class="x">How the scanner works</h2>
   <div class="how">
-    <div><h3>The guest list</h3><p>We read the repo's package and lock files from its top folder. A lock file lists every package, including the ones your packages pulled in.</p></div>
-    <div><h3>The banned list</h3><p>Every package version is checked against OSV.dev, Google's open vulnerability database. Severity comes from the GitHub advisory behind each finding.</p></div>
-    <div><h3>Ghosts and throwbacks</h3><p>Release dates come from deps.dev and the npm registry. A ghost is a package with no new release in three years. A throwback is one running a whole major version behind.</p></div>
-    <div><h3>Only public data</h3><p>Public repos only. Nothing is cloned or run, and results are kept for 12 hours so repeat visits are quick.</p></div>
+    <div><h3>Every folder</h3><p>We read the repo's full file list and open every lock file we find: npm, yarn, pnpm, pip, Poetry, uv, Go, Cargo, Composer and Bundler. Tests, examples and vendored code are skipped.</p></div>
+    <div><h3>Real CVEs</h3><p>Each exact package version is checked against OSV.dev, Google's open vulnerability database. You get the CVE ID when one exists, its severity, and the first version that fixes it.</p></div>
+    <div><h3>Doors and usage</h3><p>We read up to 220 of the most important source files to find API routes, servers and handlers, and which files import a vulnerable package. It's a quick read of the code, not a full trace of every call.</p></div>
+    <div><h3>The grade</h3><p>Severity counts most, and a vulnerability counts more the closer it is to real use: imported by an entry point, imported anywhere, listed directly, or only pulled in by another package.</p></div>
   </div>
+  <p style="color:var(--dim);font-size:14px;margin-top:22px">Public repos only. Nothing is cloned or run, and results are kept for 12 hours. A known vulnerability in a package doesn't always mean your app can be attacked through it.</p>
 </div></section>
 </main>
 
 <footer><div class="w">
   <div class="by">Made by <a href="https://www.linkedin.com/in/soumyaswarrup/" target="_blank" rel="noopener">Soumya Swarup Sahoo</a></div>
-  Data from GitHub, OSV.dev, deps.dev and the npm registry. Not affiliated with any of them.
-  Want this check on every pull request? <a href="https://www.codeant.ai" target="_blank" rel="noopener">CodeAnt AI</a> scans dependencies, secrets and code on each PR.
+  Data from GitHub and OSV.dev. Not affiliated with either.
+  Want this check on every pull request, before code ships? <a href="https://www.codeant.ai" target="_blank" rel="noopener">CodeAnt AI</a> scans dependencies, secrets and code on each PR.
 </div></footer>
 
 <script>
@@ -192,144 +304,202 @@ const SITE=location.origin+location.pathname;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number(v||0).toLocaleString('en-US');
-const C={velvet:'#4a0f1f',deep:'#2d0813',paper:'#fbfaf6',ink:'#1c0a10',coral:'#ff6b4a',cyan:'#2fd4ff',hi:'#f4ff52',ban:'#d81f3d',ghost:'#cfc6ff',pink:'#ffeef1',dim:'#e3b6c1'};
-let D=null,cards=[],cur=0;
-// Same rules as the backend, so cached results get the current persona too.
-const PERSONAS={open:['The Open Door','Anyone gets in. Even the ones on the banned list.'],time:['The Time Capsule','Half your guests arrived years ago and never left.'],hoard:['The Hoarder','You don\u2019t throw parties. You throw festivals.'],mini:['The Minimalist','Small, quiet, invite-only. Respect.'],strict:['The Strict Bouncer','Up to date, nothing flagged. Nobody sneaks past you.'],party:['The House Party','A healthy crowd with a few faces nobody recognises.']};
-function personaOf(d){const v=d.vuln||{},n=v.packages||0,g=d.guests||0,crit=(v.severity||{}).CRITICAL||0;
-  if(crit>=3||(g&&n/g>=.03)||(g<300&&n>=5))return PERSONAS.open;
-  if((d.ghosts?.count||0)>=5||(d.oldest&&d.oldest.years>=6))return PERSONAS.time;
-  if(g>=1000)return PERSONAS.hoard;if(g>0&&g<60)return PERSONAS.mini;
-  if(n===0&&(d.behind?.count||0)<=2)return PERSONAS.strict;return PERSONAS.party}
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GRADE_COL={A:'#39e6a8',B:'#4f86ff',C:'#ffb02e',D:'#ff7a3d',F:'#ff4766'};
+const SEV_COL={CRITICAL:'#ff3355',HIGH:'#ff7a3d',MEDIUM:'#ffb02e',LOW:'#8fa0d4',UNKNOWN:'#56658f'};
+const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+let D=null;
 
-['excalidraw/excalidraw','vercel/next.js','fastapi/fastapi','open-webui/open-webui','supabase/supabase'].forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{$('repo').value=r;run()};$('ex').appendChild(b)});
+['juice-shop/juice-shop','excalidraw/excalidraw','pallets/flask','fastapi/full-stack-fastapi-template','gin-gonic/gin'].forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{$('repo').value=r;run()};$('ex').appendChild(b)});
 
-/* ---------- canvas ---------- */
+/* ---------- scanner machine ---------- */
+const IDLE=['src/server.ts','package-lock.json','api/routes/users.py','go.mod','app/api/login/route.ts','requirements.txt','lib/auth.js','poetry.lock','cmd/api/main.go','Cargo.lock','routes/upload.ts','composer.lock','src/index.js','Gemfile.lock'];
+function fill(paths){const half=Math.ceil(paths.length/2);const mk=a=>{const h=a.map(p=>`<span class="bag"><span>${esc(p.length>34?'…'+p.slice(-33):p)}</span></span>`).join('');return h+h};
+  $('lane1').innerHTML=mk(paths.slice(0,half));$('lane2').innerHTML=mk(paths.slice(half).length?paths.slice(half):paths)}
+fill(IDLE);
+function mstate(cls,label){const m=$('machine');m.classList.remove('idle','scanning','done');m.classList.add(cls);$('mstate').textContent=label}
+function countTo(el,to,ms=900){const from=Number(el.dataset.v||0);el.dataset.v=to;if(RM()){el.textContent=num(to);return}
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=num(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+/* ---------- canvas story cards ---------- */
 const cv=$('cv'),x=cv.getContext('2d');
 function f(w,px,wide){x.font=`${w} ${px}px Archivo, sans-serif`;if('fontStretch' in x)x.fontStretch=wide?'ultra-expanded':'normal'}
-function T(s,px,y,o={}){f(o.w||900,px,o.wide!==false);x.fillStyle=o.c||C.pink;x.textAlign=o.a||'left';x.fillText(s,o.x??84,y);x.textAlign='left'}
-function fitPx(s,max,start,wide=true,w=900){let px=start;f(w,px,wide);while(x.measureText(s).width>max&&px>26){px-=3;f(w,px,wide)}return px}
+function T(s,px,y,o={}){f(o.w||900,px,o.wide!==false);x.fillStyle=o.c||'#eef2ff';x.textAlign=o.a||'left';x.fillText(s,o.x??84,y);x.textAlign='left'}
+function fit(s,max,start,wide=true,w=900){let px=start;f(w,px,wide);while(x.measureText(s).width>max&&px>24){px-=3;f(w,px,wide)}return px}
 function lines(s,px,maxW,w,wide){f(w,px,wide);const out=[];let line='';for(const word of String(s).split(' ')){const t=line?line+' '+word:word;if(x.measureText(t).width>maxW&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
-function para(s,px,y,maxW,o={}){const ls=lines(s,px,maxW,o.w||500,false).slice(0,o.max||7);ls.forEach(l=>{T(l,px,y,{...o,w:o.w||500,wide:false});y+=px*1.34});return y}
-function head(s,y,maxW,start,o={}){let px=start,ls;for(;px>40;px-=4){ls=lines(s,px,maxW,900,true);if(ls.length<=(o.max||3))break}ls.forEach(l=>{T(l,px,y,o);y+=px*1.02});return y}
-function wristband(y,h,col,label,o={}){const w=o.w||1000,x0=o.x??0;x.save();x.translate(x0,y);if(o.rot)x.rotate(o.rot);
-  x.fillStyle=col;x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.arc(w,h/2,h*.18,-Math.PI/2,Math.PI/2,true);x.lineTo(w,h);x.lineTo(0,h);x.closePath();x.fill();
-  x.strokeStyle='rgba(0,0,0,.22)';x.setLineDash([8,8]);x.lineWidth=3;x.beginPath();x.moveTo(w-70,10);x.lineTo(w-70,h-10);x.stroke();x.setLineDash([]);
-  if(label){f(900,o.px||34,true);x.fillStyle=o.fg||C.ink;x.fillText(label,o.pad||40,h/2+(o.px||34)*.36)}x.restore()}
-function stamp(s,cx,cy,col,rot=-0.16){x.save();x.translate(cx,cy);x.rotate(rot);f(900,64,true);const w=x.measureText(s).width+60;x.strokeStyle=col;x.lineWidth=8;x.strokeRect(-w/2,-56,w,104);x.fillStyle=col;x.textAlign='center';x.fillText(s,0,22);x.restore()}
-function foot(c){f(700,24,false);x.fillStyle=c;x.fillText("WHO'S IN YOUR CODE 2026",84,1280);x.textAlign='right';const r=D.repo.length>32?D.repo.slice(0,31)+'…':D.repo;x.fillText(r,996,1280);x.textAlign='left'}
-function bg(c){x.fillStyle=c;x.fillRect(0,0,1080,1350)}
-function velvet(){const g=x.createRadialGradient(260,0,60,400,300,1200);g.addColorStop(0,'#6b1730');g.addColorStop(.5,C.velvet);g.addColorStop(1,C.deep);x.fillStyle=g;x.fillRect(0,0,1080,1350)}
-function tag(s,y,c){f(700,28,false);x.fillStyle=c;x.fillText(s,84,y)}
-const yrs=iso=>((Date.now()-Date.parse(iso))/(365.25*864e5));
-const monthYear=iso=>new Date(iso).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+function para(s,px,y,maxW,o={}){lines(s,px,maxW,o.w||500,false).slice(0,o.max||6).forEach(l=>{T(l,px,y,{...o,w:o.w||500,wide:false});y+=px*1.34});return y}
+function head(s,y,maxW,start,o={}){let px=start,ls;for(;px>36;px-=4){ls=lines(s,px,maxW,900,true);if(ls.length<=(o.max||3)&&ls.every(l=>x.measureText(l).width<=maxW))break}ls.forEach(l=>{T(l,px,y,o);y+=px*1.02});return y}
+function screen(tint){x.fillStyle='#0c1631';x.fillRect(0,0,1080,1350);
+  const g=x.createRadialGradient(860,240,40,860,240,800);g.addColorStop(0,tint||'rgba(79,134,255,.35)');g.addColorStop(1,'rgba(12,22,49,0)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<1350;y+=6)x.fillRect(0,y,1080,1)}
+function label(s,y,c){f(700,28,false);x.fillStyle=c||'#a9b6dc';x.fillText(s,84,y)}
+function foot(c){f(700,24,false);x.fillStyle=c||'#7f8db8';x.fillText('WHO’S IN YOUR CODE 2026',84,1282);x.textAlign='right';const r=D.repo.length>30?D.repo.slice(0,29)+'…':D.repo;x.fillText(r,996,1282);x.textAlign='left'}
+function suitcase(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);
+  const blob=(px,py,r,c)=>{const g=x.createRadialGradient(px,py,4,px,py,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+  x.fillStyle='rgba(79,134,255,.16)';x.strokeStyle='rgba(143,176,255,.75)';x.lineWidth=6;x.beginPath();x.roundRect(-220,-150,440,300,36);x.fill();x.stroke();
+  x.beginPath();x.roundRect(-70,-200,140,60,20);x.stroke();
+  blob(-110,-30,120,'rgba(255,176,46,.85)');blob(60,40,110,'rgba(57,230,168,.8)');blob(140,-60,70,'rgba(79,134,255,.95)');blob(-30,90,60,'rgba(255,71,102,.95)');
+  x.restore()}
+function bar(y,lab,val,max,col){f(700,30,false);x.fillStyle='#dfe6ff';x.fillText(lab,84,y);x.textAlign='right';x.fillText(num(val),996,y);x.textAlign='left';
+  x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.roundRect(84,y+18,912,22,11);x.fill();x.fillStyle=col;x.beginPath();x.roundRect(84,y+18,Math.max(val?22:0,912*(max?val/max:0)),22,11);x.fill()}
+function pill(s,px0,y,bg,fg){f(900,30,true);const w=x.measureText(s).width+48;x.fillStyle=bg;x.beginPath();x.roundRect(px0,y,w,58,12);x.fill();x.fillStyle=fg;x.fillText(s,px0+24,y+40);return w}
+function gradeTag(cx,cy,g,col){x.save();x.translate(cx,cy);x.rotate(-.07);x.strokeStyle='#c9d0dc';x.lineWidth=5;x.beginPath();x.moveTo(0,-180);x.lineTo(40,-300);x.stroke();
+  x.fillStyle=col;x.beginPath();x.roundRect(-160,-210,320,420,[30,30,44,44]);x.fill();
+  x.fillStyle='#0c1631';x.beginPath();x.arc(0,-172,20,0,7);x.fill();f(900,280,true);x.textAlign='center';x.fillText(g,0,130);x.textAlign='left';x.restore()}
+function belt(alertIdx){const y=1090;x.fillStyle='rgba(143,160,212,.16)';x.fillRect(0,y+120,1080,14);
+  for(let i=0;i<40;i++){x.fillStyle=i%2?'rgba(143,160,212,.10)':'rgba(143,160,212,.2)';x.fillRect(i*30,y+136,30,8)}
+  const W=[200,150,240,170,210];let px=30;
+  W.forEach((w,i)=>{const bad=i===alertIdx;x.fillStyle=bad?'rgba(255,71,102,.22)':'rgba(79,134,255,.14)';x.strokeStyle=bad?'#ff4766':'rgba(143,176,255,.55)';x.lineWidth=bad?5:3;
+    x.beginPath();x.roundRect(px,y,w,110,18);x.fill();x.stroke();
+    const blob=(bx,by,r,c)=>{const g=x.createRadialGradient(bx,by,2,bx,by,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(bx,by,r,0,7);x.fill()};
+    blob(px+w*.32,y+52,38,i%2?'rgba(57,230,168,.7)':'rgba(255,176,46,.75)');blob(px+w*.7,y+60,30,bad?'rgba(255,71,102,1)':'rgba(79,134,255,.85)');
+    px+=w+22})}
+const yearOf=iso=>new Date(iso).getFullYear();
+const short=(p,n)=>p.length>n?'…'+p.slice(-(n-1)):p;
 
 function build(){
-  const d=D,v=d.vuln||{},out=[];
-  out.push(()=>{velvet();wristband(150,110,C.coral,'ADMIT ONE',{w:900,rot:-.08,px:40});wristband(300,110,C.hi,'2026',{x:180,w:900,rot:.05,px:40});wristband(450,110,C.cyan,'ALL AGES',{w:820,rot:-.03,px:40});
-    let y=head("Who's in your code?",740,912,118,{c:C.pink});
-    T(d.repo,fitPx(d.repo,912,64),y+40,{c:C.hi});para(`The door list for ${num(d.guests)} packages. Swipe to meet them.`,38,y+120,880,{c:C.dim});foot(C.dim)});
-  out.push(()=>{bg(C.hi);tag('Guests at the party',150,C.ink);const n=num(d.guests);T(n,fitPx(n,912,330),470,{c:C.ink});T('packages',72,560,{c:C.ink});
-    let y=660;if(d.indirect!=null&&d.direct){y=para(`You invited ${num(d.direct)}. They brought ${num(d.indirect)} friends.`,46,y,900,{c:C.ink,w:700});
-      if(d.indirect/d.direct>=1.5)y=para(`For every package you chose, about ${Math.round(d.indirect/d.direct)} more came along.`,38,y+20,900,{c:C.ink})}
-    else if(!d.hasLock)y=para('No lock file here, so this is only the packages you listed yourself. Their friends are invisible.',38,y,900,{c:C.ink});
-    else y=para('Every one of them gets to run inside your app.',40,y,900,{c:C.ink});
-    if(d.indirect)wristband(1060,96,C.ink,`PLUS ONES: ${num(d.indirect)}`,{w:760,px:36,fg:C.hi});foot(C.ink)});
-  const life=d.topArtist||d.topFamily;
-  if(life)out.push(()=>{bg(C.cyan);tag(d.topArtist?'Life of the party':'Biggest crew',150,C.ink);let y=head(life.name,330,912,110,{c:C.ink,max:2});
-    para(d.topArtist?`${num(life.count)} other packages depend on it. If it falls over, the party ends.`:`${num(life.count)} guests from the same family.`,44,y+40,900,{c:C.ink,w:600});
-    if(d.topFamily&&d.topArtist&&d.topFamily.name!==life.name)para(`Biggest crew: ${d.topFamily.name}, ${num(d.topFamily.count)} guests.`,34,y+250,900,{c:C.ink});wristband(1060,96,C.ink,'VIP',{w:420,px:40,fg:C.cyan});foot(C.ink)});
-  out.push(()=>{const has=v.packages>0;bg(has?C.paper:'#e8fbe9');tag('The banned list',150,C.ink);
-    if(has){const n=num(v.packages);T(n,fitPx(n,600,300),440,{c:C.ban});let y=para(`guests let in with known vulnerabilities (${num(v.advisories)} advisories)`,42,520,900,{c:C.ink,w:700});
-      const s=v.severity||{};const parts=[['Critical',s.CRITICAL,C.ban],['High',s.HIGH,C.coral],['Medium',s.MEDIUM,C.hi],['Low',s.LOW,'#d9d3cd']].filter(p=>p[1]);
-      let xx=84;y+=20;parts.forEach(([l,c,col])=>{const lab=`${l} ${c}`;f(800,30,true);const w=x.measureText(lab).width+44;if(xx+w>996){xx=84;y+=70}x.fillStyle=col;x.beginPath();x.roundRect(xx,y,w,56,10);x.fill();x.fillStyle=col===C.ban?'#fff':C.ink;x.fillText(lab,xx+22,y+39);xx+=w+12});
-      if(v.worst){y+=120;T(`${v.worst.name} ${v.worst.version}`,fitPx(`${v.worst.name} ${v.worst.version}`,900,52),y,{c:C.ink});if(v.worst.summary)para(v.worst.summary,32,y+50,900,{c:C.ink,max:3})}
-      stamp('BANNED',800,330,C.ban)}
-    else{T('0',300,460,{c:'#1b7a3a'});para('Nobody on the banned list. No known vulnerabilities in any version you use.',44,560,900,{c:C.ink,w:700});stamp('CLEAN',780,330,'#1b7a3a')}
-    foot(C.ink)});
-  if(d.oldest)out.push(()=>{bg(C.velvet);tag('Oldest guest still here',150,C.dim);let y=head(d.oldest.name,330,912,104,{c:C.pink,max:2});
-    T(`version ${d.oldest.version}`,48,y+10,{c:C.hi,wide:false,w:700});para(d.oldest.years<1?`Released ${monthYear(d.oldest.at)}. Even your oldest guest arrived this year. Very fresh party.`:`Released ${monthYear(d.oldest.at)}. That's ${Math.floor(d.oldest.years)} ${Math.floor(d.oldest.years)===1?'year':'years'} at the same party.`,44,y+110,900,{c:C.pink,w:600});
-    wristband(1000,96,C.hi,`SINCE ${new Date(d.oldest.at).getFullYear()}`,{w:640,px:38});foot(C.dim)});
-  if(d.ghosts&&d.ghosts.checked)out.push(()=>{bg('#1e1838');tag('Ghosts',150,C.ghost);const n=num(d.ghosts.count);T(n,fitPx(n,700,300),440,{c:C.ghost});
-    let y=para(d.ghosts.count?`packages with no new release in 3+ years. They're still on the list, though.`:`Every package you checked has released something in the last 3 years.`,44,530,900,{c:'#ece9ff',w:700});
-    if(d.ghosts.example){para(`Spookiest: ${d.ghosts.example.name}, last seen ${monthYear(d.ghosts.example.latestAt)}.`,36,y+40,900,{c:'#ece9ff'});wristband(1060,96,C.ghost,`LAST SEEN ${new Date(d.ghosts.example.latestAt).getFullYear()}`,{w:700,px:38})}foot('#bdb6e6')});
-  if(d.behind&&d.behind.count)out.push(()=>{bg(C.coral);tag('Throwback hits',150,C.ink);const n=num(d.behind.count);T(n,fitPx(n,700,300),440,{c:C.ink});
-    let y=para('packages running at least one major version behind the latest release.',44,530,900,{c:C.ink,w:700});
-    const e=d.behind.example;if(e){y+=50;T(e.name,fitPx(e.name,900,72),y+40,{c:C.ink});para(`You're on ${e.used}. The latest is ${e.latest}. That's ${e.majors} major ${e.majors===1?'version':'versions'} behind.`,36,y+100,900,{c:C.ink})}foot(C.ink)});
-  if(d.solo&&d.solo.checked&&d.solo.count)out.push(()=>{bg(C.paper);tag('One-person shows',150,C.ink);const n=num(d.solo.count);T(n,fitPx(n,700,300),440,{c:C.ink});
-    para(`of the ${num(d.solo.checked)} packages you chose have a single maintainer. If they walk away, nobody's watching the door.`,42,530,900,{c:C.ink,w:600});
-    if(d.solo.example)wristband(1000,96,C.cyan,d.solo.example.length>22?d.solo.example.slice(0,21)+'…':d.solo.example,{w:780,px:36});foot(C.ink)});
-  out.push(()=>{velvet();tag('Your door policy',150,C.dim);let y=head(d.persona,330,912,120,{c:C.hi,max:3});para(d.personaLine,46,y+30,900,{c:C.pink,w:600});
-    wristband(1010,96,C.coral,'#WHOSINYOURCODE',{w:840,px:36});foot(C.dim)});
-  out.push(()=>{bg(C.paper);tag('Before next year’s party',150,C.ink);let y=head('Check the guest list on every pull request.',320,912,92,{c:C.ink,max:4});
-    para('Your code is only as safe as the packages it lets in. CodeAnt AI checks dependencies, secrets and code on each PR.',38,y+30,900,{c:C.ink});
-    f(700,30,false);x.fillStyle=C.ink;x.fillText('Made by Soumya Swarup Sahoo',84,1180);foot(C.ink)});
-  return out}
+  const d=D,v=d.vulns,e=d.entries,s=v.severity,cards=[];
+  const langs=Object.entries(d.tree.languages||{}).sort((a,b)=>b[1]-a[1]);
+  cards.push(()=>{screen();suitcase(700,330,1.05);label('Security Wrapped 2026',150,'#39e6a8');
+    let y=head('Who’s in your code?',640,912,112,{});T(d.repo,fit(d.repo,912,62),y+36,{c:'#ffb02e'});
+    para('We put this repo through the X-ray. Swipe to see what came out the other side.',38,y+120,880,{c:'#a9b6dc'});foot()});
+  cards.push(()=>{screen('rgba(57,230,168,.25)');label('Through the scanner',150);T(num(d.tree.files),fit(num(d.tree.files),912,300),440);T('files',72,530,{c:'#39e6a8'});
+    let y=650;langs.slice(0,4).forEach(([l,c])=>{bar(y,l+' files',c,langs[0][1],'#39e6a8');y+=96});
+    if(d.deps.lockfiles.length)para(`Plus ${d.deps.lockfiles.length} lock file${d.deps.lockfiles.length===1?'':'s'} listing ${num(d.deps.packages)} packages.`,36,y+30,900,{c:'#dfe6ff'});foot()});
+  cards.push(()=>{const n=v.advisories;screen(n?'rgba(255,71,102,.35)':'rgba(57,230,168,.3)');label('Contraband found',150,n?'#ff4766':'#39e6a8');
+    T(num(n),fit(num(n),912,320),460,{c:n?'#ff4766':'#39e6a8'});T(n===1?'known vulnerability':'known vulnerabilities',fit('known vulnerabilities',912,64),550);
+    if(n){let y=690;const rows=[['Critical',s.CRITICAL,SEV_COL.CRITICAL],['High',s.HIGH,SEV_COL.HIGH],['Medium',s.MEDIUM,SEV_COL.MEDIUM],['Low',s.LOW,SEV_COL.LOW],['Unrated',s.UNKNOWN,SEV_COL.UNKNOWN]].filter(r=>r[1]);const mx=Math.max(...rows.map(r=>r[1]));rows.forEach(r=>{bar(y,r[0],r[1],mx,r[2]);y+=96})}
+    else para('Nothing known in any package version this repo locks. Clean bag.',40,690,900,{c:'#dfe6ff'});foot()});
+  const top=d.list[0];
+  if(top)cards.push(()=>{screen('rgba(255,71,102,.3)');label('Most wanted',150,'#ff4766');
+    pill(top.severity==='UNKNOWN'?'UNRATED':top.severity,84,190,SEV_COL[top.severity],'#0c1631');
+    let y=head(top.key,370,912,92,{max:2});const p=top.packages[0];
+    const pv=`${p.name} ${p.version}`;T(pv,fit(pv,912,54),y+20,{c:'#ffb02e'});
+    y=para(top.summary||'Known vulnerability in this package version.',38,y+100,900,{c:'#dfe6ff',max:5});
+    if(p.fixed)para(`Fixed in ${p.fixed}. One upgrade away.`,36,y+30,900,{c:'#39e6a8',w:700});belt(2);foot()});
+  cards.push(()=>{screen('rgba(255,176,46,.3)');label('Doors into your app',150,'#ffb02e');
+    if(e.count){T(num(e.count),fit(num(e.count),700,300),440);let y=para(`entry point${e.count===1?'':'s'} found, with ${num(e.routes)} route${e.routes===1?'':'s'} where outside requests come in.`,42,540,900,{c:'#dfe6ff',w:600});
+      const risky=e.list.filter(q=>q.vulnImports.length);y+=60;
+      if(risky.length){const h=`${risky.length} door${risky.length===1?' has':'s have'} a known CVE behind ${risky.length===1?'it':'them'}`;T(h,fit(h,912,46),y,{c:'#ff4766'});y+=70;
+        risky.slice(0,3).forEach(q=>{const t=short(q.file,44);T(t,fit(t,912,34,false,700),y,{wide:false,w:700,c:'#dfe6ff'});y+=54})}
+      else para('None of them import a package with a known CVE. The doors are clean.',38,y,900,{c:'#39e6a8',w:700})}
+    else{T('0',300,440);para('No server-side doors found. This looks like a front-end app, a library or a tool, so the risk sits in the packages it ships.',40,540,900,{c:'#dfe6ff'})}
+    belt(e.list.some(q=>q.vulnImports.length)?1:-1);foot()});
+  if(v.worstPackage&&v.worstPackage.advisories>1)cards.push(()=>{screen('rgba(255,122,61,.3)');label('Repeat offender',150,'#ff7a3d');let y=head(v.worstPackage.name,360,912,110,{max:2,c:'#ffb02e'});
+    para(`${v.worstPackage.advisories} known vulnerabilities in the versions you lock. One package, a lot of baggage.`,42,y+40,900,{c:'#dfe6ff',w:600});belt(3);foot()});
+  if(v.oldest)cards.push(()=>{screen('rgba(143,160,212,.3)');label('Oldest skeleton in the bag',150);T(String(yearOf(v.oldest.published)),fit('2015',900,300),460,{c:'#8fb0ff'});
+    para(`That's when ${v.oldest.key} in ${v.oldest.pkg} was first made public. It's still riding along in this repo.`,42,560,900,{c:'#dfe6ff',w:600});belt(0);foot()});
+  if(v.advisories)cards.push(()=>{screen('rgba(57,230,168,.3)');label('One upgrade away',150,'#39e6a8');T(`${num(v.fixable)}`,fit(num(v.fixable),700,300),440,{c:'#39e6a8'});
+    para(`of ${num(v.advisories)} known vulnerabilities already have a fixed version out. Most of this bag empties with an upgrade.`,42,540,900,{c:'#dfe6ff',w:600});belt(-1);foot()});
+  cards.push(()=>{const c=GRADE_COL[d.grade];screen(rgba(c,.32));gradeTag(780,420,d.grade,c);label('Your 2026 security grade',150);
+    T(`${d.score}/100`,72,300,{c});let y=head(d.persona,760,912,100,{max:2});para(d.personaLine,40,y+30,900,{c:'#dfe6ff'});foot()});
+  cards.push(()=>{screen('rgba(79,134,255,.35)');label('Before next year',150,'#39e6a8');let y=head('X-ray every pull request, not once a year.',330,912,90,{max:4});
+    para('CodeAnt AI checks dependencies, secrets and code on each PR, so contraband never makes it onto the belt.',38,y+30,900,{c:'#dfe6ff'});
+    belt(-1);f(700,30,false);x.fillStyle='#ffb02e';x.fillText('Made by Soumya Swarup Sahoo',84,1030);foot()});
+  return cards}
 
-/* ---------- details panel ---------- */
-function row(cls,label,val,small){return `<div class="row ${cls}"><span>${esc(label)}${small?`<small>${esc(small)}</small>`:''}</span><b>${esc(val)}</b></div>`}
-function details(){
-  const d=D,v=d.vuln||{};
-  $('av').src=d.avatar&&/^https:\/\//.test(d.avatar)?d.avatar+'&s=112':'';$('rname').textContent=d.repo;
-  $('rmeta').textContent=`${num(d.stars)} stars. Read from ${d.files.join(', ')}. ${d.cached?'Checked in the last 12 hours.':'Checked just now.'}`;
-  $('persona').textContent=d.persona;$('personaLine').textContent=d.personaLine;
-  const s=v.severity||{};let h='';
-  h+=row('r-hi','Guests (packages)',num(d.guests),d.indirect!=null&&d.direct?`${num(d.direct)} you chose, ${num(d.indirect)} came along`:(d.hasLock?'':'No lock file, so only the ones you listed'));
-  h+=row(v.packages?'r-ban':'r-plain','Banned: known vulnerabilities',num(v.packages),v.packages?`${s.CRITICAL||0} critical, ${s.HIGH||0} high${v.advisories>v.checkedDetails?` (severity checked for ${v.checkedDetails} of ${v.advisories} advisories)`:''}`:'Nothing flagged');
-  if(d.topArtist)h+=row('r-cyan','Life of the party',d.topArtist.name,`${num(d.topArtist.count)} packages depend on it`);
-  if(d.oldest)h+=row('r-coral','Oldest guest',d.oldest.years<1?'Under 1 yr':`${Math.floor(d.oldest.years)} yrs`,`${d.oldest.name} ${d.oldest.version}, released ${monthYear(d.oldest.at)}`);
-  if(d.ghosts?.checked)h+=row('r-ghost','Ghosts (no release in 3+ years)',num(d.ghosts.count),d.ghosts.example?`e.g. ${d.ghosts.example.name}`:'');
-  if(d.behind)h+=row('r-plain','A major version behind',num(d.behind.count),d.behind.example?`${d.behind.example.name} ${d.behind.example.used} → ${d.behind.example.latest}`:'');
-  if(d.solo?.checked)h+=row('r-plain','Single-maintainer packages',num(d.solo.count),`of ${num(d.solo.checked)} npm packages checked`);
-  if(d.unpinned)h+=row('r-plain','Unpinned in requirements.txt',num(d.unpinned),'No exact version, so these can change under you');
-  $('rows').innerHTML=h;
-  const link=`${SITE}?repo=${encodeURIComponent(d.repo)}`;
-  const txt=`${d.repo} has ${num(d.guests)} packages at the party${v.packages?`, and ${num(v.packages)} are on the banned list`:''}. Door policy: ${d.persona}. #WhosInYourCode`;
-  $('share').innerHTML=`<a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(link)}" target="_blank" rel="noopener">Post on X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}" target="_blank" rel="noopener">Share on LinkedIn</a><a href="#" id="cp">Copy link</a>`;
-  $('cp').onclick=e=>{e.preventDefault();navigator.clipboard?.writeText(link).then(()=>{e.target.textContent='Link copied';setTimeout(()=>e.target.textContent='Copy link',1600)})};
-  $('note').textContent=(d.lookupFromLock?'This repo lists few packages in its top folder, so age checks use the most depended-upon packages from its lock file. ':'')+(d.directLookedUp<d.directTotal?`Age and maintainer checks cover the first ${d.directLookedUp} of ${d.directTotal} packages it lists. `:'')+'Only the top folder is read, so packages in sub-projects may be missed.';
-}
-
-/* ---------- flow ---------- */
-const ticks=$('ticks');
-function show(){if(!cards.length)return;cards[cur]();[...ticks.children].forEach((t,i)=>t.classList.toggle('on',i<=cur));cv.setAttribute('aria-label',`Card ${cur+1} of ${cards.length}`)}
-function go(k){if(!cards.length)return;cur=(cur+k+cards.length)%cards.length;const c=$('card');c.classList.add('fade');setTimeout(()=>{show();c.classList.remove('fade')},100)}
-$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-ticks.onclick=e=>{const i=e.target.dataset.i;if(i!=null){cur=+i;show()}};
-document.addEventListener('keydown',e=>{if(!D||e.target.closest('input'))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
-
-const status=$('status');
-const msgs=['Checking IDs at the door…','Reading the lock file…','Asking OSV who’s banned…','Counting the ghosts…'];
-const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all(['900 40px Archivo','700 20px Archivo','500 20px Archivo'].map(s=>document.fonts.load(s))).catch(()=>{}));
-async function run(){
-  const repo=$('repo').value.trim();if(!repo)return;
-  $('go').disabled=true;status.className='status';let i=0;status.textContent=msgs[0];const t=setInterval(()=>status.textContent=msgs[++i%msgs.length],2200);
-  try{
-    const r=await fetch(`${API}/functions/v1/deps?repo=${encodeURIComponent(repo)}`);
-    const j=await r.json().catch(()=>({error:'The door is jammed. Try again in a minute.'}));
-    if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Try again.');
-    [j.persona,j.personaLine]=personaOf(j);D=j;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');
-    $('results').style.display='block';details();await fontsReady;show();status.textContent='';
-    history.replaceState(null,'','?repo='+encodeURIComponent(j.repo));
-    $('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});loadRecent();
-  }catch(e){status.className='status err';status.textContent=e.message}
-  finally{clearInterval(t);$('go').disabled=false}
-}
-$('f').addEventListener('submit',e=>{e.preventDefault();run()});
-
-function save(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`whos-in-your-code-${D.repo.replace('/','-')}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
+/* ---------- carousel ---------- */
+let cards=[],cur=0;const ticks=$('ticks');
+function show(){if(!cards.length)return;cards[cur]();[...ticks.children].forEach((t,i)=>t.classList.toggle('on',i<=cur));cv.setAttribute('aria-label',`Story card ${cur+1} of ${cards.length}`)}
+function go(k){if(!cards.length)return;cur=(cur+k+cards.length)%cards.length;show()}
+$('prev').onclick=$('tapPrev').onclick=()=>go(-1);$('next').onclick=$('tapNext').onclick=()=>go(1);
+ticks.onclick=ev=>{const i=ev.target.dataset.i;if(i!=null){cur=+i;show()}};
+document.addEventListener('keydown',ev=>{if(!D||ev.target.closest('input,textarea'))return;if(ev.key==='ArrowLeft')go(-1);if(ev.key==='ArrowRight')go(1)});
+function save(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`security-wrapped-${D.repo.replace('/','-')}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
 $('dl1').onclick=async()=>{await save(cur);show()};
 $('dlall').onclick=async()=>{for(let k=0;k<cards.length;k++){await save(k);await new Promise(r=>setTimeout(r,350))}show()};
 
-async function loadRecent(){
-  try{const r=await fetch(`${API}/rest/v1/dep_wraps?select=display_name,guests,data&order=wrapped_at.desc&limit=40`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
-    const rows=await r.json();const seen=new Set();const list=rows.filter(x=>{const k=x.display_name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,12);
-    $('recent').innerHTML=list.length?list.map(x=>`<a href="?repo=${encodeURIComponent(x.display_name)}" data-repo="${esc(x.display_name)}"><strong>${esc(x.display_name)}</strong><span>${num(x.guests)} guests. ${esc(personaOf(x.data||{})[0])}</span></a>`).join(''):'<p class="empty">Nobody yet. Check a repo to open the door.</p>'}
-  catch(e){$('recent').innerHTML='<p class="empty">Couldn’t load recent checks.</p>'}
+/* ---------- results ---------- */
+function renderVerdict(){
+  const d=D,v=d.vulns,e=d.entries,s=v.severity;
+  const tag=$('tag');tag.style.background=GRADE_COL[d.grade];tag.classList.remove('pop');void tag.offsetWidth;tag.classList.add('pop');
+  $('grade').textContent=d.grade;$('score').textContent=`${d.score} / 100`;
+  $('rname').textContent=d.repo;$('persona').textContent=d.persona;$('personaLine').textContent=d.personaLine;
+  const langs=Object.keys(d.tree.languages||{}).join(', ');
+  const lf=d.deps.lockfiles;
+  $('rmeta').textContent=`${num(d.stars)} stars. ${num(d.tree.files)} files${langs?`, written in ${langs}`:''}. ${lf.length?`Lock files read: ${lf.slice(0,4).join(', ')}${lf.length>4?` and ${lf.length-4} more`:''}.`:'No lock files found, so only pinned versions were checked.'}`;
+  const st=[['red',v.advisories,'known vulnerabilities'],['red',s.CRITICAL,'critical'],['amber',s.HIGH,'high'],['blue',d.deps.packages,'packages checked'],['amber',e.count,`doors, ${num(e.routes)} routes`],['red',v.reachable,'CVEs behind a door'],['mint',v.fixable,'have a fix ready']];
+  $('stats').innerHTML=st.map(([c,n,l])=>`<div class="st ${c}"><b>${num(n)}</b><span>${esc(l)}</span></div>`).join('');
+  const link=`${SITE}?repo=${encodeURIComponent(d.repo)}`;
+  const cap=`I put ${d.repo} through the X-ray.\n\n${num(v.advisories)} known vulnerabilities${s.CRITICAL?`, ${num(s.CRITICAL)} of them critical`:''}.\n${num(e.count)} doors into the app${v.reachable?`, with ${num(v.reachable)} CVEs right behind them`:''}.\n${num(v.fixable)} are one upgrade away.\n\nGrade ${d.grade}: ${d.persona}.\n\nScan yours: ${link}\n#WhosInYourCode #AppSec #OpenSource`;
+  $('caption').textContent=cap;
+  $('copyCap').onclick=ev=>copy(cap,ev.currentTarget,'Caption copied');
+  $('copyLink').onclick=ev=>copy(link,ev.currentTarget,'Link copied');
+  $('shareX').href=`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${d.repo}: ${num(v.advisories)} known CVEs, grade ${d.grade} (${d.persona}). What's hiding in yours?`)}&url=${encodeURIComponent(link)}`;
+  $('shareLi').href=`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`;
 }
-$('recent').addEventListener('click',e=>{const a=e.target.closest('a[data-repo]');if(!a)return;e.preventDefault();$('repo').value=a.dataset.repo;window.scrollTo({top:0});run()});
+function copy(t,el,done){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const o=el.textContent;el.textContent=done;setTimeout(()=>el.textContent=o,1600)}).catch(()=>{el.textContent='Copy failed. Select the text instead.'})}
+
+function renderDoors(){
+  const e=D.entries,el=$('doors');
+  $('doorsSub').textContent=e.count?`We read ${num(e.scannedFiles)} of ${num(e.sourceFiles)} source files and found ${num(e.count)} entry point${e.count===1?'':'s'} with ${num(e.routes)} route${e.routes===1?'':'s'}. A red tag means the file imports a package with a known CVE. Tap it to see which.`:`Entry points are where outside requests come in: API routes, servers and handlers. We read ${num(e.scannedFiles)} of ${num(e.sourceFiles)} source files.`;
+  if(!e.count){el.innerHTML=`<div class="empty">No server-side doors found. This looks like a front-end app, a library or a tool, so the risk sits in the packages it ships, listed below.</div>`;return}
+  el.innerHTML=e.list.map(q=>`<div class="door${q.vulnImports.length?' risky':''}"><div class="k">${esc(q.kind)}${q.routeCount?`, ${q.routeCount} route${q.routeCount===1?'':'s'}`:''}</div><div class="f">${esc(q.file)}</div>
+    ${q.routes.length?`<div class="chips">${q.routes.slice(0,6).map(r=>`<span class="chip">${esc(r)}</span>`).join('')}${q.routeCount>6?`<span class="chip">+${q.routeCount-6} more</span>`:''}</div>`:''}
+    ${q.vulnImports.length?`<div class="chips">${q.vulnImports.map(n=>`<button type="button" class="chip v" data-pkg="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}</div>`).join('');
+}
+$('doors').addEventListener('click',ev=>{const b=ev.target.closest('[data-pkg]');if(!b)return;$('q').value=b.dataset.pkg;flt.q=b.dataset.pkg.toLowerCase();shown=30;renderList();$('cveSec').scrollIntoView({behavior:RM()?'auto':'smooth'})});
+
+const flt={sev:new Set(['CRITICAL','HIGH','MEDIUM','LOW','UNKNOWN']),used:false,door:false,q:''};let shown=30;
+function renderList(){
+  const all=D.list||[];const list=all.filter(a=>flt.sev.has(a.severity)&&(!flt.used||a.usedCount>0)&&(!flt.door||a.atDoor)&&(!flt.q||(a.key+' '+a.ids.join(' ')+' '+a.packages.map(p=>p.name).join(' ')).toLowerCase().includes(flt.q)));
+  const extra=D.vulns.advisories>all.length?` The ${num(all.length)} most serious of ${num(D.vulns.advisories)} are listed.`:'';
+  $('count').textContent=all.length?`Showing ${num(Math.min(shown,list.length))} of ${num(list.length)} matching.${extra}`:'';
+  $('vlist').innerHTML=all.length?(list.length?list.slice(0,shown).map(a=>{const p=a.packages[0];return `<details class="v"><summary><span class="sev ${a.severity}">${a.severity==='UNKNOWN'?'UNRATED':a.severity}</span>
+    <span><div class="id">${esc(a.key)}</div><div class="pk">${esc(p.name)} ${esc(p.version)}${a.packages.length>1?` and ${a.packages.length-1} more version${a.packages.length>2?'s':''}`:''}</div></span>
+    <span class="badges">${a.atDoor?'<span class="b door">Behind a door</span>':''}${a.usedCount?`<span class="b used">Used in ${a.usedCount} file${a.usedCount===1?'':'s'}</span>`:''}${p.fixed?`<span class="b fix">Fix: ${esc(p.fixed)}</span>`:''}</span></summary>
+    <div class="vbody"><p>${esc(a.summary||'No summary published.')}</p>
+    <p><a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener">Read the advisory</a>${a.ids.filter(i=>i!==a.key).length?` <span style="color:var(--muted);font-size:13px">Also listed as ${esc(a.ids.filter(i=>i!==a.key).slice(0,3).join(', '))}</span>`:''}</p>
+    <ul>${a.packages.slice(0,5).map(q=>`<li>${esc(q.name)} ${esc(q.version)}${q.fixed?`: upgrade to ${esc(q.fixed)}`:': no fix published yet'}${q.file?`, locked in ${esc(q.file)}`:''}${q.direct?', listed directly':''}</li>`).join('')}
+    ${a.usedIn.length?`<li>Imported in ${a.usedIn.map(esc).join(', ')}</li>`:''}</ul></div></details>`}).join(''):'<div class="empty">Nothing matches these filters.</div>'):'<div class="empty">No known vulnerabilities in the package versions this repo locks. That’s the best result there is.</div>';
+  $('more').hidden=list.length<=shown;
+}
+$('filters').addEventListener('click',ev=>{const b=ev.target.closest('.fbtn');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+  if(b.dataset.sev){on?flt.sev.add(b.dataset.sev):flt.sev.delete(b.dataset.sev)}else flt[b.dataset.only]=on;shown=30;renderList()});
+$('q').addEventListener('input',ev=>{flt.q=ev.target.value.trim().toLowerCase();shown=30;renderList()});
+$('more').onclick=()=>{shown+=30;renderList()};
+
+/* ---------- run ---------- */
+const status=$('status');
+const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all(['900 40px Archivo','700 20px Archivo','500 20px Archivo'].map(s=>document.fonts.load(s))).catch(()=>{}));
+async function getJ(u){const r=await fetch(u);const j=await r.json().catch(()=>({error:'The scanner jammed. Try again in a minute.'}));if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Try again.');return j}
+let busy=false;
+async function run(){
+  const repo=$('repo').value.trim();if(!repo||busy)return;busy=true;
+  $('go').disabled=true;status.className='status';status.textContent='Loading the belt…';
+  ['r1','r2','r3','r4'].forEach(id=>{$(id).dataset.v=0;$(id).textContent='0'});
+  mstate('scanning','Scanning');$('flagL').textContent='Reading the file list…';$('flagR').textContent='';
+  const msgs=['Opening every lock file…','Checking each package against OSV.dev…','Looking for doors into the app…','Matching imports to known CVEs…','Printing your security tag…'];let mi=0,timer=null;
+  try{
+    const t=await getJ(`${API}/functions/v1/scan?repo=${encodeURIComponent(repo)}&step=tree`);
+    $('mrepo').textContent=t.repo;fill((t.sample&&t.sample.length?t.sample:IDLE));countTo($('r1'),t.tree.files);countTo($('r2'),t.locks);
+    $('flagL').textContent=`${num(t.tree.sourceFiles)} source files on the belt`;
+    status.textContent=msgs[0];timer=setInterval(()=>{mi=Math.min(mi+1,msgs.length-1);status.textContent=msgs[mi];$('flagL').textContent=msgs[mi]},2600);
+    const d=await getJ(`${API}/functions/v1/scan?repo=${encodeURIComponent(repo)}`);
+    clearInterval(timer);D=d;countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
+    $('flagL').textContent='Scan complete';$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');
+    status.textContent='';
+    $('results').style.display='block';
+    renderVerdict();renderDoors();flt.q='';$('q').value='';shown=30;renderList();
+    await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');show();
+    history.replaceState(null,'','?repo='+encodeURIComponent(d.repo));
+    setTimeout(()=>document.querySelector('.verdict').scrollIntoView({behavior:RM()?'auto':'smooth'}),900);
+    loadRecent();
+  }catch(err){clearInterval(timer);status.className='status err';status.textContent=err.message;mstate('idle','Ready');$('flagL').textContent='Scan stopped'}
+  finally{$('go').disabled=false;busy=false}
+}
+$('f').addEventListener('submit',ev=>{ev.preventDefault();run()});
+
+async function loadRecent(){
+  try{const r=await fetch(`${API}/rest/v1/scans?select=display_name,grade,cves&order=scanned_at.desc&limit=40`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+    const rows=await r.json();const seen=new Set();const list=rows.filter(q=>{const k=q.display_name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,12);
+    $('recent').innerHTML=list.length?list.map(q=>`<a href="?repo=${encodeURIComponent(q.display_name)}" data-repo="${esc(q.display_name)}"><span class="gr" style="background:${GRADE_COL[q.grade]||'#8fa0d4'}">${esc(q.grade||'?')}</span><span><strong>${esc(q.display_name)}</strong><span>${num(q.cves)} known CVEs</span></span></a>`).join(''):'<p style="color:var(--dim)">Nobody yet. Scan a repo to start the list.</p>'}
+  catch(err){$('recent').innerHTML='<p style="color:var(--dim)">Couldn’t load recent scans.</p>'}
+}
+$('recent').addEventListener('click',ev=>{const a=ev.target.closest('a[data-repo]');if(!a)return;ev.preventDefault();$('repo').value=a.dataset.repo;window.scrollTo({top:0,behavior:RM()?'auto':'smooth'});run()});
 loadRecent();
-const q=new URLSearchParams(location.search).get('repo');if(q){$('repo').value=q;run()}
+const q0=new URLSearchParams(location.search).get('repo');if(q0){$('repo').value=q0;run()}
 }
 </script>
 </body></html>
