@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Merge Awards 2026</title>
+<meta name="description" content="Award ceremony for your GitHub repo's 2026 code reviews. Fastest LGTM, Silent Hero, Longest Wait and a public Review Score leaderboard.">
+<meta property="og:title" content="The Merge Awards 2026">
+<meta property="og:description" content="And the award for Fastest LGTM goes to… Wrap your repo's year in code review.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an awards night for code review, playful but data-true
+   IDEA: a red-carpet ceremony programme with envelopes, trophies and a scoreboard
+   PICTURE: the live award card, big, with gold spotlight
+   COLOUR and TYPE: midnight indigo stage, gold, acid lime, hot pink; Montserrat 900 + Inter
+   LAYOUT: hero form, results stage (card + details), leaderboard tables, footer */
+:root{--bg:#0f0e26;--panel:#1a1842;--line:#2f2c68;--ink:#f4f3ff;--muted:#b4b1dd;--gold:#ffd23f;--lime:#c4f135;--pink:#ff4f9a;--blue:#4d7cff;--ind:#1d1b4b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--lime)}
+.wrap{max-width:1180px;margin:auto;padding:0 max(5vw,16px)}
+.hero{background:radial-gradient(ellipse at 50% -10%,rgba(255,210,63,.28),transparent 60%),linear-gradient(180deg,#1d1b4b,#0f0e26);padding:56px 0 44px;text-align:center}
+.hero h1{font:900 clamp(38px,7vw,76px)/1 Montserrat,sans-serif;margin:0 0 12px;letter-spacing:-2px;text-wrap:balance}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted);max-width:60ch;margin:0 auto 26px;font-size:18px}
+form{display:flex;gap:10px;max-width:640px;margin:auto;flex-wrap:wrap}
+input,button,select{font:16px Inter,sans-serif;min-height:48px;border-radius:14px}
+input{flex:1 1 300px;padding:0 16px;border:1.5px solid var(--line);background:#0c0b20;color:var(--ink)}
+button{cursor:pointer;padding:0 22px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700}
+button.gold{background:var(--gold);border-color:var(--gold);color:#141331}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button:disabled{opacity:.6;cursor:wait}
+.levels{display:flex;justify-content:center;gap:6px;margin:16px auto 0;flex-wrap:wrap}
+.levels label{cursor:pointer;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;font-size:14px;color:var(--muted)}
+.levels input{position:absolute;opacity:0;pointer-events:none}
+.levels input:checked+span{color:#141331}
+.levels label:has(input:checked){background:var(--lime);border-color:var(--lime);color:#141331}
+.examples{margin-top:14px;font-size:14px;color:var(--muted)}
+.examples button{min-height:34px;padding:0 12px;font-size:14px;font-weight:600;margin:3px;border-radius:999px}
+.status{min-height:24px;margin-top:14px;color:var(--gold);font-weight:600}
+.status.err{color:var(--pink)}
+section{padding:44px 0}
+h2{font:900 clamp(28px,4vw,40px)/1.05 Montserrat,sans-serif;margin:0 0 8px;letter-spacing:-1px}
+.sub{color:var(--muted);margin:0 0 24px}
+#results{display:none}
+.stage{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.card{position:relative;aspect-ratio:4/5;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 80px -30px rgba(255,210,63,.45)}
+.card canvas{position:absolute;inset:0;width:100%;height:100%}
+.dots{display:flex;gap:4px;position:absolute;top:10px;left:12px;right:12px;z-index:2}
+.dots i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3);cursor:pointer}
+.dots i.on{background:#fff}
+.nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nav .sp{flex:1}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.5vw,28px);margin-bottom:16px}
+.scoreline{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.big{font:900 clamp(56px,9vw,92px)/1 Montserrat,sans-serif;color:var(--gold)}
+.parts{display:grid;gap:10px;margin-top:16px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.bar b{display:block;height:10px;border-radius:6px;background:#0c0b20;overflow:hidden}
+.bar b i{display:block;height:100%;background:var(--lime)}
+.bar span:last-child{text-align:right;color:var(--muted);white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
+.fact{background:#0c0b20;border-radius:14px;padding:12px 14px}
+.fact strong{display:block;font:800 24px Montserrat,sans-serif}
+.fact span{font-size:13px;color:var(--muted)}
+pre{background:#0c0b20;border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;margin:10px 0;white-space:pre-wrap;word-break:break-all}
+.share{display:flex;gap:8px;flex-wrap:wrap}
+.share a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#0c0b20;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.small{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:40px;font-size:14px;border-radius:999px}
+.tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#141331}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.r{font:900 18px Montserrat,sans-serif;width:3em}
+.medal1{color:var(--gold)}.medal2{color:#d9d9e3}.medal3{color:#e39b5a}
+.repo{display:flex;align-items:center;gap:10px}
+.repo img{width:28px;height:28px;border-radius:8px;flex:none;background:#0c0b20}
+.empty{color:var(--muted);padding:18px 0}
+.winners{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.win{background:linear-gradient(160deg,#2a2668,#1a1842);border:1px solid var(--line);border-radius:18px;padding:18px}
+.win .place{font:900 14px Montserrat,sans-serif;color:var(--gold);letter-spacing:.5px}
+.win .name{font:800 20px Montserrat,sans-serif;margin:6px 0;word-break:break-word}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:440px;width:92vw}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--line);background:#0c0b20;color:var(--ink);font:16px Inter;padding:10px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.cardcol{max-width:440px;width:100%;margin:auto}}
+@media(max-width:600px){.hide-s{display:none}th,td{padding:9px 6px}.bar{grid-template-columns:7em minmax(0,1fr) 3.4em}}
+@media(prefers-reduced-motion:no-preference){.card canvas{transition:opacity .2s}.card.fade canvas{opacity:.15}}
+</style></head><body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>The Merge Awards <span>2026</span></h1>
+    <p>An awards night for your repo's year in code review. Enter any public GitHub repo and find out who wins Fastest LGTM, the Silent Hero award, and where you land on the leaderboard.</p>
+    <form id="f">
+      <label for="repo" class="hide-s" style="position:absolute;left:-9999px">GitHub repo</label>
+      <input id="repo" placeholder="owner/repo or github.com link" autocomplete="off" spellcheck="false" required>
+      <button class="gold" id="go" type="submit">Open the envelopes</button>
+    </form>
+    <div class="levels" role="radiogroup" aria-label="Ceremony tone">
+      <label><input type="radio" name="lvl" value="0"><span>Polite ceremony</span></label>
+      <label><input type="radio" name="lvl" value="1" checked><span>Honest</span></label>
+      <label><input type="radio" name="lvl" value="2"><span>Roast 🔥</span></label>
+    </div>
+    <div class="examples">Try: <span id="ex"></span></div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+</header>
+
+<main>
+<section id="results"><div class="wrap">
+  <h2 id="rtitle">And the nominees are…</h2>
+  <p class="sub" id="rsub"></p>
+  <div class="stage">
+    <div class="cardcol">
+      <div class="card" id="card"><div class="dots" id="dots"></div><canvas id="cv" width="1080" height="1350" role="img" aria-label="Award card"></canvas></div>
+      <div class="nav">
+        <button type="button" id="prev" aria-label="Previous award">←</button>
+        <button type="button" id="next" aria-label="Next award">→</button>
+        <span class="sp"></span>
+        <button type="button" class="gold" id="dl1">Download card</button>
+        <button type="button" id="dlall">Download all</button>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="scoreline"><span class="big" id="score">–</span><div><strong id="persona" style="font:800 22px Montserrat,sans-serif"></strong><div class="small" id="rankline"></div></div></div>
+        <div class="parts" id="parts"></div>
+      </div>
+      <div class="panel"><div class="facts" id="facts"></div></div>
+      <div class="panel">
+        <strong>Share your awards</strong>
+        <p class="small" style="margin:4px 0 10px">Download the cards and post them, or share the link.</p>
+        <div class="share" id="share"></div>
+      </div>
+      <div class="panel" id="badgebox">
+        <strong>Put the award on your README</strong>
+        <p class="small" style="margin:4px 0 0">The badge updates with your rank automatically.</p>
+        <p id="badgeprev" style="margin:10px 0 0"></p>
+        <pre id="badgemd"></pre>
+        <button type="button" id="copymd">Copy badge markdown</button>
+      </div>
+      <p class="small">Your repo? <a href="#" id="removeLink">Ask to remove it from the leaderboard</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="winners-sec"><div class="wrap">
+  <h2>This week's winners</h2>
+  <p class="sub">Best Review Scores among repos wrapped for the first time this week. Final 2026 champions are announced on 31 December.</p>
+  <div class="winners" id="winners"><div class="empty">Loading…</div></div>
+</div></section>
+
+<section id="board-sec"><div class="wrap">
+  <h2>Leaderboard</h2>
+  <p class="sub">Only positive awards are ranked here. Repos need 20+ reviewable PRs merged in 2026 to qualify.</p>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="best" aria-selected="true">Best reviewed</button>
+    <button role="tab" data-t="fast" aria-selected="false">Fastest first review</button>
+    <button role="tab" data-t="heroes" aria-selected="false">Review heroes</button>
+  </div>
+  <div class="tabs" id="groups">
+    <button data-g="large" aria-selected="true">10k+ ★</button>
+    <button data-g="mid" aria-selected="false">1k–10k ★</button>
+    <button data-g="small" aria-selected="false">Under 1k ★</button>
+  </div>
+  <div style="overflow-x:auto"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>How it's judged</h2>
+  <p class="sub">Everything comes from public GitHub data for PRs merged since 1 January 2026 (up to the 200 most recent). Bot PRs are left out, and nobody can submit their own numbers.</p>
+  <details open><summary>The Review Score (0–100)</summary>
+    <p><b>Coverage, 40 points:</b> the share of PRs reviewed by someone other than the author before merging.<br>
+    <b>Speed, 25 points:</b> median time from a PR opening to its first review. Within the hour earns nearly full points; a week or more earns none.<br>
+    <b>Depth, 20 points:</b> review comments per reviewed PR, up to 3.<br>
+    <b>Stability, 15 points:</b> loses points as reverts rise; 10% reverts scores zero.</p></details>
+  <details><summary>The awards</summary>
+    <p>Silent Hero (most PRs reviewed), Speed Reading (fastest approval of a 300+ line PR), Biggest Solo Album (largest PR), Lifetime Achievement (most-changed file), Longest Wait (oldest open PR), Skipped Tracks (merged without review), The LGTM Award (approvals with no comments), Ignored Updates (open Dependabot and Renovate PRs), and The Award Nobody Wants (reverts and hotfixes).</p>
+    <p>Awards that could embarrass someone never name a person, and they never appear on the public leaderboard.</p></details>
+  <details><summary>Privacy and removal</summary>
+    <p>Only public repositories, only public data. Results are cached for 12 hours. Maintainers can ask for a repo to be taken off the leaderboard from its results page.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  The Merge Awards 2026 is an independent project and isn't affiliated with GitHub. Want to win Best Reviewed next year? An AI reviewer like <a href="https://www.codeant.ai" rel="noopener">CodeAnt AI</a> looks at every PR in seconds.
+</div></footer>
+
+<dialog id="rm"><form method="dialog" id="rmf">
+  <h3 style="margin-top:0">Remove from the leaderboard</h3>
+  <p class="small">We'll review the request and hide <b id="rmrepo"></b> from the public leaderboard.</p>
+  <label for="rmwhy" class="small">Reason (optional)</label>
+  <textarea id="rmwhy" maxlength="500"></textarea>
+  <div class="nav"><button value="cancel" type="submit">Cancel</button><span class="sp"></span><button class="gold" value="ok" type="submit">Send request</button></div>
+</form></dialog>
+
+<script>
+{
+const CONFIG={
+  api:'https://dutremkveswqyyyrtpia.supabase.co',
+  key:'sb_publishable_RsGHS9iGZ74T1sTEEQm8yg_EB86_32Z',
+  site:location.origin+location.pathname
+};
+const FN=CONFIG.api+'/functions/v1/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v||0).toLocaleString('en-US');
+const C={ind:'#1d1b4b',night:'#0f0e26',pink:'#ff4f9a',lime:'#c4f135',blue:'#4d7cff',gold:'#ffd23f',white:'#ffffff',ink:'#111111'};
+let data=null,cards=[],cur=0;
+const lvl=()=>+document.querySelector('input[name=lvl]:checked').value;
+const pick=a=>a[Math.min(lvl(),a.length-1)];
+
+['vercel/next.js','supabase/supabase','facebook/react','excalidraw/excalidraw'].forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{$('repo').value=r;run()};$('ex').appendChild(b)});
+
+/* ---------- canvas helpers ---------- */
+const cv=$('cv'),x=cv.getContext('2d');
+function circ(cx,cy,r,col){x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function font(w,px,f){return `${w} ${px}px ${f==='i'?'Inter':'Montserrat'}, sans-serif`}
+function T(s,px,y,o={}){x.font=font(o.w||900,px,o.f);x.fillStyle=o.c||C.white;x.textAlign=o.a||'left';x.fillText(s,o.x??84,y);x.textAlign='left'}
+function fit(s,max,start,o={}){let px=start;x.font=font(o.w||900,px,o.f);while(x.measureText(s).width>max&&px>30){px-=4;x.font=font(o.w||900,px,o.f)}return px}
+function wrap(s,px,y,maxW,o={}){x.font=font(o.w||500,px,'i');const words=String(s).split(' ');let line='';const lh=o.lh||px*1.32;let lines=0;
+  for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){T(line,px,y,{...o,f:'i',w:o.w||500});y+=lh;line=w;if(++lines>=(o.max||9))return y}else line=t}
+  if(line){T(line,px,y,{...o,f:'i',w:o.w||500});y+=lh}return y}
+function fitLines(s,maxW,start,maxLines,o={}){ // big multi-line titles
+  let px=start;for(;px>40;px-=6){x.font=font(o.w||900,px,o.f);const ls=[];let line='';for(const w of String(s).split(' ')){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){ls.push(line);line=w}else line=t}ls.push(line);if(ls.length<=maxLines&&ls.every(l=>x.measureText(l).width<=maxW))return{px,ls}}
+  return{px:40,ls:[String(s).slice(0,40)]}}
+function tag(s,y,c){x.save();x.font='700 26px Inter, sans-serif';x.fillStyle=c;if('letterSpacing' in x)x.letterSpacing='4px';x.fillText(s.toUpperCase(),84,y);x.restore()}
+function trophy(cx,cy,s,col){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=col;
+  x.beginPath();x.moveTo(-60,-70);x.lineTo(60,-70);x.quadraticCurveTo(60,20,0,30);x.quadraticCurveTo(-60,20,-60,-70);x.fill();
+  x.lineWidth=12;x.strokeStyle=col;x.beginPath();x.arc(-62,-40,24,Math.PI*.5,Math.PI*1.5);x.stroke();x.beginPath();x.arc(62,-40,24,-Math.PI*.5,Math.PI*.5);x.stroke();
+  x.fillRect(-10,28,20,34);x.fillRect(-42,62,84,18);x.restore()}
+function stars(n,col){for(let i=0;i<n;i++){const a=Math.random;circ(60+((i*197)%960),80+((i*331)%1180),2+((i*7)%4),col)}}
+function footer(repo,c){x.font='700 24px Inter, sans-serif';x.fillStyle=c;x.fillText('THE MERGE AWARDS 2026',84,1278);x.textAlign='right';x.fillText(repo.length>34?repo.slice(0,33)+'…':repo,996,1278);x.textAlign='left'}
+function awardCard(o){ // {bg, fg, accent, cat, title, winner, detail, repo}
+  x.fillStyle=o.bg;x.fillRect(0,0,1080,1350);
+  const g=x.createRadialGradient(540,-60,40,540,-60,900);g.addColorStop(0,o.glow||'rgba(255,210,63,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  stars(26,'rgba(255,255,255,.18)');trophy(900,250,1.25,o.accent);
+  tag(o.cat,150,o.accent);
+  const t=fitLines(o.title,720,96,3);let y=330;t.ls.forEach(l=>{T(l,t.px,y,{c:o.fg});y+=t.px*1.02});
+  y+=60;x.fillStyle=o.accent;x.fillRect(84,y-46,120,6);
+  const w=fitLines(o.winner,912,104,3);y+=w.px*.9;w.ls.forEach(l=>{T(l,w.px,y,{c:o.accent});y+=w.px*1.04});
+  wrap(o.detail,44,y+50,900,{c:o.fg,max:6});footer(o.repo,o.fg)}
+
+/* ---------- build the award list ---------- */
+function minutesText(m){if(m<1)return 'under a minute';if(m<60)return m+' minute'+(m===1?'':'s');const h=Math.round(m/60);if(h<48)return h+' hour'+(h===1?'':'s');return Math.round(h/24)+' days'}
+function daysSince(d){return Math.max(0,Math.floor((Date.now()-Date.parse(d))/864e5))}
+function build(){
+  const d=data,a=d.awards||{},m=d.metrics||{},r=d.display_name;const list=[];
+  list.push(()=>{x.fillStyle=C.night;x.fillRect(0,0,1080,1350);const g=x.createRadialGradient(540,0,50,540,0,1000);g.addColorStop(0,'rgba(255,210,63,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    stars(60,'rgba(255,255,255,.35)');trophy(540,330,2,C.gold);tag('Live from GitHub',580,C.lime);
+    T('The Merge',150,740,{});T('Awards 2026',fit('Awards 2026',912,150),880,{c:C.gold});
+    const p=fit(r,912,64);T(r,p,990,{c:C.white});wrap(`${num(m.total_merged_2026)} pull requests merged this year. Tonight, we honour the reviewers.`,38,1080,900,{c:'#d9d8f5'});footer('swipe →',C.white)});
+  list.push(()=>{x.fillStyle=C.lime;x.fillRect(0,0,1080,1350);circ(1080,980,250,C.ind);circ(60,60,180,C.gold);
+    tag('Review Score',150,C.ink);T(String(d.score),fit(String(d.score),700,420),560,{c:C.ink});T('/100',70,560,{x:84+x.measureText(String(d.score)).width+20,c:C.ink});
+    const p=fit(d.persona||'',912,84);T(d.persona||'',p,700,{c:C.ink});
+    let y=wrap(d.rank?`#${d.rank} on the ${d.size_group==='large'?'10k+ star':d.size_group==='mid'?'1k–10k star':'under-1k star'} leaderboard.`:'Not ranked yet: needs 20+ reviewable PRs in 2026.',40,800,880,{c:C.ink,w:700});
+    wrap(`${m.reviewed_pct}% of PRs reviewed · first review in ${m.median_first_review_h==null?'–':fmtH(m.median_first_review_h)} (median) · ${m.comments_per_pr} comments per review`,34,y+30,880,{c:C.ink});footer(r,C.ink)});
+  if(a.silent_hero)list.push(()=>awardCard({bg:'#1d1b4b',fg:C.white,accent:C.gold,cat:'Silent Hero Award',title:'Most PRs reviewed',winner:'@'+a.silent_hero.login,
+    detail:pick([`${a.silent_hero.reviews} reviews this year. Thank you for your service.`,`${a.silent_hero.reviews} PRs reviewed. The repo runs on people like this.`,`${a.silent_hero.reviews} reviews. Someone get this person a holiday.`]),repo:r}));
+  if(a.fastest_approval)list.push(()=>awardCard({bg:'#3b0f2a',fg:C.white,accent:C.pink,glow:'rgba(255,79,154,.35)',cat:'Speed Reading Award',title:'Fastest approval of a big PR',winner:minutesText(a.fastest_approval.minutes),
+    detail:pick([`A ${num(a.fastest_approval.lines)}-line PR, approved in ${minutesText(a.fastest_approval.minutes)}. Impressive focus.`,`${num(a.fastest_approval.lines)} lines, approved in ${minutesText(a.fastest_approval.minutes)}. Did they read it? We'll never know.`,`${num(a.fastest_approval.lines)} lines in ${minutesText(a.fastest_approval.minutes)}. That's not a review, that's a vibe check.`]),repo:r}));
+  if(a.biggest_album)list.push(()=>awardCard({bg:'#0d2a4a',fg:C.white,accent:'#7fd3ff',glow:'rgba(127,211,255,.3)',cat:'Biggest Solo Album',title:'The largest PR of the year',winner:num(a.biggest_album.lines)+' lines',
+    detail:pick([`PR #${a.biggest_album.number} by @${a.biggest_album.author}. An epic in one release.`,`PR #${a.biggest_album.number} by @${a.biggest_album.author}. Reviewers needed a lie-down.`,`PR #${a.biggest_album.number}. Not a pull request, a novel.`]),repo:r}));
+  if(a.lifetime_achievement)list.push(()=>awardCard({bg:'#14331f',fg:C.white,accent:C.lime,glow:'rgba(196,241,53,.3)',cat:'Lifetime Achievement',title:'The most-changed file',winner:a.lifetime_achievement.path.split('/').pop(),
+    detail:pick([`Changed in ${a.lifetime_achievement.changes} PRs this year. The heart of the project.`,`Touched in ${a.lifetime_achievement.changes} PRs. Everyone's favourite, nobody's responsibility.`,`${a.lifetime_achievement.changes} PRs. At this point it's a group chat, not a file.`])+` (${a.lifetime_achievement.path})`,repo:r}));
+  if(a.longest_wait)list.push(()=>awardCard({bg:'#2b2216',fg:C.white,accent:C.gold,cat:'Longest Wait',title:'Oldest PR still open',winner:num(daysSince(a.longest_wait.since))+' days',
+    detail:pick([`“${a.longest_wait.title}” is patiently waiting for a review.`,`“${a.longest_wait.title}” has been waiting since ${new Date(a.longest_wait.since).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}.`,`“${a.longest_wait.title}”. It might be sentient by now.`]),repo:r}));
+  const sk=a.skipped_tracks||0;
+  list.push(()=>awardCard({bg:sk?'#3a1010':'#0f2f24',fg:C.white,accent:sk?'#ff8a65':C.lime,glow:sk?'rgba(255,138,101,.3)':'rgba(196,241,53,.3)',cat:'Skipped Tracks',title:'Merged without a review',winner:sk?num(sk)+' PRs':'Zero',
+    detail:sk?pick([`${sk} of ${m.human_prs} PRs went straight in. Some teams like it fast.`,`${sk} of ${m.human_prs} PRs never met a reviewer.`,`${sk} PRs went straight to main. Bold. Brave. Terrifying.`]):'Every single PR was reviewed. Respect.',repo:r}));
+  const lg=a.lgtm||0;
+  list.push(()=>awardCard({bg:'#1b1b1b',fg:C.white,accent:C.lime,cat:'The LGTM Award',title:'Approvals with zero comments',winner:num(lg),
+    detail:lg?pick([`${lg} of ${m.approvals} approvals came with no comment. Short and sweet.`,`${lg} of ${m.approvals} approvals said nothing at all. Looks good to whom?`,`${lg} silent approvals. Vibes-based code review.`]):'Every approval came with feedback. Rare.',repo:r}));
+  if(a.ignored_updates)list.push(()=>awardCard({bg:'#24124a',fg:C.white,accent:'#b48cff',glow:'rgba(180,140,255,.3)',cat:'Ignored Features',title:'Dependency updates left open',winner:num(a.ignored_updates),
+    detail:pick(['Open Dependabot and Renovate PRs waiting for a yes.','Bots asked politely. Nobody answered.','The bots are starting to take it personally.']),repo:r}));
+  const nw=a.nobody_wants||0;
+  list.push(()=>awardCard({bg:'#0f0e26',fg:C.white,accent:C.pink,glow:'rgba(255,79,154,.35)',cat:'The Award Nobody Wants',title:'Bugs that got past review',winner:nw?num(nw):'Nobody!',
+    detail:nw?`${m.reverts} revert${m.reverts===1?'':'s'} and ${m.hotfixes} hotfix${m.hotfixes===1?'':'es'} this year. `+pick(['Every team has a few.','Each one a bug that review missed.','Each one a 2 AM story.']):'No reverts or hotfixes in sight. Suspiciously clean.',repo:r}));
+  if((a.top_contributors||[]).length)list.push(()=>{x.fillStyle=C.gold;x.fillRect(0,0,1080,1350);circ(980,120,260,C.pink);trophy(860,1080,1.6,C.ind);
+    tag('Thank you',150,C.ink);T('Top',150,330,{c:C.ink});T('contributors',fit('contributors',912,130),460,{c:C.ink});
+    let y=620;a.top_contributors.forEach((c,i)=>{T(`${i+1}`,70,y,{c:C.ink});const s='@'+c.login;T(s,fit(s,640,64),y,{x:180,c:C.ink});wrap(`${c.prs} PRs merged`,32,y+48,700,{c:C.ink,w:600});y+=170});
+    footer(r,C.ink)});
+  list.push(()=>{x.fillStyle=C.white;x.fillRect(0,0,1080,1350);circ(1000,100,300,C.lime);circ(40,1320,230,C.gold);
+    tag('Next year',150,C.ink);T('Want to win',112,360,{c:C.ink});T('Best',112,480,{c:C.ink});T('Reviewed?',112,600,{c:C.blue});
+    wrap('Repos that review every PR, quickly and in depth, top the leaderboard. An AI reviewer like CodeAnt AI checks every pull request in seconds.',40,720,880,{c:C.ink});
+    x.fillStyle=C.ind;x.beginPath();x.roundRect(84,940,560,84,42);x.fill();T('Wrap your repo →',40,995,{f:'i',w:700,x:124});
+    footer(r,C.ink)});
+  return list}
+function fmtH(h){if(h<1)return Math.max(1,Math.round(h*60))+' min';if(h<48)return (Math.round(h*10)/10)+' h';return Math.round(h/24)+' days'}
+
+/* ---------- render ---------- */
+const dots=$('dots');
+function show(){if(!cards.length)return;cards[cur]();[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<=cur));cv.setAttribute('aria-label',`Award ${cur+1} of ${cards.length}`)}
+function go(dl){if(!cards.length)return;cur=(cur+dl+cards.length)%cards.length;const c=$('card');c.classList.add('fade');setTimeout(()=>{show();c.classList.remove('fade')},110)}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+dots.onclick=e=>{const i=e.target.dataset.i;if(i!=null){cur=+i;show()}};
+document.addEventListener('keydown',e=>{if(!data||e.target.closest('input,textarea'))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+document.querySelectorAll('input[name=lvl]').forEach(r=>r.onchange=()=>{if(data){cards=build();show()}});
+
+function renderDetails(){
+  const d=data,m=d.metrics,p=m.score_parts||{};
+  $('rtitle').textContent=d.display_name;
+  $('rsub').textContent=`${num(m.human_prs)} PRs judged (of ${num(m.total_merged_2026)} merged in 2026) · ${num(d.stars)} stars · ${d.cached?'results from the last 12 hours':'fresh results'}`;
+  $('score').textContent=d.score;$('persona').textContent=d.persona;
+  $('rankline').textContent=d.rank?`#${d.rank} in the ${d.size_group==='large'?'10k+ star':d.size_group==='mid'?'1k–10k star':'under-1k star'} group`:'Not on the leaderboard: needs 20+ reviewable PRs merged in 2026';
+  const parts=[['Coverage',p.coverage,40],['Speed',p.speed,25],['Depth',p.depth,20],['Stability',p.stability,15]];
+  $('parts').innerHTML=parts.map(([n,v,max])=>`<div class="bar"><span>${n}</span><b><i style="width:${(v/max*100)||0}%"></i></b><span>${v} / ${max}</span></div>`).join('');
+  const facts=[[m.reviewed_pct+'%','PRs reviewed before merge'],[m.median_first_review_h==null?'–':fmtH(m.median_first_review_h),'median wait for a first review'],[m.comments_per_pr,'comments per reviewed PR'],[num(m.silent_approvals),'approvals with no comment'],[num(m.reverts),'reverts'],[num(m.open_prs),'PRs open right now']];
+  $('facts').innerHTML=facts.map(([v,l])=>`<div class="fact"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join('');
+  const link=`${CONFIG.site}?repo=${encodeURIComponent(d.display_name)}`;
+  const txt=`${d.display_name} scored ${d.score}/100 at the Merge Awards 2026 and was named “${d.persona}”${d.awards.silent_hero?`. Silent Hero: @${d.awards.silent_hero.login}`:''} 🏆 #MergeAwards`;
+  $('share').innerHTML=`<a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(link)}" target="_blank" rel="noopener">Post on X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}" target="_blank" rel="noopener">Share on LinkedIn</a><a href="#" id="copylink">Copy link</a>`;
+  $('copylink').onclick=e=>{e.preventDefault();copy(link,e.target,'Link copied')};
+  const badge=`${FN}badge?repo=${encodeURIComponent(d.repo)}`;
+  const md=`[![Merge Awards 2026](${badge})](${link})`;
+  $('badgemd').textContent=md;$('badgeprev').innerHTML=`<img src="${esc(badge)}&t=${Date.now()}" alt="Merge Awards badge">`;
+  $('badgebox').style.display=d.qualifies?'':'none';
+}
+function copy(text,el,done){const ok=()=>{const o=el.textContent;el.textContent=done;setTimeout(()=>el.textContent=o,1600)};
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok,()=>{prompt('Copy this:',text)});else prompt('Copy this:',text)}
+$('copymd').onclick=e=>copy($('badgemd').textContent,e.target,'Copied!');
+
+/* ---------- API ---------- */
+const status=$('status');
+const msgs=['Rolling out the red carpet…','Reading every review of 2026…','Counting the LGTMs…','Opening the envelopes…'];
+async function run(){
+  const repo=$('repo').value.trim();if(!repo)return;
+  $('go').disabled=true;status.className='status';let i=0;status.textContent=msgs[0];const t=setInterval(()=>status.textContent=msgs[++i%msgs.length],1800);
+  try{
+    const r=await fetch(FN+'wrap?repo='+encodeURIComponent(repo));
+    const j=await r.json().catch(()=>({error:'Something went wrong. Try again.'}));
+    if(!r.ok||j.error)throw new Error(j.error||'Something went wrong.');
+    data=j;cards=build();cur=0;
+    dots.innerHTML=cards.map((_,i)=>`<i data-i="${i}" title="Award ${i+1}"></i>`).join('');
+    $('results').style.display='block';renderDetails();await fontsReady;show();
+    status.textContent='';history.replaceState(null,'','?repo='+encodeURIComponent(j.display_name));
+    $('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    loadBoard();loadWinners();
+  }catch(e){status.className='status err';status.textContent=e.message}
+  finally{clearInterval(t);$('go').disabled=false}
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();run()});
+
+/* downloads */
+function saveCard(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`merge-awards-${(data.repo||'repo').replace('/','-')}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
+$('dl1').onclick=async()=>{await saveCard(cur);show()};
+$('dlall').onclick=async()=>{for(let i=0;i<cards.length;i++){await saveCard(i);await new Promise(r=>setTimeout(r,350))}show()};
+
+/* removal */
+$('removeLink').onclick=e=>{e.preventDefault();if(!data)return;$('rmrepo').textContent=data.display_name;$('rm').showModal()};
+$('rm').addEventListener('close',async()=>{if($('rm').returnValue!=='ok'||!data)return;
+  const r=await fetch(FN+'wrap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'remove',repo:data.repo,reason:$('rmwhy').value})}).catch(()=>null);
+  status.className='status';status.textContent=r&&r.ok?'Removal request sent. Thanks for letting us know.':'Could not send the request. Try again later.'});
+
+/* leaderboard */
+let tab='best',group='large';
+const REST=CONFIG.api+'/rest/v1/repos';
+const H={apikey:CONFIG.key,Authorization:'Bearer '+CONFIG.key};
+const cols='repo,display_name,owner_avatar,stars,score,persona,reviewed_pct,median_first_review_h,top_reviewer,top_reviewer_reviews,merged_prs';
+async function q(params){const r=await fetch(REST+'?'+params,{headers:H});if(!r.ok)throw new Error('board');return r.json()}
+function repoCell(r){return `<div class="repo">${r.owner_avatar&&/^https:\/\//.test(r.owner_avatar)?`<img src="${esc(r.owner_avatar)}&s=56" alt="" loading="lazy">`:'<img alt="">'}<a href="?repo=${encodeURIComponent(r.display_name)}" data-repo="${esc(r.display_name)}">${esc(r.display_name)}</a></div>`}
+function medal(i){return `<td class="r ${i<3?'medal'+(i+1):''}">${i+1}</td>`}
+async function loadBoard(){
+  const tb=$('tbody');$('groups').style.display=tab==='heroes'?'none':'flex';
+  try{
+    let rows;
+    if(tab==='best'){rows=await q(`select=${cols}&size_group=eq.${group}&order=score.desc,stars.desc&limit=25`);
+      $('thead').innerHTML='<tr><th>#</th><th>Repo</th><th class="n">Score</th><th class="n hide-s">Reviewed</th><th class="hide-s">Persona</th></tr>';
+      tb.innerHTML=rows.length?rows.map((r,i)=>`<tr>${medal(i)}<td>${repoCell(r)}</td><td class="n"><b>${r.score}</b></td><td class="n hide-s">${esc(r.reviewed_pct)}%</td><td class="hide-s">${esc(r.persona)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No repos in this group yet. Be the first to wrap one.</td></tr>';}
+    else if(tab==='fast'){rows=await q(`select=${cols}&size_group=eq.${group}&median_first_review_h=not.is.null&order=median_first_review_h.asc&limit=25`);
+      $('thead').innerHTML='<tr><th>#</th><th>Repo</th><th class="n">Median first review</th><th class="n hide-s">Score</th></tr>';
+      tb.innerHTML=rows.length?rows.map((r,i)=>`<tr>${medal(i)}<td>${repoCell(r)}</td><td class="n"><b>${fmtH(+r.median_first_review_h)}</b></td><td class="n hide-s">${r.score}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No repos in this group yet.</td></tr>';}
+    else{rows=await q(`select=${cols}&top_reviewer=not.is.null&order=top_reviewer_reviews.desc&limit=25`);
+      $('thead').innerHTML='<tr><th>#</th><th>Reviewer</th><th class="n">PRs reviewed</th><th class="hide-s">Repo</th></tr>';
+      tb.innerHTML=rows.length?rows.map((r,i)=>`<tr>${medal(i)}<td><a href="https://github.com/${encodeURIComponent(r.top_reviewer)}" target="_blank" rel="noopener">@${esc(r.top_reviewer)}</a></td><td class="n"><b>${num(r.top_reviewer_reviews)}</b></td><td class="hide-s">${esc(r.display_name)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No heroes yet.</td></tr>';}
+  }catch(e){tb.innerHTML='<tr><td class="empty">The leaderboard is taking a break. Refresh in a minute.</td></tr>'}
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[...$('tabs').children].forEach(c=>c.setAttribute('aria-selected',c===b));loadBoard()};
+$('groups').onclick=e=>{const b=e.target.closest('button');if(!b)return;group=b.dataset.g;[...$('groups').children].forEach(c=>c.setAttribute('aria-selected',c===b));loadBoard()};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-repo]');if(!a)return;e.preventDefault();$('repo').value=a.dataset.repo;window.scrollTo({top:0});run()});
+
+async function loadWinners(){
+  const now=new Date();const day=(now.getDay()+6)%7;const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-day);
+  try{const rows=await q(`select=${cols}&first_wrapped_at=gte.${mon.toISOString()}&order=score.desc&limit=3`);
+    $('winners').innerHTML=rows.length?rows.map((r,i)=>`<div class="win"><div class="place">${['🥇 GOLD','🥈 SILVER','🥉 BRONZE'][i]}</div><div class="name">${esc(r.display_name)}</div><div class="small">Score <b style="color:var(--gold)">${r.score}</b> · ${esc(r.persona)}</div></div>`).join(''):'<div class="empty">No winners yet this week. Wrap a repo to enter.</div>'}
+  catch(e){$('winners').innerHTML='<div class="empty">Couldn’t load this week’s winners.</div>'}
+}
+
+const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all([document.fonts.load('900 40px Montserrat'),document.fonts.load('700 20px Inter'),document.fonts.load('500 20px Inter')]).catch(()=>{}));
+loadBoard();loadWinners();
+const qp=new URLSearchParams(location.search).get('repo');if(qp){$('repo').value=qp;run()}
+}
+</script>
+</body></html>
