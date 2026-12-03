@@ -1,120 +1,123 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Who's In Your Code? Security Wrapped 2026</title>
-<meta name="description" content="Put any GitHub repo or lock file through the X-ray. See every known vulnerability (CVE) in its packages, the entry points attackers would use, and your 2026 security grade.">
-<meta property="og:title" content="Who's In Your Code? Security Wrapped 2026">
-<meta property="og:description" content="Put your repo through the X-ray: known CVEs, the doors into your app, and your security grade.">
+<title>Bug Hunt: send the ants into your repo</title>
+<link rel="icon" href="art/favicon.png"><link rel="apple-touch-icon" href="art/apple-touch-icon.png">
+<meta name="description" content="Send the ants into any GitHub repo or lock file. They find every known vulnerability (CVE) nesting in its packages, the entrances into the app, and how to evict them.">
+<meta property="og:title" content="Bug Hunt: send the ants into your repo">
+<meta property="og:description" content="How many bugs are nesting in your repo? Known CVEs, the entrances into your app, a fix plan and an infestation grade.">
+<meta property="og:image" content="https://whos-in-your-code.vercel.app/art/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Fraunces:opsz,wght@9..144,600..900&display=swap" rel="stylesheet">
 <style>
 /* Design plan
-   Idea: an airport X-ray for code. Files ride the belt, the beam turns them false-colour,
-   known vulnerabilities are contraband, entry points are doors, the grade is a luggage tag.
-   Colour: the X-ray screen's own false colours on deep navy. Red only for real danger.
-   Type: Archivo. Expanded black for display, normal width for reading.
+   Idea: Bug Hunt. CodeAnt's ants crawl the repo's tunnels, drag out bugs (known CVEs),
+   find the entrances into the app and grade the infestation.
+   Colour: warm soil browns, amber lantern light, leaf green for clean. Red only for real danger.
+   Type: Fraunces for display, Archivo for reading.
    The one bold thing: the live scanner. Everything after it is calm and readable. */
 :root{
-  --screen:#0c1631;--screen-2:#12204a;--housing:#e4e8ef;--housing-2:#c9d0dc;
-  --amber:#ffb02e;--mint:#39e6a8;--cobalt:#4f86ff;--alert:#ff4766;--orange:#ff7a3d;
-  --text:#eef2ff;--dim:#a9b6dc;--paper:#f4f6fa;--ink:#0f1730;--muted:#5a6684;--rule:#dde2ec;
+  --screen:#2b1e13;--screen-2:#412d1d;--housing:#efebe4;--housing-2:#dcd5c9;
+  --amber:#ffb02e;--mint:#89c93f;--cobalt:#6fb8e8;--alert:#ff4766;--orange:#ff7a3d;
+  --text:#fbf8f2;--dim:#cec4b7;--paper:#faf8f4;--ink:#2b1f16;--muted:#7f6f64;--rule:#ece6dd;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--screen);color:var(--text);font:400 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .w{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
-.x{font-stretch:125%;font-weight:900;letter-spacing:-.01em}
+.x{font-family:Fraunces,Georgia,serif;font-weight:800;letter-spacing:-.01em}
 button,input{font-family:inherit}
 :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 
 /* ---------- hero ---------- */
-.hero{padding:40px 0 56px;background:radial-gradient(90% 70% at 85% 10%,rgba(79,134,255,.22),transparent 60%),var(--screen)}
+.hero{padding:40px 0 56px;background:radial-gradient(90% 70% at 85% 10%,rgba(111,184,232,.22),transparent 60%),var(--screen)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px;font-size:15px;color:var(--dim)}
 .top nav{display:flex;gap:6px;flex-wrap:wrap}
 .top nav a{text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border-radius:10px;color:var(--dim)}
-.top nav a[aria-current]{background:#1b2c5e;color:var(--text)}
+.top nav a[aria-current]{background:#533b29;color:var(--text)}
 .top nav a:hover{color:var(--text)}
-.top b{color:var(--text);font-stretch:125%;font-weight:900;font-size:17px}
+.top b{color:var(--text);font-family:Fraunces,Georgia,serif;font-weight:800;font-size:17px}
 .hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
 h1{margin:0;font-size:clamp(40px,5.4vw,74px);line-height:.94;text-wrap:balance}
 .lede{margin:20px 0 0;font-size:clamp(17px,1.7vw,20px);color:var(--dim);max-width:42ch}
 form{display:flex;gap:10px;flex-wrap:wrap}
-.tabs{margin-top:26px;display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#0a1228;border:1px solid #22336a}
+.tabs{margin-top:26px;display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#231810;border:1px solid #5e4431}
 .tabs button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-weight:800;font-size:15px;cursor:pointer}
-.tabs button[aria-selected=true]{background:#1b2c5e;color:var(--text)}
+.tabs button[aria-selected=true]{background:#533b29;color:var(--text)}
 .pane{margin-top:14px}.pane[hidden]{display:none}
 .priv{margin-top:12px;font-size:14px;color:var(--dim)}
 .priv summary{cursor:pointer;font-weight:700;color:var(--text);width:max-content;max-width:100%}
 .priv .field{margin-top:10px}.priv input{min-height:48px;font-size:15px}
 .priv p{margin:8px 0 0;max-width:52ch}
-.drop{display:grid;place-items:center;text-align:center;gap:6px;min-height:150px;padding:20px;border:2px dashed #34478a;border-radius:16px;background:#0a1228;cursor:pointer;color:var(--dim)}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;min-height:150px;padding:20px;border:2px dashed #7c5d46;border-radius:16px;background:#231810;cursor:pointer;color:var(--dim)}
 .drop.over,.drop:hover{border-color:var(--amber);color:var(--text)}
 .drop strong{color:var(--text);font-size:17px}
 .drop small{font-size:13px;max-width:46ch}
 .picked{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.picked span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:8px;background:#1b2c5e}
+.picked span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:8px;background:#533b29}
 .picked:empty{display:none}
 .reports{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
 .reports .note{font-size:14px;color:var(--dim)}
 .fixsum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 24px;font-size:16px}
-.fixsum b{font-size:26px;font-stretch:125%;font-weight:900;display:block;line-height:1.1}
+.fixsum b{font-size:26px;font-family:Fraunces,Georgia,serif;font-weight:800;display:block;line-height:1.1}
 .eco{background:#fff;border:1px solid var(--rule);border-radius:16px;margin-bottom:14px;overflow:hidden}
 .eco h3{margin:0;padding:16px 18px 0;font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 .eco h3 small{font-size:14px;font-weight:600;color:var(--muted)}
 .cmd{margin:12px 18px 0;position:relative}
-.cmd pre{margin:0;background:var(--ink);color:#e6ecff;border-radius:12px;padding:14px 92px 14px 16px;font:500 13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+.cmd pre{margin:0;background:var(--ink);color:#f9f4ec;border-radius:12px;padding:14px 92px 14px 16px;font:500 13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
 .cmd .cp{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:8px;border:0;background:var(--amber);color:#1b1200;font-weight:800;font-size:13px;cursor:pointer}
 .cmd p{margin:6px 0 0;font-size:13px;color:var(--muted)}
 .ftable{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
 .ftable th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:800;padding:8px 18px;border-bottom:1px solid var(--rule)}
-.ftable td{padding:10px 18px;border-bottom:1px solid #eef1f6;vertical-align:top}
+.ftable td{padding:10px 18px;border-bottom:1px solid #f6f3ee;vertical-align:top}
 .ftable tr:last-child td{border-bottom:0}
 .ftable .nm{font-weight:800;word-break:break-all}
 .ftable .ar{white-space:nowrap;font-variant-numeric:tabular-nums}
-.ftable .ar b{color:#0b6b46}.ftable .ar i{font-style:normal;color:#b0102c;font-weight:700}
+.ftable .ar b{color:#385616}.ftable .ar i{font-style:normal;color:#b0102c;font-weight:700}
 .ftable .tg{display:flex;flex-wrap:wrap;gap:5px}
-.b.tr{background:#eef1f7;color:#3d4970}
+.b.tr{background:#f7f4ee;color:#685648}
 .morefix{margin:10px 18px 16px}
 .field{flex:1 1 200px;position:relative}
 .vh{position:absolute;left:-9999px}
-.field input{width:100%;min-height:58px;padding:0 18px;border-radius:14px;border:2px solid #2a3a6e;background:#0a1228;color:var(--text);font-size:17px}
-.field input::placeholder{color:#7584b0}
+.field input{width:100%;min-height:58px;padding:0 18px;border-radius:14px;border:2px solid #634b38;background:#231810;color:var(--text);font-size:17px}
+.field input::placeholder{color:#a09485}
 .go{min-height:58px;padding:0 26px;border:0;border-radius:14px;background:var(--amber);color:#1b1200;font-weight:900;font-stretch:115%;font-size:17px;cursor:pointer}
 .go:disabled{opacity:.6;cursor:progress}
 .tries{margin-top:14px;font-size:14px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tries button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2a3a6e;background:transparent;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.tries button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #634b38;background:transparent;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
 .tries button:hover{border-color:var(--cobalt)}
 .status{min-height:26px;margin-top:14px;font-weight:700;color:var(--amber)}
 .status.err{color:var(--alert)}
 
 /* scanner machine */
-.machine{background:linear-gradient(#eef1f6,var(--housing));border-radius:28px;padding:18px 18px 16px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),inset 0 -6px 0 var(--housing-2);color:var(--ink)}
-.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#4c587a;padding:0 6px 10px}
+.machine{background:linear-gradient(#f6f3ee,var(--housing));border-radius:28px;padding:18px 18px 16px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),inset 0 -6px 0 var(--housing-2);color:var(--ink)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#746356;padding:0 6px 10px}
 .mhead #mrepo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lamp{display:inline-flex;align-items:center;gap:8px;flex:none}
-.lamp i{width:10px;height:10px;border-radius:50%;background:#9aa6bf}
+.lamp i{width:10px;height:10px;border-radius:50%;background:#b5aea4}
 .scanning .lamp i{background:var(--alert);box-shadow:0 0 12px var(--alert);animation:blink 1s steps(2) infinite}
-.done .lamp i{background:#16a36b;box-shadow:0 0 10px #16a36b}
+.done .lamp i{background:#588426;box-shadow:0 0 10px #588426}
 @keyframes blink{50%{opacity:.25}}
 .tunnel{position:relative;height:250px;border-radius:16px;background:var(--screen);overflow:hidden;
   background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:100% 4px}
 .belt{position:absolute;left:0;right:0;bottom:34px;height:150px}
 .lane{position:absolute;left:0;top:0;display:flex;gap:14px;white-space:nowrap;will-change:transform}
 .lane.l2{top:76px}
-.bag{display:inline-flex;align-items:center;gap:10px;height:62px;padding:0 18px 0 12px;border-radius:12px;background:#24345f;color:#dfe6ff;font-size:14px;font-weight:600;border:1px solid #33467c;max-width:300px;flex:none}
-.bag::before{content:"";width:26px;height:32px;border-radius:5px;background:linear-gradient(#3d5294,#2c3e74);flex:none;box-shadow:inset 0 6px 0 rgba(255,255,255,.08)}
+.bag{display:inline-flex;align-items:center;gap:10px;height:62px;padding:0 18px 0 12px;border-radius:12px;background:#554030;color:#f8f1e6;font-size:14px;font-weight:600;border:1px solid #705642;max-width:300px;flex:none}
+.bag::before{content:"";width:26px;height:32px;border-radius:5px;background:linear-gradient(#86674f,#684f3b);flex:none;box-shadow:inset 0 6px 0 rgba(255,255,255,.08)}
 .bag span{overflow:hidden;text-overflow:ellipsis}
-.rails{position:absolute;left:0;right:0;bottom:22px;height:10px;background:repeating-linear-gradient(90deg,#1e2b52 0 18px,#16213f 18px 36px)}
+.rails{position:absolute;left:0;right:0;bottom:22px;height:10px;background:repeating-linear-gradient(90deg,#4a3729 0 18px,#382a1e 18px 36px)}
 .beam{position:absolute;top:0;bottom:0;left:38%;width:24%;
-  -webkit-backdrop-filter:hue-rotate(185deg) saturate(5) brightness(1.55) contrast(1.2);backdrop-filter:hue-rotate(185deg) saturate(5) brightness(1.55) contrast(1.2);background:rgba(57,230,168,.06);
-  border-left:2px solid rgba(57,230,168,.8);border-right:2px solid rgba(57,230,168,.8);box-shadow:0 0 40px rgba(57,230,168,.25)}
-.flag{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#8fa0d4;z-index:2}
+  -webkit-backdrop-filter:sepia(.9) saturate(2.4) brightness(1.45) contrast(1.15);backdrop-filter:sepia(.9) saturate(2.4) brightness(1.45) contrast(1.15);background:rgba(137,201,63,.06);
+  border-left:2px solid rgba(137,201,63,.8);border-right:2px solid rgba(137,201,63,.8);box-shadow:0 0 40px rgba(137,201,63,.25)}
+.flag{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#c1b4a2;z-index:2}
 .flag strong{color:var(--mint);flex:none}
 .readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .ro{background:#fff;border-radius:12px;padding:10px 12px;border:1px solid var(--housing-2)}
-.ro b{display:block;font-size:clamp(20px,2.4vw,28px);font-stretch:125%;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
-.ro span{font-size:12px;color:#55617f;font-weight:600}
+.ro b{display:block;font-size:clamp(20px,2.4vw,28px);font-family:Fraunces,Georgia,serif;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.ro span{font-size:12px;color:#796a5f;font-weight:600}
 .ro.hot b{color:#d81f3d}
 @media(prefers-reduced-motion:no-preference){.scanning .lane{animation:ride 22s linear infinite}.scanning .lane.l2{animation-duration:30s}.idle .lane{animation:ride 70s linear infinite}}
 @keyframes ride{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -123,25 +126,25 @@ form{display:flex;gap:10px;flex-wrap:wrap}
 #results{display:none}
 .verdict{padding:64px 0 40px;background:linear-gradient(180deg,var(--screen-2),var(--screen))}
 .vgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(26px,5vw,56px);align-items:center}
-.tag{position:relative;width:clamp(170px,22vw,230px);aspect-ratio:3/4;border-radius:18px 18px 26px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0c1631;transform:rotate(-4deg);box-shadow:0 30px 60px -24px rgba(0,0,0,.7);margin-top:30px}
+.tag{position:relative;width:clamp(170px,22vw,230px);aspect-ratio:3/4;border-radius:18px 18px 26px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2b1e13;transform:rotate(-4deg);box-shadow:0 30px 60px -24px rgba(0,0,0,.7);margin-top:30px}
 .tag::before{content:"";position:absolute;top:16px;width:26px;height:26px;border-radius:50%;background:var(--screen-2);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
-.tag::after{content:"";position:absolute;top:-52px;left:calc(50% - 1px);width:3px;height:72px;background:#c9d0dc;transform:rotate(12deg);transform-origin:bottom}
+.tag::after{content:"";position:absolute;top:-52px;left:calc(50% - 1px);width:3px;height:72px;background:#dcd5c9;transform:rotate(12deg);transform-origin:bottom}
 .tag .g{font-size:clamp(110px,14vw,150px);line-height:.9;margin-top:22px}
 .tag .s{font-size:15px;font-weight:800}
 @media(prefers-reduced-motion:no-preference){.tag.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{transform:rotate(-30deg) scale(.4);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}}
 .vtext h2{margin:0;font-size:clamp(30px,4.4vw,52px);line-height:1;word-break:break-word}
 .vtext .persona{margin:14px 0 6px;font-size:clamp(22px,2.6vw,30px)}
 .vtext p{margin:0;color:var(--dim);max-width:56ch}
-.meta{margin-top:12px;font-size:14px;color:#7f8db8;max-width:80ch}
+.meta{margin-top:12px;font-size:14px;color:#a89d8f;max-width:80ch}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-top:36px}
-.st{border-radius:16px;padding:16px 18px;background:#121f47;border:1px solid #22336a}
-.st b{display:block;font-size:clamp(24px,2.2vw,30px);font-stretch:125%;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.st{border-radius:16px;padding:16px 18px;background:#3e2b1d;border:1px solid #5e4431}
+.st b{display:block;font-size:clamp(24px,2.2vw,30px);font-family:Fraunces,Georgia,serif;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 .st span{font-size:14px;color:var(--dim)}
-.st.red b{color:var(--alert)}.st.amber b{color:var(--amber)}.st.mint b{color:var(--mint)}.st.blue b{color:#8eb0ff}
+.st.red b{color:var(--alert)}.st.amber b{color:var(--amber)}.st.mint b{color:var(--mint)}.st.blue b{color:#e0caad}
 
 .wrapped{padding:30px 0 64px;background:var(--screen)}
 .wgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:start}
-.card{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#0a1228;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.card{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#231810;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
 .card canvas{position:absolute;inset:0;width:100%;height:100%}
 .ticks{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
 .ticks i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);cursor:pointer}
@@ -149,12 +152,12 @@ form{display:flex;gap:10px;flex-wrap:wrap}
 .tapzones{position:absolute;inset:24px 0 0;display:grid;grid-template-columns:1fr 1fr;z-index:2}
 .tapzones button{background:transparent;border:0;cursor:pointer}
 .nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid #2f4280;background:transparent;color:var(--text);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid #735640;background:transparent;color:var(--text);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .btn.solid{background:var(--amber);border-color:var(--amber);color:#1b1200}
 .btn:hover{border-color:var(--cobalt)}
 .share h3{margin:0 0 8px;font-size:clamp(24px,3vw,34px);line-height:1.05}
 .share p{color:var(--dim);margin:0 0 16px}
-.caption{background:#0a1228;border:1px solid #22336a;border-radius:14px;padding:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;color:#dfe6ff}
+.caption{background:#231810;border:1px solid #5e4431;border-radius:14px;padding:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;color:#f8f1e6}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
 .light{background:var(--paper);color:var(--ink)}
@@ -168,7 +171,7 @@ form{display:flex;gap:10px;flex-wrap:wrap}
 .door .k{font-size:13px;font-weight:800;color:var(--muted)}
 .door .f{font-weight:800;font-size:16px;word-break:break-all}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:8px;background:#eef1f7;color:#2b3658;word-break:break-all}
+.chip{font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:8px;background:#f7f4ee;color:#514135;word-break:break-all}
 .chip.v{background:#ffe3e8;color:#b0102c;border:0;cursor:pointer;font-family:inherit}
 .chip.v:hover{background:#ffcfd8}
 .empty{background:#fff;border:1px dashed var(--housing-2);border-radius:16px;padding:22px;color:var(--muted)}
@@ -183,45 +186,50 @@ form{display:flex;gap:10px;flex-wrap:wrap}
 .v{background:#fff;border:1px solid var(--rule);border-radius:14px;overflow:hidden}
 .v summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px}
 .v summary::-webkit-details-marker{display:none}
-.v[open] summary{background:#f8f9fc}
+.v[open] summary{background:#fcfbf8}
 .sev{font-size:12px;font-weight:900;font-stretch:115%;padding:6px 9px;border-radius:8px;color:#fff;white-space:nowrap}
-.sev.CRITICAL{background:#c8102e}.sev.HIGH{background:#d9480f}.sev.MEDIUM{background:#e7a000;color:#1b1200}.sev.LOW{background:#6b7894}.sev.UNKNOWN{background:#c3cad8;color:#26304d}
+.sev.CRITICAL{background:#c8102e}.sev.HIGH{background:#d9480f}.sev.MEDIUM{background:#e7a000;color:#1b1200}.sev.LOW{background:#8f8076}.sev.UNKNOWN{background:#d8d0c3;color:#47392e}
 .v .id{font-weight:800;font-size:15px}
 .v .pk{font-size:14px;color:var(--muted);word-break:break-all}
 .v .badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .b{font-size:12px;font-weight:800;padding:4px 8px;border-radius:7px;white-space:nowrap}
-.b.door{background:#ffe3e8;color:#b0102c}.b.used{background:#fff1d6;color:#8a5600}.b.fix{background:#dcf7ec;color:#0b6b46}
-.vbody{padding:0 16px 16px;font-size:15px;color:#2b3658;border-top:1px solid var(--rule)}
+.b.door{background:#ffe3e8;color:#b0102c}.b.used{background:#fff1d6;color:#8a5600}.b.fix{background:#d8e9c5;color:#385616}
+.vbody{padding:0 16px 16px;font-size:15px;color:#514135;border-top:1px solid var(--rule)}
 .vbody p{margin:12px 0 8px}
 .vbody ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px;word-break:break-all}
-.vbody a{color:#1d4fd8;font-weight:700}
+.vbody a{color:#b87542;font-weight:700}
 .more{margin-top:14px}
 
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.recent a{display:flex;align-items:center;gap:12px;text-decoration:none;background:#121f47;border:1px solid #22336a;border-radius:14px;padding:12px 14px}
+.recent a{display:flex;align-items:center;gap:12px;text-decoration:none;background:#3e2b1d;border:1px solid #5e4431;border-radius:14px;padding:12px 14px}
 .recent a:hover{border-color:var(--cobalt)}
-.recent .gr{width:40px;height:46px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-stretch:125%;font-size:22px;color:#0c1631;flex:none}
+.recent .gr{width:40px;height:46px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-stretch:125%;font-size:22px;color:#2b1e13;flex:none}
 .recent strong{display:block;font-size:15px;word-break:break-word}
 .recent span span{font-size:13px;color:var(--dim)}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:22px}
 .how h3{margin:0 0 6px;font-size:18px}
 .how p{margin:0;color:var(--dim);font-size:15px}
-footer{border-top:1px solid #22336a;padding:30px 0 46px;color:var(--dim);font-size:15px}
+footer{border-top:1px solid #5e4431;padding:30px 0 46px;color:var(--dim);font-size:15px}
 footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
 
 @media(max-width:900px){.hero-grid,.wgrid{grid-template-columns:minmax(0,1fr)}.cardcol{max-width:420px;width:100%;margin:0 auto}}
-@media(max-width:620px){.ftable thead{display:none}.ftable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-bottom:1px solid #eef1f6}.ftable td{border:0;padding:2px 18px}.ftable td.tgc{grid-column:1/-1}
+@media(max-width:620px){.ftable thead{display:none}.ftable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-bottom:1px solid #f6f3ee}.ftable td{border:0;padding:2px 18px}.ftable td.tgc{grid-column:1/-1}
   .vgrid{grid-template-columns:minmax(0,1fr);justify-items:start}.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.tunnel{height:210px}.belt{height:130px}.bag{height:54px}.lane.l2{top:66px}
   .v summary{grid-template-columns:auto minmax(0,1fr)}.v .badges{grid-column:1/-1;justify-content:flex-start}}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-family:Fraunces,Georgia,serif;font-weight:800;font-size:22px;letter-spacing:-.01em}
+.brand img{width:40px;height:40px;border-radius:11px;display:block}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.secart{width:clamp(84px,11vw,132px);height:auto;aspect-ratio:1;border-radius:22px;flex:none;object-fit:cover;-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%);mask-image:radial-gradient(circle,#000 55%,transparent 72%)}
+@media (max-width:560px){.secart{width:72px}}
 </style></head><body>
 
 <header class="hero">
   <div class="w">
-    <div class="top"><b>Who's in your code?</b><nav aria-label="Tools"><a href="./" aria-current="page">Scan a repo</a><a href="profile/">Your coder Wrapped</a></nav></div>
+    <div class="top"><a class="brand" href="./"><img src="art/logo.png" alt="" width="40" height="40"><span>Bug Hunt</span></a><nav aria-label="Tools"><a href="./" aria-current="page">Hunt a repo</a><a href="profile/">Colony Wrapped</a></nav></div>
     <div class="hero-grid">
       <div>
-        <h1 class="x">What's hiding in your repo?</h1>
-        <p class="lede">Put any GitHub repo through the X-ray, or drop in your lock files. We check every package against known CVEs, find the doors into your app, tell you exactly what to upgrade, and hand you a 2026 security grade you can post.</p>
+        <h1 class="x">Send the ants into your repo.</h1>
+        <p class="lede">Paste a GitHub repo or drop in your lock files. The ants crawl every folder, drag out the bugs (known CVEs) nesting in your packages, find the entrances into your app, and tell you exactly what to upgrade to evict them.</p>
         <div class="tabs" role="tablist" aria-label="What to scan">
           <button type="button" role="tab" id="tabRepo" aria-selected="true" aria-controls="paneRepo">GitHub repo</button>
           <button type="button" role="tab" id="tabUp" aria-selected="false" aria-controls="paneUp">Upload lock files</button>
@@ -230,7 +238,7 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
           <form id="f" autocomplete="off">
             <div class="field"><label for="repo" class="vh">GitHub repo</label>
               <input id="repo" placeholder="owner/repo or a github.com link" spellcheck="false" required></div>
-            <button class="go" id="go" type="submit">Scan my repo</button>
+            <button class="go" id="go" type="submit">Send the ants</button>
           </form>
           <details class="priv" id="priv"><summary>Private repo? Add a GitHub token</summary>
             <div class="field"><label for="tok" class="vh">GitHub token</label><input id="tok" type="password" placeholder="ghp_… or github_pat_…" spellcheck="false" autocomplete="off"></div>
@@ -243,15 +251,15 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
             <small>package-lock.json, yarn.lock, pnpm-lock.yaml, poetry.lock, uv.lock, Pipfile.lock, requirements.txt, go.mod, Cargo.lock, composer.lock, Gemfile.lock, pom.xml, build.gradle, gradle.lockfile, packages.lock.json, *.csproj, pubspec.lock, mix.lock</small></label>
           <input id="files" type="file" multiple class="vh">
           <div class="picked" id="picked"></div>
-          <button class="go" id="goUp" type="button" disabled>Scan these files</button>
+          <button class="go" id="goUp" type="button" disabled>Send the ants</button>
           <div class="tries">Files are read in memory and never saved. Up to 30 files, 12 MB.</div>
         </div>
         <div class="status" id="status" aria-live="polite"></div>
       </div>
       <div class="machine idle" id="machine" aria-hidden="true">
-        <div class="mhead"><span class="lamp"><i></i><span id="mstate">Ready</span></span><span id="mrepo">Belt 1</span></div>
+        <div class="mhead"><span class="lamp"><i></i><span id="mstate">Ready</span></span><span id="mrepo">Tunnel 1</span></div>
         <div class="tunnel">
-          <div class="flag"><span id="flagL">Waiting for a repo</span><strong id="flagR"></strong></div>
+          <div class="flag"><span id="flagL">Ants waiting at the entrance</span><strong id="flagR"></strong></div>
           <div class="belt"><div class="lane" id="lane1"></div><div class="lane l2" id="lane2"></div></div>
           <div class="rails"></div>
           <div class="beam"></div>
@@ -284,8 +292,8 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
   </div></section>
 
   <section class="light sec" id="fixSec"><div class="w">
-    <h2 class="x">Fix plan</h2>
-    <p class="sub" id="fixSub"></p>
+    <div class="sechead"><div><h2 class="x">Eviction plan</h2>
+    <p class="sub" id="fixSub"></p></div><img class="secart" src="art/fix.webp" alt="" loading="lazy"></div>
     <div id="fixsum" class="fixsum"></div>
     <div id="fixes"></div>
   </div></section>
@@ -303,7 +311,7 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
       </div>
     </div>
     <div class="share">
-      <h3 class="x">Your Security Wrapped</h3>
+      <h3 class="x">Your Bug Hunt cards</h3>
       <p>Tap the card to flip through, save the ones you like, and post them. Here's a caption to go with it.</p>
       <div class="caption" id="caption"></div>
       <div class="row">
@@ -316,22 +324,22 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
   </div></section>
 
   <section class="light sec" id="doorsSec"><div class="w">
-    <h2 class="x">Doors into your app</h2>
-    <p class="sub" id="doorsSub"></p>
+    <div class="sechead"><div><h2 class="x">Entrances into your app</h2>
+    <p class="sub" id="doorsSub"></p></div><img class="secart" src="art/entry.webp" alt="" loading="lazy"></div>
     <div class="doors" id="doors"></div>
   </div></section>
 
   <section class="light sec" style="padding-top:0" id="cveSec"><div class="w">
-    <h2 class="x">Contraband found</h2>
-    <p class="sub">Every known vulnerability in the package versions this repo locks. Open one to see the fix and where it's used.</p>
+    <div class="sechead"><div><h2 class="x">Bugs found nesting</h2>
+    <p class="sub">Every known vulnerability in the package versions this repo locks. Open one to see the fix and where it's used.</p></div><img class="secart" src="art/bugs.webp" alt="" loading="lazy"></div>
     <div class="filters" id="filters">
       <button class="fbtn" data-sev="CRITICAL" aria-pressed="true"><span class="dot" style="background:#c8102e"></span>Critical</button>
       <button class="fbtn" data-sev="HIGH" aria-pressed="true"><span class="dot" style="background:#d9480f"></span>High</button>
       <button class="fbtn" data-sev="MEDIUM" aria-pressed="true"><span class="dot" style="background:#e7a000"></span>Medium</button>
-      <button class="fbtn" data-sev="LOW" aria-pressed="true"><span class="dot" style="background:#6b7894"></span>Low</button>
-      <button class="fbtn" data-sev="UNKNOWN" aria-pressed="true"><span class="dot" style="background:#c3cad8"></span>Unrated</button>
+      <button class="fbtn" data-sev="LOW" aria-pressed="true"><span class="dot" style="background:#8f8076"></span>Low</button>
+      <button class="fbtn" data-sev="UNKNOWN" aria-pressed="true"><span class="dot" style="background:#d8d0c3"></span>Unrated</button>
       <button class="fbtn" data-only="used" aria-pressed="false">Used in code</button>
-      <button class="fbtn" data-only="door" aria-pressed="false">Behind a door</button>
+      <button class="fbtn" data-only="door" aria-pressed="false">Near an entrance</button>
       <input class="search" id="q" type="search" placeholder="Search a package or CVE" aria-label="Search a package or CVE">
     </div>
     <p class="count" id="count"></p>
@@ -341,28 +349,27 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
 </div>
 
 <section class="sec dark"><div class="w">
-  <h2 class="x">Recently scanned</h2>
-  <p class="sub">Repos other people put through the X-ray. Open one to see its results.</p>
+  <h2 class="x">Recently hunted</h2>
+  <p class="sub">Repos other people sent the ants into. Open one to see what they found.</p>
   <div class="recent" id="recent"><p style="color:var(--dim)">Loading…</p></div>
 </div></section>
 
 <section class="sec dark" style="padding-top:0"><div class="w">
-  <h2 class="x">How the scanner works</h2>
+  <div class="sechead"><h2 class="x">How the ants work</h2><img class="secart" src="art/army.webp" alt="" loading="lazy"></div>
   <div class="how">
     <div><h3>Every folder</h3><p>We read the repo's full file list and open every dependency file we find: npm, yarn, pnpm, pip, Poetry, uv, Pipenv, Go, Cargo, Composer, Bundler, Maven, Gradle, NuGet, Dart/Flutter and Elixir. Tests, examples and vendored code are skipped.</p></div>
     <div><h3>Real CVEs</h3><p>Each exact package version is checked against OSV.dev, Google's open vulnerability database. You get the CVE ID when one exists, its severity, and the first version that fixes it.</p></div>
-    <div><h3>Doors and usage</h3><p>We read up to 220 of the most important source files to find API routes, servers and handlers, and which files import a vulnerable package. It's a quick read of the code, not a full trace of every call.</p></div>
-    <div><h3>A fix plan</h3><p>For every vulnerable package we work out the lowest version that clears all its known issues and write the upgrade commands for your package manager, ready to copy.</p></div>
-    <div><h3>The grade</h3><p>Severity counts most, and a vulnerability counts more the closer it is to real use: imported by an entry point, imported anywhere, listed directly, or only pulled in by another package.</p></div>
+    <div><h3>Entrances and usage</h3><p>We read up to 220 of the most important source files to find API routes, servers and handlers, and which files import a vulnerable package. It's a quick read of the code, not a full trace of every call.</p></div>
+    <div><h3>An eviction plan</h3><p>For every vulnerable package we work out the lowest version that clears all its known issues and write the upgrade commands for your package manager, ready to copy.</p></div>
+    <div><h3>The infestation grade</h3><p>Severity counts most, and a vulnerability counts more the closer it is to real use: imported by an entry point, imported anywhere, listed directly, or only pulled in by another package.</p></div>
   </div>
   <p style="color:var(--dim);font-size:14px;margin-top:22px">Nothing is cloned or run. Public repo results are kept for 12 hours so they can be shared; private repos and uploaded files are never saved. A known vulnerability in a package doesn't always mean your app can be attacked through it.</p>
 </div></section>
 </main>
 
 <footer><div class="w">
-  <div class="by">Made by <a href="https://www.linkedin.com/in/soumyaswarrup/" target="_blank" rel="noopener">Soumya Swarup Sahoo</a></div>
-  Data from GitHub and OSV.dev. Not affiliated with either.
-  Want this check on every pull request, before code ships? <a href="https://www.codeant.ai" target="_blank" rel="noopener">CodeAnt AI</a> scans dependencies, secrets and code on each PR.
+  <div class="by"><img src="art/logo.png" alt="" width="28" height="28" style="vertical-align:-8px;border-radius:7px;margin-right:8px">Bug Hunt. Made by <a href="https://www.linkedin.com/in/soumyaswarrup/" target="_blank" rel="noopener">Soumya Swarup Sahoo</a></div>
+  A fan project made for <a href="https://www.codeant.ai" target="_blank" rel="noopener">CodeAnt AI</a>, whose ants check every pull request for vulnerable packages, secrets and risky code. Data from GitHub and OSV.dev.
 </div></footer>
 
 <script>
@@ -375,8 +382,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=v=>Number(v||0).toLocaleString('en-US');
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const GRADE_COL={A:'#39e6a8',B:'#4f86ff',C:'#ffb02e',D:'#ff7a3d',F:'#ff4766'};
-const SEV_COL={CRITICAL:'#ff3355',HIGH:'#ff7a3d',MEDIUM:'#ffb02e',LOW:'#8fa0d4',UNKNOWN:'#56658f'};
+const GRADE_COL={A:'#89c93f',B:'#6fb8e8',C:'#ffb02e',D:'#ff7a3d',F:'#ff4766'};
+const SEV_COL={CRITICAL:'#ff3355',HIGH:'#ff7a3d',MEDIUM:'#ffb02e',LOW:'#c1b4a2',UNKNOWN:'#877263'};
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
 let D=null;
 
@@ -393,79 +400,85 @@ function countTo(el,to,ms=900){const from=Number(el.dataset.v||0);el.dataset.v=t
 
 /* ---------- canvas story cards ---------- */
 const cv=$('cv'),x=cv.getContext('2d');
-function f(w,px,wide){x.font=`${w} ${px}px Archivo, sans-serif`;if('fontStretch' in x)x.fontStretch=wide?'ultra-expanded':'normal'}
-function T(s,px,y,o={}){f(o.w||900,px,o.wide!==false);x.fillStyle=o.c||'#eef2ff';x.textAlign=o.a||'left';x.fillText(s,o.x??84,y);x.textAlign='left'}
+function f(w,px,wide){x.font=wide?`${Math.min(w,800)} ${px}px Fraunces, Georgia, serif`:`${w} ${px}px Archivo, sans-serif`;if('fontStretch' in x)x.fontStretch='normal'}
+function T(s,px,y,o={}){f(o.w||900,px,o.wide!==false);x.fillStyle=o.c||'#fbf8f2';x.textAlign=o.a||'left';x.fillText(s,o.x??84,y);x.textAlign='left'}
 function fit(s,max,start,wide=true,w=900){let px=start;f(w,px,wide);while(x.measureText(s).width>max&&px>24){px-=3;f(w,px,wide)}return px}
 function lines(s,px,maxW,w,wide){f(w,px,wide);const out=[];let line='';for(const word of String(s).split(' ')){const t=line?line+' '+word:word;if(x.measureText(t).width>maxW&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
 function para(s,px,y,maxW,o={}){lines(s,px,maxW,o.w||500,false).slice(0,o.max||6).forEach(l=>{T(l,px,y,{...o,w:o.w||500,wide:false});y+=px*1.34});return y}
 function head(s,y,maxW,start,o={}){let px=start,ls;for(;px>36;px-=4){ls=lines(s,px,maxW,900,true);if(ls.length<=(o.max||3)&&ls.every(l=>x.measureText(l).width<=maxW))break}ls.forEach(l=>{T(l,px,y,o);y+=px*1.02});return y}
-function screen(tint){x.fillStyle='#0c1631';x.fillRect(0,0,1080,1350);
-  const g=x.createRadialGradient(860,240,40,860,240,800);g.addColorStop(0,tint||'rgba(79,134,255,.35)');g.addColorStop(1,'rgba(12,22,49,0)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+function screen(tint){x.fillStyle='#2b1e13';x.fillRect(0,0,1080,1350);
+  const g=x.createRadialGradient(860,240,40,860,240,800);g.addColorStop(0,tint||'rgba(111,184,232,.35)');g.addColorStop(1,'rgba(43,30,19,0)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
   x.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<1350;y+=6)x.fillRect(0,y,1080,1)}
-function label(s,y,c){f(700,28,false);x.fillStyle=c||'#a9b6dc';x.fillText(s,84,y)}
-function foot(c){f(700,24,false);x.fillStyle=c||'#7f8db8';x.fillText('WHO’S IN YOUR CODE 2026',84,1282);x.textAlign='right';const r=D.repo.length>30?D.repo.slice(0,29)+'…':D.repo;x.fillText(r,996,1282);x.textAlign='left'}
+function label(s,y,c){f(700,28,false);x.fillStyle=c||'#cec4b7';x.fillText(s,84,y)}
+function foot(c){f(700,24,false);x.fillStyle=c||'#a89d8f';x.fillText('BUG HUNT 2026',84,1282);x.textAlign='right';const r=D.repo.length>30?D.repo.slice(0,29)+'…':D.repo;x.fillText(r,996,1282);x.textAlign='left'}
 function suitcase(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);
   const blob=(px,py,r,c)=>{const g=x.createRadialGradient(px,py,4,px,py,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
-  x.fillStyle='rgba(79,134,255,.16)';x.strokeStyle='rgba(143,176,255,.75)';x.lineWidth=6;x.beginPath();x.roundRect(-220,-150,440,300,36);x.fill();x.stroke();
+  x.fillStyle='rgba(111,184,232,.16)';x.strokeStyle='rgba(230,207,168,.75)';x.lineWidth=6;x.beginPath();x.roundRect(-220,-150,440,300,36);x.fill();x.stroke();
   x.beginPath();x.roundRect(-70,-200,140,60,20);x.stroke();
-  blob(-110,-30,120,'rgba(255,176,46,.85)');blob(60,40,110,'rgba(57,230,168,.8)');blob(140,-60,70,'rgba(79,134,255,.95)');blob(-30,90,60,'rgba(255,71,102,.95)');
+  blob(-110,-30,120,'rgba(255,176,46,.85)');blob(60,40,110,'rgba(137,201,63,.8)');blob(140,-60,70,'rgba(111,184,232,.95)');blob(-30,90,60,'rgba(255,71,102,.95)');
   x.restore()}
-function bar(y,lab,val,max,col){f(700,30,false);x.fillStyle='#dfe6ff';x.fillText(lab,84,y);x.textAlign='right';x.fillText(num(val),996,y);x.textAlign='left';
+function bar(y,lab,val,max,col){f(700,30,false);x.fillStyle='#f8f1e6';x.fillText(lab,84,y);x.textAlign='right';x.fillText(num(val),996,y);x.textAlign='left';
   x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.roundRect(84,y+18,912,22,11);x.fill();x.fillStyle=col;x.beginPath();x.roundRect(84,y+18,Math.max(val?22:0,912*(max?val/max:0)),22,11);x.fill()}
 function pill(s,px0,y,bg,fg){f(900,30,true);const w=x.measureText(s).width+48;x.fillStyle=bg;x.beginPath();x.roundRect(px0,y,w,58,12);x.fill();x.fillStyle=fg;x.fillText(s,px0+24,y+40);return w}
-function gradeTag(cx,cy,g,col){x.save();x.translate(cx,cy);x.rotate(-.07);x.strokeStyle='#c9d0dc';x.lineWidth=5;x.beginPath();x.moveTo(0,-180);x.lineTo(40,-300);x.stroke();
+function gradeTag(cx,cy,g,col){x.save();x.translate(cx,cy);x.rotate(-.07);x.strokeStyle='#dcd5c9';x.lineWidth=5;x.beginPath();x.moveTo(0,-180);x.lineTo(40,-300);x.stroke();
   x.fillStyle=col;x.beginPath();x.roundRect(-160,-210,320,420,[30,30,44,44]);x.fill();
-  x.fillStyle='#0c1631';x.beginPath();x.arc(0,-172,20,0,7);x.fill();f(900,280,true);x.textAlign='center';x.fillText(g,0,130);x.textAlign='left';x.restore()}
-function belt(alertIdx){const y=1090;x.fillStyle='rgba(143,160,212,.16)';x.fillRect(0,y+120,1080,14);
-  for(let i=0;i<40;i++){x.fillStyle=i%2?'rgba(143,160,212,.10)':'rgba(143,160,212,.2)';x.fillRect(i*30,y+136,30,8)}
+  x.fillStyle='#2b1e13';x.beginPath();x.arc(0,-172,20,0,7);x.fill();f(900,280,true);x.textAlign='center';x.fillText(g,0,130);x.textAlign='left';x.restore()}
+function belt(alertIdx){const y=1090;x.fillStyle='rgba(193,180,162,.16)';x.fillRect(0,y+120,1080,14);
+  for(let i=0;i<40;i++){x.fillStyle=i%2?'rgba(193,180,162,.10)':'rgba(193,180,162,.2)';x.fillRect(i*30,y+136,30,8)}
   const W=[200,150,240,170,210];let px=30;
-  W.forEach((w,i)=>{const bad=i===alertIdx;x.fillStyle=bad?'rgba(255,71,102,.22)':'rgba(79,134,255,.14)';x.strokeStyle=bad?'#ff4766':'rgba(143,176,255,.55)';x.lineWidth=bad?5:3;
+  W.forEach((w,i)=>{const bad=i===alertIdx;x.fillStyle=bad?'rgba(255,71,102,.22)':'rgba(111,184,232,.14)';x.strokeStyle=bad?'#ff4766':'rgba(230,207,168,.55)';x.lineWidth=bad?5:3;
     x.beginPath();x.roundRect(px,y,w,110,18);x.fill();x.stroke();
     const blob=(bx,by,r,c)=>{const g=x.createRadialGradient(bx,by,2,bx,by,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(bx,by,r,0,7);x.fill()};
-    blob(px+w*.32,y+52,38,i%2?'rgba(57,230,168,.7)':'rgba(255,176,46,.75)');blob(px+w*.7,y+60,30,bad?'rgba(255,71,102,1)':'rgba(79,134,255,.85)');
+    blob(px+w*.32,y+52,38,i%2?'rgba(137,201,63,.7)':'rgba(255,176,46,.75)');blob(px+w*.7,y+60,30,bad?'rgba(255,71,102,1)':'rgba(111,184,232,.85)');
     px+=w+22})}
 const yearOf=iso=>new Date(iso).getFullYear();
 const short=(p,n)=>p.length>n?'…'+p.slice(-(n-1)):p;
 
+const ART={},FEATHER={};
+const artReady=Promise.all(['bugs','ghost','entry','fossil','fix','hero','logo'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{ART[n]=i;r()};i.onerror=()=>r();i.src=`art/${n}.${n==='logo'?'png':'webp'}`})));
+function feathered(n){if(FEATHER[n])return FEATHER[n];const im=ART[n];if(!im)return null;const c=document.createElement('canvas');c.width=c.height=900;const g=c.getContext('2d');g.drawImage(im,0,0,900,900);
+  g.globalCompositeOperation='destination-in';const r=g.createRadialGradient(450,450,260,450,450,450);r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,900,900);return FEATHER[n]=c}
+function art(n,x0,y0,sz,o={}){const c=feathered(n);if(!c)return false;x.save();x.globalAlpha=o.a??1;x.drawImage(c,x0,y0,sz,sz);x.restore();return true}
+function heroBand(h){const im=ART.hero;if(!im)return;const w=1080,ih=w*im.height/im.width,sy=Math.max(0,(ih-h)/2);x.drawImage(im,0,-sy,w,ih);
+  const g=x.createLinearGradient(0,h*.45,0,h);g.addColorStop(0,'rgba(43,30,19,0)');g.addColorStop(1,'#2b1e13');x.fillStyle=g;x.fillRect(0,0,w,h+2);x.fillStyle='#2b1e13';x.fillRect(0,h,w,1350-h)}
 function build(){
   const d=D,v=d.vulns,e=d.entries,s=v.severity,cards=[];
   const langs=Object.entries(d.tree.languages||{}).sort((a,b)=>b[1]-a[1]);
-  cards.push(()=>{screen();suitcase(700,330,1.05);label('Security Wrapped 2026',150,'#39e6a8');
-    let y=head('Who’s in your code?',640,912,112,{});T(d.repo,fit(d.repo,912,62),y+36,{c:'#ffb02e'});
-    para('We put this repo through the X-ray. Swipe to see what came out the other side.',38,y+120,880,{c:'#a9b6dc'});foot()});
-  cards.push(()=>{screen('rgba(57,230,168,.25)');label('Through the scanner',150);T(num(d.tree.files),fit(num(d.tree.files),912,300),440);T('files',72,530,{c:'#39e6a8'});
-    let y=650;langs.slice(0,4).forEach(([l,c])=>{bar(y,l+' files',c,langs[0][1],'#39e6a8');y+=96});
-    if(d.deps.lockfiles.length)para(`Plus ${d.deps.lockfiles.length} lock file${d.deps.lockfiles.length===1?'':'s'} listing ${num(d.deps.packages)} packages.`,36,y+30,900,{c:'#dfe6ff'});foot()});
-  cards.push(()=>{const n=v.advisories;screen(n?'rgba(255,71,102,.35)':'rgba(57,230,168,.3)');label('Contraband found',150,n?'#ff4766':'#39e6a8');
-    T(num(n),fit(num(n),912,320),460,{c:n?'#ff4766':'#39e6a8'});T(n===1?'known vulnerability':'known vulnerabilities',fit('known vulnerabilities',912,64),550);
-    if(n){let y=690;const rows=[['Critical',s.CRITICAL,SEV_COL.CRITICAL],['High',s.HIGH,SEV_COL.HIGH],['Medium',s.MEDIUM,SEV_COL.MEDIUM],['Low',s.LOW,SEV_COL.LOW],['Unrated',s.UNKNOWN,SEV_COL.UNKNOWN]].filter(r=>r[1]);const mx=Math.max(...rows.map(r=>r[1]));rows.forEach(r=>{bar(y,r[0],r[1],mx,r[2]);y+=96})}
-    else para('Nothing known in any package version this repo locks. Clean bag.',40,690,900,{c:'#dfe6ff'});foot()});
+  cards.push(()=>{screen();heroBand(620);label('Bug Hunt 2026',690,'#89c93f');
+    let y=head('How many bugs are nesting in this repo?',790,912,92,{max:3});T(d.repo,fit(d.repo,912,52),y+30,{c:'#ffb02e'});foot()});
+  cards.push(()=>{screen('rgba(137,201,63,.25)');label('Tunnels the ants crawled',150);T(num(d.tree.files),fit(num(d.tree.files),912,300),440);T('files',72,530,{c:'#89c93f'});
+    let y=650;langs.slice(0,4).forEach(([l,c])=>{bar(y,l+' files',c,langs[0][1],'#89c93f');y+=96});
+    if(d.deps.lockfiles.length)para(`Plus ${d.deps.lockfiles.length} lock file${d.deps.lockfiles.length===1?'':'s'} listing ${num(d.deps.packages)} packages.`,36,y+30,900,{c:'#f8f1e6'});foot()});
+  cards.push(()=>{const n=v.advisories;screen(n?'rgba(255,71,102,.35)':'rgba(137,201,63,.3)');label(n?'Bugs found nesting':'No bugs found',110,n?'#ff4766':'#89c93f');art(n?'bugs':'ghost',290,120,500);
+    T(num(n),fit(num(n),912,240),820,{c:n?'#ff4766':'#89c93f'});T(n===1?'known bug (CVE)':'known bugs (CVEs)',fit('known bugs (CVEs)',912,56),895);
+    if(n){let y=985;const rows=[['Critical',s.CRITICAL,SEV_COL.CRITICAL],['High',s.HIGH,SEV_COL.HIGH],['Medium',s.MEDIUM,SEV_COL.MEDIUM],['Low or unrated',s.LOW+s.UNKNOWN,SEV_COL.LOW]].filter(r=>r[1]);const mx=Math.max(...rows.map(r=>r[1]));rows.forEach(r=>{bar(y,r[0],r[1],mx,r[2]);y+=74})}
+    else para('Nothing known in any package version this repo locks. A spotless colony.',38,990,900,{c:'#f8f1e6'});foot()});
   const top=d.list[0];
-  if(top)cards.push(()=>{screen('rgba(255,71,102,.3)');label('Most wanted',150,'#ff4766');
-    pill(top.severity==='UNKNOWN'?'UNRATED':top.severity,84,190,SEV_COL[top.severity],'#0c1631');
+  if(top)cards.push(()=>{screen('rgba(255,71,102,.3)');label('Most wanted bug',150,'#ff4766');
+    pill(top.severity==='UNKNOWN'?'UNRATED':top.severity,84,190,SEV_COL[top.severity],'#2b1e13');
     let y=head(top.key,370,912,92,{max:2});const p=top.packages[0];
     const pv=`${p.name} ${p.version}`;T(pv,fit(pv,912,54),y+20,{c:'#ffb02e'});
-    y=para(top.summary||'Known vulnerability in this package version.',38,y+100,900,{c:'#dfe6ff',max:5});
-    if(p.fixed)para(`Fixed in ${p.fixed}. One upgrade away.`,36,y+30,900,{c:'#39e6a8',w:700});belt(2);foot()});
-  if(d.mode!=='upload')cards.push(()=>{screen('rgba(255,176,46,.3)');label('Doors into your app',150,'#ffb02e');
-    if(e.count){T(num(e.count),fit(num(e.count),700,300),440);let y=para(`entry point${e.count===1?'':'s'} found, with ${num(e.routes)} route${e.routes===1?'':'s'} where outside requests come in.`,42,540,900,{c:'#dfe6ff',w:600});
+    y=para(top.summary||'Known vulnerability in this package version.',38,y+100,900,{c:'#f8f1e6',max:5});
+    if(p.fixed)para(`Fixed in ${p.fixed}. One upgrade away.`,36,y+30,900,{c:'#89c93f',w:700});belt(2);foot()});
+  if(d.mode!=='upload')cards.push(()=>{screen('rgba(255,176,46,.3)');label('Entrances into your app',150,'#ffb02e');art('entry',660,90,360,{a:.95});
+    if(e.count){T(num(e.count),fit(num(e.count),700,300),440);let y=para(`entry point${e.count===1?'':'s'} found, with ${num(e.routes)} route${e.routes===1?'':'s'} where outside requests come in.`,42,540,900,{c:'#f8f1e6',w:600});
       const risky=e.list.filter(q=>q.vulnImports.length);y+=60;
-      if(risky.length){const h=`${risky.length} door${risky.length===1?' has':'s have'} a known CVE behind ${risky.length===1?'it':'them'}`;T(h,fit(h,912,46),y,{c:'#ff4766'});y+=70;
-        risky.slice(0,3).forEach(q=>{const t=short(q.file,44);T(t,fit(t,912,34,false,700),y,{wide:false,w:700,c:'#dfe6ff'});y+=54})}
-      else para('None of them import a package with a known CVE. The doors are clean.',38,y,900,{c:'#39e6a8',w:700})}
-    else{T('0',300,440);para('No server-side doors found. This looks like a front-end app, a library or a tool, so the risk sits in the packages it ships.',40,540,900,{c:'#dfe6ff'})}
+      if(risky.length){const h=`${risky.length} entrance${risky.length===1?' has':'s have'} a known bug behind ${risky.length===1?'it':'them'}`;T(h,fit(h,912,46),y,{c:'#ff4766'});y+=70;
+        risky.slice(0,3).forEach(q=>{const t=short(q.file,44);T(t,fit(t,912,34,false,700),y,{wide:false,w:700,c:'#f8f1e6'});y+=54})}
+      else para('None of them import a package with a known CVE. The entrances are clean.',38,y,900,{c:'#89c93f',w:700})}
+    else{T('0',300,440);para('No server-side entrances found. This looks like a front-end app, a library or a tool, so the risk sits in the packages it ships.',40,540,900,{c:'#f8f1e6'})}
     belt(e.list.some(q=>q.vulnImports.length)?1:-1);foot()});
-  if(v.worstPackage&&v.worstPackage.advisories>1)cards.push(()=>{screen('rgba(255,122,61,.3)');label('Repeat offender',150,'#ff7a3d');let y=head(v.worstPackage.name,360,912,110,{max:2,c:'#ffb02e'});
-    para(`${v.worstPackage.advisories} known vulnerabilities in the versions you lock. One package, a lot of baggage.`,42,y+40,900,{c:'#dfe6ff',w:600});belt(3);foot()});
-  if(v.oldest)cards.push(()=>{screen('rgba(143,160,212,.3)');label('Oldest skeleton in the bag',150);T(String(yearOf(v.oldest.published)),fit('2015',900,300),460,{c:'#8fb0ff'});
-    para(`That's when ${v.oldest.key} in ${v.oldest.pkg} was first made public. It's still riding along in this repo.`,42,560,900,{c:'#dfe6ff',w:600});belt(0);foot()});
-  if(v.advisories)cards.push(()=>{screen('rgba(57,230,168,.3)');label('One upgrade away',150,'#39e6a8');T(`${num(v.fixable)}`,fit(num(v.fixable),700,300),440,{c:'#39e6a8'});
-    para(`of ${num(v.advisories)} known vulnerabilities already have a fixed version out. Most of this bag empties with an upgrade.`,42,540,900,{c:'#dfe6ff',w:600});belt(-1);foot()});
-  cards.push(()=>{const c=GRADE_COL[d.grade];screen(rgba(c,.32));gradeTag(780,420,d.grade,c);label('Your 2026 security grade',150);
-    T(`${d.score}/100`,72,300,{c});let y=head(d.persona,760,912,100,{max:2});para(d.personaLine,40,y+30,900,{c:'#dfe6ff'});foot()});
-  cards.push(()=>{screen('rgba(79,134,255,.35)');label('Before next year',150,'#39e6a8');let y=head('X-ray every pull request, not once a year.',330,912,90,{max:4});
-    para('CodeAnt AI checks dependencies, secrets and code on each PR, so contraband never makes it onto the belt.',38,y+30,900,{c:'#dfe6ff'});
-    belt(-1);f(700,30,false);x.fillStyle='#ffb02e';x.fillText('Made by Soumya Swarup Sahoo',84,1030);foot()});
+  if(v.worstPackage&&v.worstPackage.advisories>1)cards.push(()=>{screen('rgba(255,122,61,.3)');label('The biggest nest',150,'#ff7a3d');let y=head(v.worstPackage.name,360,912,110,{max:2,c:'#ffb02e'});
+    para(`${v.worstPackage.advisories} known vulnerabilities in the versions you lock. One package, a whole nest of bugs.`,42,y+40,900,{c:'#f8f1e6',w:600});belt(3);foot()});
+  if(v.oldest)cards.push(()=>{screen('rgba(193,180,162,.3)');label('Preserved in amber',110,'#ffb02e');art('fossil',250,120,580);T(String(yearOf(v.oldest.published)),fit('2015',900,230),880,{c:'#ffcf6b'});
+    para(`That's when ${v.oldest.key} in ${v.oldest.pkg} was first made public. It's still sealed inside this repo.`,38,960,900,{c:'#f8f1e6',w:600,max:4});foot()});
+  if(v.advisories)cards.push(()=>{screen('rgba(137,201,63,.3)');label('One upgrade away',150,'#89c93f');art('fix',660,90,360,{a:.95});T(`${num(v.fixable)}`,fit(num(v.fixable),700,300),440,{c:'#89c93f'});
+    para(`of ${num(v.advisories)} known vulnerabilities already have a fixed version out. Most of these bugs move out with an upgrade.`,42,540,900,{c:'#f8f1e6',w:600});belt(-1);foot()});
+  cards.push(()=>{const c=GRADE_COL[d.grade];screen(rgba(c,.32));gradeTag(780,420,d.grade,c);label('Infestation grade',150);
+    T(`${d.score}/100`,72,300,{c});let y=head(d.persona,760,912,100,{max:2});para(d.personaLine,40,y+30,900,{c:'#f8f1e6'});foot()});
+  cards.push(()=>{screen('rgba(111,184,232,.35)');label('Before next year',640,'#89c93f');heroBand(560);let y=head('Stop bugs at the pull request, not once a year.',730,912,78,{max:3});
+    y=para('CodeAnt’s ants check every pull request for vulnerable packages, secrets and risky code, so bugs never move in.',32,y+20,900,{c:'#f8f1e6',max:2});
+    f(700,28,false);x.fillStyle='#cec4b7';x.fillText('Made by Soumya Swarup Sahoo',84,Math.max(y+40,1215));foot()});
   return cards}
 
 /* ---------- carousel ---------- */
@@ -475,14 +488,14 @@ function go(k){if(!cards.length)return;cur=(cur+k+cards.length)%cards.length;sho
 $('prev').onclick=$('tapPrev').onclick=()=>go(-1);$('next').onclick=$('tapNext').onclick=()=>go(1);
 ticks.onclick=ev=>{const i=ev.target.dataset.i;if(i!=null){cur=+i;show()}};
 document.addEventListener('keydown',ev=>{if(!D||ev.target.closest('input,textarea'))return;if(ev.key==='ArrowLeft')go(-1);if(ev.key==='ArrowRight')go(1)});
-function save(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`security-wrapped-${D.repo.replace('/','-')}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
+function save(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`bug-hunt-${D.repo.replace('/','-')}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
 $('dl1').onclick=async()=>{await save(cur);show()};
 let jsPDFP=null;
 function loadPDF(){return jsPDFP||(jsPDFP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf.jsPDF);s.onerror=()=>{jsPDFP=null;rej()};document.head.appendChild(s)}))}
 $('dlpdf').onclick=async ev=>{const btn=ev.currentTarget,o=btn.textContent;btn.textContent='Building PDF…';btn.disabled=true;
   try{const J=await loadPDF();const doc=new J({orientation:'portrait',unit:'pt',format:[1080,1350],compress:true});
     for(let k=0;k<cards.length;k++){cards[k]();if(k)doc.addPage([1080,1350],'portrait');doc.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,1080,1350,undefined,'FAST')}
-    doc.setProperties({title:`Security Wrapped 2026: ${D.repo}`});doc.save(`security-wrapped-${D.mode==='upload'?'upload':D.repo.replace('/','-')}.pdf`);btn.textContent='PDF saved'}
+    doc.setProperties({title:`Bug Hunt 2026: ${D.repo}`});doc.save(`bug-hunt-${D.mode==='upload'?'upload':D.repo.replace('/','-')}.pdf`);btn.textContent='PDF saved'}
   catch{btn.textContent='PDF failed. Try again.'}finally{btn.disabled=false;setTimeout(()=>btn.textContent=o,2500);show()}};
 $('dlall').onclick=async()=>{for(let k=0;k<cards.length;k++){await save(k);await new Promise(r=>setTimeout(r,350))}show()};
 
@@ -498,14 +511,14 @@ function renderVerdict(){
   $('rmeta').textContent=up?`Uploaded files read: ${lf.join(', ')}.${d.deps.unknownFiles&&d.deps.unknownFiles.length?` Skipped (not a format we read): ${d.deps.unknownFiles.join(', ')}.`:''}`
     :`${d.private?'Private repo. ':`${num(d.stars)} stars. `}${num(d.tree.files)} files${langs?`, written in ${langs}`:''}. ${lf.length?`Dependency files read: ${lf.slice(0,4).join(', ')}${lf.length>4?` and ${lf.length-4} more`:''}.`:'No lock files found, so only pinned versions were checked.'}${d.deps.skippedDepFiles?` ${d.deps.skippedDepFiles} more weren't read; upload them to check them too.`:''}`;
   $('privNote').textContent=(up||d.private)?'These results aren’t saved anywhere. Download the report to keep them.':'';
-  const st=[['red',v.advisories,'known vulnerabilities'],['red',s.CRITICAL,'critical'],['amber',s.HIGH,'high'],['amber',v.vulnerablePackages,'vulnerable packages'],['blue',d.deps.packages,'packages checked'],...(up?[]:[['amber',e.count,`doors, ${num(e.routes)} routes`],['red',v.reachable,'CVEs behind a door']]),['mint',v.fixable,'have a fix ready']];
+  const st=[['red',v.advisories,'known vulnerabilities'],['red',s.CRITICAL,'critical'],['amber',s.HIGH,'high'],['amber',v.vulnerablePackages,'vulnerable packages'],['blue',d.deps.packages,'packages checked'],...(up?[]:[['amber',e.count,`entrances, ${num(e.routes)} routes`],['red',v.reachable,'CVEs near an entrance']]),['mint',v.fixable,'have a fix ready']];
   $('stats').innerHTML=st.map(([c,n,l])=>`<div class="st ${c}"><b>${num(n)}</b><span>${esc(l)}</span></div>`).join('');
   const link=(up||d.private)?SITE:`${SITE}?repo=${encodeURIComponent(d.repo)}`;
-  const cap=`I put ${up?'my project':d.repo} through the X-ray.\n\n${num(v.advisories)} known vulnerabilities${s.CRITICAL?`, ${num(s.CRITICAL)} of them critical`:''}.\n${up?'':`${num(e.count)} doors into the app${v.reachable?`, with ${num(v.reachable)} CVEs right behind them`:''}.\n`}${num(v.fixable)} are one upgrade away.\n\nGrade ${d.grade}: ${d.persona}.\n\nScan yours: ${link}\n#WhosInYourCode #AppSec #OpenSource`;
+  const cap=`I sent the ants into ${up?'my project':d.repo}.\n\n${num(v.advisories)} known vulnerabilities${s.CRITICAL?`, ${num(s.CRITICAL)} of them critical`:''}.\n${up?'':`${num(e.count)} entrances into the app${v.reachable?`, with ${num(v.reachable)} CVEs right behind them`:''}.\n`}${num(v.fixable)} are one upgrade away.\n\nGrade ${d.grade}: ${d.persona}.\n\nScan yours: ${link}\n#BugHunt #CodeAnt #AppSec #OpenSource`;
   $('caption').textContent=cap;
   $('copyCap').onclick=ev=>copy(cap,ev.currentTarget,'Caption copied');
   $('copyLink').onclick=ev=>copy(link,ev.currentTarget,'Link copied');
-  $('shareX').href=`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${d.repo}: ${num(v.advisories)} known CVEs, grade ${d.grade} (${d.persona}). What's hiding in yours?`)}&url=${encodeURIComponent(link)}`;
+  $('shareX').href=`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${d.repo}: ${num(v.advisories)} known CVEs, grade ${d.grade} (${d.persona}). How many bugs are nesting in yours?`)}&url=${encodeURIComponent(link)}`;
   $('shareLi').href=`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`;
 }
 function copy(t,el,done){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const o=el.textContent;el.textContent=done;setTimeout(()=>el.textContent=o,1600)}).catch(()=>{el.textContent='Copy failed. Select the text instead.'})}
@@ -527,7 +540,7 @@ function renderList(){
   $('count').textContent=all.length?`Showing ${num(Math.min(shown,list.length))} of ${num(list.length)} matching.${extra}`:'';
   $('vlist').innerHTML=all.length?(list.length?list.slice(0,shown).map(a=>{const p=a.packages[0];return `<details class="v"><summary><span class="sev ${a.severity}">${a.severity==='UNKNOWN'?'UNRATED':a.severity}</span>
     <span><div class="id">${esc(a.key)}</div><div class="pk">${esc(p.name)} ${esc(p.version)}${a.packages.length>1?` and ${a.packages.length-1} more version${a.packages.length>2?'s':''}`:''}</div></span>
-    <span class="badges">${a.atDoor?'<span class="b door">Behind a door</span>':''}${a.usedCount?`<span class="b used">Used in ${a.usedCount} file${a.usedCount===1?'':'s'}</span>`:''}${p.fixed?`<span class="b fix">Fix: ${esc(p.fixed)}</span>`:''}</span></summary>
+    <span class="badges">${a.atDoor?'<span class="b door">Near an entrance</span>':''}${a.usedCount?`<span class="b used">Used in ${a.usedCount} file${a.usedCount===1?'':'s'}</span>`:''}${p.fixed?`<span class="b fix">Fix: ${esc(p.fixed)}</span>`:''}</span></summary>
     <div class="vbody"><p>${esc(a.summary||'No summary published.')}</p>
     <p><a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener">Read the advisory</a>${a.ids.filter(i=>i!==a.key).length?` <span style="color:var(--muted);font-size:13px">Also listed as ${esc(a.ids.filter(i=>i!==a.key).slice(0,3).join(', '))}</span>`:''}</p>
     <ul>${a.packages.slice(0,5).map(q=>`<li>${esc(q.name)} ${esc(q.version)}${q.fixed?`: upgrade to ${esc(q.fixed)}`:': no fix published yet'}${q.file?`, locked in ${esc(q.file)}`:''}${q.direct?', listed directly':''}</li>`).join('')}
@@ -575,13 +588,13 @@ function renderFix(){
   const cleared=ok.reduce((n,r)=>n+r.advisories-r.unfixed,0);
   const total=D.vulns.advisories,partial=(D.fixPlan||[]).length>=600;
   $('fixSub').textContent=`Every vulnerable package, the version that clears its known issues, and the command to get there. Start at the top: packages behind a door and critical issues come first.${partial?' This plan covers the 600 most serious package versions.':''}`;
-  $('fixsum').innerHTML=`<div><b>${num(ok.length)}</b>package${ok.length===1?'':'s'} to upgrade</div><div><b style="color:#0b6b46">${num(D.vulns.fixable)}</b>of ${num(total)} vulnerabilities have a fix</div>${stuck.length?`<div><b style="color:#b0102c">${num(stuck.length)}</b>with no fix published yet</div>`:''}`;
+  $('fixsum').innerHTML=`<div><b>${num(ok.length)}</b>package${ok.length===1?'':'s'} to upgrade</div><div><b style="color:#385616">${num(D.vulns.fixable)}</b>of ${num(total)} vulnerabilities have a fix</div>${stuck.length?`<div><b style="color:#b0102c">${num(stuck.length)}</b>with no fix published yet</div>`:''}`;
   $('fixes').innerHTML=ecos.map(k=>{const rows=g[k],cmds=commands(k,rows),lim=fixShown[k]||8;
     return `<div class="eco"><h3>${esc(ECO[k]||k)}<small>${num(rows.length)} package${rows.length===1?'':'s'}</small></h3>
     ${cmds.map(c=>`<div class="cmd"><pre>${esc(c.c)}</pre><button class="cp" type="button" data-copy="${esc(c.c)}">Copy</button>${c.n?`<p>${esc(c.n)}</p>`:''}</div>`).join('')}
     <table class="ftable"><thead><tr><th>Package</th><th>Upgrade</th><th>Why</th></tr></thead><tbody>
     ${rows.slice(0,lim).map(r=>`<tr><td class="nm">${esc(r.name)}</td><td class="ar">${r.vers.slice(0,3).map(x=>`${esc(x.v)} → ${x.fix?`<b>${esc(x.fix)}</b>`:'<i>no fix yet</i>'}`).join('<br>')}${r.vers.length>3?`<br>+${r.vers.length-3} more`:''}</td>
-      <td class="tgc"><span class="tg"><span class="sev ${r.severity}">${r.severity==='UNKNOWN'?'UNRATED':r.severity}</span><span class="b tr">${r.advisories} issue${r.advisories===1?'':'s'}</span>${r.atDoor?'<span class="b door">Behind a door</span>':r.used?'<span class="b used">Used in code</span>':''}${r.direct?'':'<span class="b tr">Comes with another package</span>'}${r.unfixed&&r.fixTo?`<span class="b door">${r.unfixed} still unfixed</span>`:''}</span></td></tr>`).join('')}
+      <td class="tgc"><span class="tg"><span class="sev ${r.severity}">${r.severity==='UNKNOWN'?'UNRATED':r.severity}</span><span class="b tr">${r.advisories} issue${r.advisories===1?'':'s'}</span>${r.atDoor?'<span class="b door">Near an entrance</span>':r.used?'<span class="b used">Used in code</span>':''}${r.direct?'':'<span class="b tr">Comes with another package</span>'}${r.unfixed&&r.fixTo?`<span class="b door">${r.unfixed} still unfixed</span>`:''}</span></td></tr>`).join('')}
     </tbody></table>${rows.length>lim?`<button class="fbtn morefix" type="button" data-eco="${esc(k)}">Show all ${num(rows.length)}</button>`:'<div style="height:10px"></div>'}</div>`}).join('');
 }
 $('fixes').addEventListener('click',ev=>{const c=ev.target.closest('[data-copy]');if(c){copy(c.dataset.copy,c,'Copied');return}
@@ -595,7 +608,7 @@ $('dlCsv').onclick=()=>{const cell=v=>{v=String(v??'');return /[",\n]/.test(v)?`
   for(const a of D.list||[])for(const p of a.packages)rows.push([a.severity,a.key,a.ids.filter(i=>i!==a.key).join(' '),p.eco,p.name,p.version,p.fixed||'',p.direct?'yes':'no',p.file,a.usedCount?'yes':'no',a.atDoor?'yes':'no',(a.published||'').slice(0,10),a.summary,a.url]);
   download(`vulnerabilities-${slug()}.csv`,rows.map(r=>r.map(cell).join(',')).join('\n'),'text/csv')};
 $('dlMd').onclick=()=>{const d=D,v=d.vulns,s=v.severity,g=planByEco();const L=[];const p=t=>String(t??'').replace(/\|/g,'\\|');
-  L.push(`# Vulnerability report: ${d.mode==='upload'?'uploaded files':d.repo}`,'',`Scanned ${new Date(d.scanned_at||Date.now()).toUTCString()} with Who's In Your Code (data from OSV.dev).`,'');
+  L.push(`# Vulnerability report: ${d.mode==='upload'?'uploaded files':d.repo}`,'',`Hunted ${new Date(d.scanned_at||Date.now()).toUTCString()} with Bug Hunt (data from OSV.dev).`,'');
   L.push(`**Grade ${d.grade}** (${d.score}/100), ${d.persona}.`,'');
   L.push('| | |','|---|---|',`| Known vulnerabilities | ${v.advisories} |`,`| Critical / High / Medium / Low / Unrated | ${s.CRITICAL} / ${s.HIGH} / ${s.MEDIUM} / ${s.LOW} / ${s.UNKNOWN} |`,`| Vulnerable packages | ${v.vulnerablePackages} |`,`| Packages checked | ${d.deps.packages} |`,`| With a fix available | ${v.fixable} |`);
   if(d.mode!=='upload')L.push(`| Entry points / routes | ${d.entries.count} / ${d.entries.routes} |`,`| Vulnerabilities behind an entry point | ${v.reachable} |`);
@@ -612,20 +625,20 @@ $('dlMd').onclick=()=>{const d=D,v=d.vulns,s=v.severity,g=planByEco();const L=[]
 
 /* ---------- run ---------- */
 const status=$('status');
-const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all(['900 40px Archivo','700 20px Archivo','500 20px Archivo'].map(s=>document.fonts.load(s))).catch(()=>{}));
-async function getJ(u,init){let r;try{r=await fetch(u,init)}catch{throw new Error('Couldn’t reach the scanner. Check your connection and try again.')}
-  const j=await r.json().catch(()=>({error:'The scanner jammed. Try again in a minute.'}));if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Try again.');return j}
+const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all(['800 40px Fraunces','700 20px Archivo','500 20px Archivo'].map(s=>document.fonts.load(s))).catch(()=>{}));
+async function getJ(u,init){let r;try{r=await fetch(u,init)}catch{throw new Error('Couldn’t reach the ants. Check your connection and try again.')}
+  const j=await r.json().catch(()=>({error:'The ants got lost. Try again in a minute.'}));if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Try again.');return j}
 let busy=false;
-const msgs=['Opening every dependency file…','Checking each package against OSV.dev…','Looking for doors into the app…','Matching imports to known CVEs…','Writing your fix plan…'];
+const msgs=['Opening every dependency file…','Checking each package against OSV.dev…','Finding the entrances into the app…','Matching imports to known CVEs…','Writing your fix plan…'];
 function startScan(label){busy=true;$('go').disabled=$('goUp').disabled=true;status.className='status';status.textContent=label;
   ['r1','r2','r3','r4'].forEach(id=>{$(id).dataset.v=0;$(id).textContent='0'});mstate('scanning','Scanning');$('flagL').textContent=label;$('flagR').textContent=''}
 function ticker(list){let mi=0;status.textContent=list[0];return setInterval(()=>{mi=Math.min(mi+1,list.length-1);status.textContent=list[mi];$('flagL').textContent=list[mi]},2600)}
 async function finish(d){
-  D=d;countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
-  $('flagL').textContent='Scan complete';$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');status.textContent='';
+  D=d;const INF={A:['Clean colony','The ants swept every tunnel. No known bugs are nesting here.'],B:['Light infestation','A few bugs moved into the back tunnels. One afternoon of upgrades clears them out.'],C:['Moderate infestation','Bugs are settling in, and some are close to the entrances.'],D:['Heavy infestation','Bugs have the run of the place, some right behind your entrances.'],F:['Overrun','Known bugs live in the main tunnels. Time to send in the whole colony.']};[d.persona,d.personaLine]=INF[d.grade]||INF.C;countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
+  $('flagL').textContent='Hunt complete';$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');status.textContent='';
   $('results').style.display='block';$('doorsSec').hidden=d.mode==='upload';
   renderVerdict();renderFix();renderDoors();flt.q='';$('q').value='';shown=30;renderList();
-  await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');show();
+  await Promise.all([fontsReady,artReady]);cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');show();
   if(d.mode==='repo'&&!d.private)history.replaceState(null,'','?repo='+encodeURIComponent(d.repo));else history.replaceState(null,'',location.pathname);
   setTimeout(()=>document.querySelector('.verdict').scrollIntoView({behavior:RM()?'auto':'smooth'}),900);
   if(d.mode==='repo'&&!d.private)loadRecent();
@@ -636,7 +649,7 @@ async function run(){
   const repo=$('repo').value.trim();if(!repo||busy)return;
   tab('repo');
   const tok=$('tok').value.trim();const init=tok?{headers:{'x-github-token':tok}}:undefined;
-  startScan('Loading the belt…');let timer=null;
+  startScan('Sending in the scouts…');let timer=null;
   try{
     const t=await getJ(`${API}/functions/v1/scan?repo=${encodeURIComponent(repo)}&step=tree`,init);
     $('mrepo').textContent=t.private?'Private repo':t.repo;fill((t.sample&&t.sample.length?t.sample:IDLE));countTo($('r1'),t.tree.files);countTo($('r2'),t.locks);
@@ -672,7 +685,7 @@ $('goUp').onclick=async()=>{if(!picked.length||busy)return;
 async function loadRecent(){
   try{const r=await fetch(`${API}/rest/v1/scans?select=display_name,grade,cves&order=scanned_at.desc&limit=40`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
     const rows=await r.json();const seen=new Set();const list=rows.filter(q=>{const k=q.display_name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,12);
-    $('recent').innerHTML=list.length?list.map(q=>`<a href="?repo=${encodeURIComponent(q.display_name)}" data-repo="${esc(q.display_name)}"><span class="gr" style="background:${GRADE_COL[q.grade]||'#8fa0d4'}">${esc(q.grade||'?')}</span><span><strong>${esc(q.display_name)}</strong><span>${num(q.cves)} known CVEs</span></span></a>`).join(''):'<p style="color:var(--dim)">Nobody yet. Scan a repo to start the list.</p>'}
+    $('recent').innerHTML=list.length?list.map(q=>`<a href="?repo=${encodeURIComponent(q.display_name)}" data-repo="${esc(q.display_name)}"><span class="gr" style="background:${GRADE_COL[q.grade]||'#c1b4a2'}">${esc(q.grade||'?')}</span><span><strong>${esc(q.display_name)}</strong><span>${num(q.cves)} known CVEs</span></span></a>`).join(''):'<p style="color:var(--dim)">Nobody yet. Scan a repo to start the list.</p>'}
   catch(err){$('recent').innerHTML='<p style="color:var(--dim)">Couldn’t load recent scans.</p>'}
 }
 $('recent').addEventListener('click',ev=>{const a=ev.target.closest('a[data-repo]');if(!a)return;ev.preventDefault();$('repo').value=a.dataset.repo;window.scrollTo({top:0,behavior:RM()?'auto':'smooth'});run()});
