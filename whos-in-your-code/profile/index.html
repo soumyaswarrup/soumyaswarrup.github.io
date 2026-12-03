@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Secure Coder Wrapped 2026: how securely do you code?</title>
-<meta name="description" content="Paste a GitHub username. We X-ray every repo you pushed in 2026 for known CVEs and security habits, and wrap your year as a coder in story cards you can post.">
+<title>Secure Coder Wrapped 2026: is your code cleared for takeoff?</title>
+<meta name="description" content="Check in with your GitHub username. We X-ray every repo you pushed in 2026, give you a security personality, and print your boarding pass.">
 <meta property="og:title" content="Secure Coder Wrapped 2026">
-<meta property="og:description" content="How securely did you code this year? Paste your GitHub username and find out.">
+<meta property="og:description" content="Is your code cleared for takeoff? Check in with your GitHub username and get your security boarding pass.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-/* Same X-ray world as the repo scanner. Here the bags on the belt are your repos,
-   and the luggage tag grades the person, not one project. */
+/* Airport security for code. Your repos ride the X-ray belt, you get a security personality,
+   and you leave with a boarding pass: cleared, extra screening, or denied boarding. */
 
 /* Design plan
    Idea: an airport X-ray for code. Files ride the belt, the beam turns them false-colour,
@@ -34,6 +34,10 @@ button,input{font-family:inherit}
 /* ---------- hero ---------- */
 .hero{padding:40px 0 56px;background:radial-gradient(90% 70% at 85% 10%,rgba(79,134,255,.22),transparent 60%),var(--screen)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px;font-size:15px;color:var(--dim)}
+.top nav{display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border-radius:10px;color:var(--dim)}
+.top nav a[aria-current]{background:#1b2c5e;color:var(--text)}
+.top nav a:hover{color:var(--text)}
 .top b{color:var(--text);font-stretch:125%;font-weight:900;font-size:17px}
 .hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
 h1{margin:0;font-size:clamp(40px,5.4vw,74px);line-height:.94;text-wrap:balance}
@@ -213,12 +217,76 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
   .vgrid{grid-template-columns:minmax(0,1fr);justify-items:start}.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.tunnel{height:210px}.belt{height:130px}.bag{height:54px}.lane.l2{top:66px}
   .v summary{grid-template-columns:auto minmax(0,1fr)}.v .badges{grid-column:1/-1;justify-content:flex-start}}
 
-
 .top nav{display:flex;gap:6px;flex-wrap:wrap}
 .top nav a{text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border-radius:10px;color:var(--dim)}
 .top nav a[aria-current]{background:#1b2c5e;color:var(--text)}
 .top nav a:hover{color:var(--text)}
+[hidden]{display:none!important}
 form.u{margin-top:28px}
+.live{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px;font-size:14px;color:var(--dim)}
+.live b{color:var(--text);font-size:16px;font-variant-numeric:tabular-nums}
+.live .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:8px;vertical-align:1px;box-shadow:0 0 8px var(--mint)}
+@media(prefers-reduced-motion:no-preference){.live .dot{animation:blink 1.6s steps(2) infinite}}
+
+/* verdict */
+.arch{display:flex;align-items:center;gap:14px;margin:12px 0 6px}
+.arch canvas{width:64px;height:64px;flex:none}
+.arch .x{font-size:clamp(26px,3.2vw,38px);line-height:1}
+.statusrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
+.spill{font-weight:900;font-stretch:115%;font-size:14px;padding:7px 12px;border-radius:9px;border:2px solid currentColor}
+.spill.CLEARED{color:var(--mint)}.spill.EXTRA{color:var(--amber)}.spill.DENIED{color:var(--alert)}
+.pct{font-size:15px;color:var(--text)}
+.glow{font-size:15px;font-weight:700;color:var(--mint)}.glow.down{color:var(--amber)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.play{min-height:56px;padding:0 24px;border:0;border-radius:14px;background:var(--amber);color:#1b1200;font-weight:900;font-stretch:115%;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.play::before{content:"";border-left:14px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:28px}
+.sp div{border-radius:16px;padding:18px 20px;background:#121f47;border:1px solid #22336a}
+.sp small{display:block;font-size:13px;font-weight:800;color:var(--dim);margin-bottom:4px}
+.sp strong{display:block;font-size:21px;font-stretch:115%;font-weight:900;line-height:1.15}
+.sp p{margin:6px 0 0;color:var(--dim);font-size:15px}
+.sp .good strong{color:var(--mint)}.sp .bad strong{color:var(--amber)}
+
+/* story player */
+.player{position:fixed;inset:0;z-index:50;background:rgba(3,7,18,.96);display:flex;align-items:center;justify-content:center;padding:14px}
+.player[hidden]{display:none}
+.pin{display:flex;flex-direction:column;gap:12px;width:min(100%,calc((100dvh - 100px) * .8),520px)}
+.pslot .card{border-radius:18px}
+.pctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pctl .btn{min-height:42px;font-size:14px;padding:0 14px}
+.ticks i{position:relative;overflow:hidden}
+.ticks i b{position:absolute;inset:0 auto 0 0;width:0;background:#fff;border-radius:4px}
+.ticks i.on{background:rgba(255,255,255,.28)}
+.ticks i.on b{width:100%}
+body.lock{overflow:hidden}
+
+/* duel */
+.duel{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:start}
+.duel .card{aspect-ratio:4/5}
+.dform{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.dform .field{flex:1 1 200px}
+.dempty{aspect-ratio:4/5;border-radius:20px;border:2px dashed #2a3a6e;display:grid;place-items:center;text-align:center;padding:30px;color:var(--dim)}
+
+/* badge */
+.badgebox{display:grid;gap:14px;max-width:760px}
+.badgebox .prev{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.badgebox .prev img{height:28px}
+.badgebox .cmd pre{padding-right:16px}
+
+/* departures board */
+.board{background:#050914;border:1px solid #1d2b57;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 6px #0b1330}
+.brow{display:grid;grid-template-columns:70px minmax(0,1.3fr) minmax(0,1.3fr) 56px minmax(0,1.1fr);gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid #121c3d;font-weight:700;font-size:16px;color:#ffcf6b;text-decoration:none;font-variant-numeric:tabular-nums}
+.brow:last-child{border-bottom:0}
+.brow.h{color:#6f7ea8;font-size:12.5px;font-weight:800;padding-top:14px;padding-bottom:10px}
+a.brow:hover{background:#0b1430}
+.brow .who{color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .ar{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .g{display:grid;place-items:center;width:34px;height:34px;border-radius:7px;color:#0c1631;font-weight:900;font-stretch:125%}
+.brow .bst{font-weight:900;font-stretch:110%;font-size:14px}
+.bst.CLEARED{color:var(--mint)}.bst.EXTRA{color:var(--amber)}.bst.DENIED{color:var(--alert)}
+@media(prefers-reduced-motion:no-preference){.brow.new{animation:flap .6s ease-out both}@keyframes flap{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}}
+
+/* habits / repos */
 .habits{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .hb{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .hb h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -238,15 +306,10 @@ form.u{margin-top:28px}
 .tk{font-size:12px;font-weight:800;padding:4px 8px;border-radius:7px}
 .tk.y{background:#dcf7ec;color:#0b6b46}.tk.n{background:#eef1f7;color:#6b7894}.tk.bad{background:#ffe3e8;color:#b0102c}
 .rr .go2{font-size:14px;font-weight:800;white-space:nowrap}
-.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:28px}
-.sp div{border-radius:16px;padding:18px 20px;background:#121f47;border:1px solid #22336a}
-.sp small{display:block;font-size:13px;font-weight:800;color:var(--dim);margin-bottom:4px}
-.sp strong{display:block;font-size:21px;font-stretch:115%;font-weight:900;line-height:1.15}
-.sp p{margin:6px 0 0;color:var(--dim);font-size:15px}
-.sp .good strong{color:var(--mint)}.sp .bad strong{color:var(--amber)}
-.recent a img{width:40px;height:40px;border-radius:50%;flex:none}
-@media(max-width:620px){.rr{grid-template-columns:auto minmax(0,1fr)}.rr .go2{grid-column:2}}
-
+@media(max-width:900px){.duel{grid-template-columns:minmax(0,1fr)}.duel .cardcol{max-width:420px;width:100%;margin:0 auto}}
+@media(max-width:620px){.rr{grid-template-columns:auto minmax(0,1fr)}.rr .go2{grid-column:2}
+  .brow{grid-template-columns:54px minmax(0,1fr) 40px minmax(0,.9fr);font-size:14px;padding:10px 14px}.brow .ar{display:none}.brow .bst{font-size:12px}
+  .pctl{gap:6px}.pctl .btn{padding:0 11px;font-size:13px}}
 </style></head><body>
 
 <header class="hero">
@@ -254,20 +317,21 @@ form.u{margin-top:28px}
     <div class="top"><b>Who's in your code?</b><nav aria-label="Tools"><a href="../">Scan a repo</a><a href="./" aria-current="page">Your coder Wrapped</a></nav></div>
     <div class="hero-grid">
       <div>
-        <h1 class="x">How securely did you code this year?</h1>
-        <p class="lede">Paste your GitHub username. We X-ray every repo you pushed in 2026, check each package against known CVEs, look at your security habits, and wrap your year as a coder into cards you can post.</p>
+        <h1 class="x">Is your code cleared for takeoff?</h1>
+        <p class="lede">Check in with your GitHub username. We X-ray every repo you pushed in 2026, give you a security personality, and print your boarding pass. Cleared, extra screening, or denied boarding.</p>
         <form id="f" class="u" autocomplete="off">
           <div class="field"><label for="user" class="vh">GitHub username</label>
             <input id="user" placeholder="your GitHub username" spellcheck="false" autocapitalize="off" required></div>
-          <button class="go" id="go" type="submit">Wrap my year</button>
+          <button class="go" id="go" type="submit">Check in</button>
         </form>
         <div class="tries">Try: <span id="ex" style="display:contents"></span></div>
+        <div class="live" id="live" aria-live="off"></div>
         <div class="status" id="status" aria-live="polite"></div>
       </div>
       <div class="machine idle" id="machine" aria-hidden="true">
-        <div class="mhead"><span class="lamp"><i></i><span id="mstate">Ready</span></span><span id="mrepo">Belt 2</span></div>
+        <div class="mhead"><span class="lamp"><i></i><span id="mstate">Ready</span></span><span id="mrepo">Gate 2026</span></div>
         <div class="tunnel">
-          <div class="flag"><span id="flagL">Waiting for a coder</span><strong id="flagR"></strong></div>
+          <div class="flag"><span id="flagL">Waiting for passengers</span><strong id="flagR"></strong></div>
           <div class="belt"><div class="lane" id="lane1"></div><div class="lane l2" id="lane2"></div></div>
           <div class="rails"></div>
           <div class="beam"></div>
@@ -290,9 +354,15 @@ form.u{margin-top:28px}
       <div class="tag" id="tag"><div class="g x" id="grade">?</div><div class="s" id="score"></div></div>
       <div class="vtext">
         <h2 class="x" id="rname"></h2>
-        <div class="persona x" id="persona"></div>
-        <p id="personaLine"></p>
+        <div class="arch"><canvas id="emb" width="128" height="128" aria-hidden="true"></canvas><div><div class="x" id="archT"></div></div></div>
+        <p id="archL"></p>
+        <div class="statusrow"><span class="spill" id="spill"></span><span class="pct" id="pct"></span><span class="glow" id="glow"></span></div>
         <div class="meta" id="rmeta"></div>
+        <div class="acts">
+          <button class="play" type="button" id="playBtn">Play your Wrapped</button>
+          <a class="btn" href="#duelSec">Duel a friend</a>
+          <button class="btn" type="button" id="rescan">Fixed something? Rescan</button>
+        </div>
       </div>
     </div>
     <div class="stats" id="stats"></div>
@@ -301,18 +371,20 @@ form.u{margin-top:28px}
 
   <section class="wrapped"><div class="w wgrid">
     <div class="cardcol">
-      <div class="card" id="card"><div class="ticks" id="ticks"></div><div class="tapzones"><button type="button" id="tapPrev" aria-label="Previous card"></button><button type="button" id="tapNext" aria-label="Next card"></button></div><canvas id="cv" width="1080" height="1350" role="img" aria-label="Story card"></canvas></div>
+      <div class="pslot" id="homeSlot">
+        <div class="card" id="card"><div class="ticks" id="ticks"></div><div class="tapzones"><button type="button" id="tapPrev" aria-label="Previous card"></button><button type="button" id="tapNext" aria-label="Next card"></button></div><canvas id="cv" width="1080" height="1350" role="img" aria-label="Story card"></canvas></div>
+      </div>
       <div class="nav">
         <button class="btn" type="button" id="prev">Back</button>
         <button class="btn" type="button" id="next">Next</button>
         <span style="flex:1"></span>
-        <button class="btn solid" type="button" id="dl1">Save card</button>
+        <button class="btn solid" type="button" id="share1">Share card</button>
         <button class="btn" type="button" id="dlall">Save all</button>
       </div>
     </div>
     <div class="share">
       <h3 class="x">Your Secure Coder Wrapped</h3>
-      <p>Tap the card to flip through your year, save the ones you like, and post them. Here's a caption to go with it.</p>
+      <p>Your boarding pass is the last card. Share it, or the whole set, and tag a friend to duel.</p>
       <div class="caption" id="caption"></div>
       <div class="row">
         <button class="btn solid" type="button" id="copyCap">Copy caption</button>
@@ -323,7 +395,34 @@ form.u{margin-top:28px}
     </div>
   </div></section>
 
+  <section class="sec dark" id="duelSec" style="padding-top:20px"><div class="w duel">
+    <div class="cardcol">
+      <div class="dempty" id="dEmpty">Enter a friend's username and we'll put you both through the scanner.</div>
+      <div class="card" id="dCard" hidden><canvas id="dv" width="1080" height="1350" role="img" aria-label="Duel card"></canvas></div>
+      <div class="nav" id="dNav" hidden><button class="btn solid" type="button" id="dShare">Share duel card</button><button class="btn" type="button" id="dLink">Copy duel link</button></div>
+    </div>
+    <div>
+      <h2 class="x">Who's the bigger security risk?</h2>
+      <p class="sub">Put a friend, a teammate or your favourite open-source hero through the same scanner. The winner gets bragging rights; the loser gets a fix plan.</p>
+      <form class="dform" id="df" autocomplete="off">
+        <div class="field"><label for="friend" class="vh">Friend's GitHub username</label><input id="friend" placeholder="friend's GitHub username" spellcheck="false" autocapitalize="off" required></div>
+        <button class="go" id="dgo" type="submit">Start the duel</button>
+      </form>
+      <div class="status" id="dstatus" aria-live="polite"></div>
+      <div class="caption" id="dcap" hidden></div>
+    </div>
+  </div></section>
+
   <section class="light sec"><div class="w">
+    <h2 class="x">Wear your luggage tag</h2>
+    <p class="sub">Put your grade and personality on your GitHub profile README. It updates whenever you rescan.</p>
+    <div class="badgebox">
+      <div class="prev"><img id="badgeImg" alt="Your Secure Coder badge"><span style="color:var(--muted);font-size:14px">Preview</span></div>
+      <div class="cmd" style="margin:0"><pre id="badgeMd"></pre><button class="cp" type="button" id="badgeCp">Copy</button><p>Paste this into the README.md of your profile repo (the one named after your username).</p></div>
+    </div>
+  </div></section>
+
+  <section class="light sec" style="padding-top:0"><div class="w">
     <h2 class="x">Your security habits</h2>
     <p class="sub">What your repos do to stay safe without you thinking about it. Each one comes with the quickest way to improve it.</p>
     <div class="habits" id="habits"></div>
@@ -337,15 +436,15 @@ form.u{margin-top:28px}
 
   <section class="light sec" style="padding-top:0"><div class="w">
     <h2 class="x">Repo by repo</h2>
-    <p class="sub" id="repoSub"></p>
+    <p class="sub">Each repo graded on its own. Open one for the full scan: every CVE, the doors into the app, and a fix plan with commands.</p>
     <div class="rlist" id="rlist"></div>
   </div></section>
 </div>
 
 <section class="sec dark"><div class="w">
-  <h2 class="x">Recently wrapped</h2>
-  <p class="sub">Coders who put their year through the X-ray. Open one to see their Wrapped.</p>
-  <div class="recent" id="recent"><p style="color:var(--dim)">Loading…</p></div>
+  <h2 class="x">Departures</h2>
+  <p class="sub">Everyone who checked in recently, and whether they made the flight. Tap a row to see their Wrapped.</p>
+  <div class="board" id="board" role="table" aria-label="Recent check-ins"></div>
 </div></section>
 
 <section class="sec dark" style="padding-top:0"><div class="w">
@@ -354,7 +453,7 @@ form.u{margin-top:28px}
     <div><h3>Your 2026 repos</h3><p>We take up to 15 of your own repos pushed this year, newest first. Forks and archived repos are skipped. If you pushed nothing this year, we use your most recent ones.</p></div>
     <div><h3>Dependencies, 60 points</h3><p>Every lock file is checked against OSV.dev. Critical and high CVEs cost the most, and packages you list directly count more than ones pulled in by others.</p></div>
     <div><h3>Habits, 40 points</h3><p>Lock files committed, Dependabot or Renovate turned on, a security scanner in CI, a SECURITY.md, and no .env files or private keys in the repo.</p></div>
-    <div><h3>Bonus</h3><p>A few extra points for merging automated patches this year and for commits that fix security issues.</p></div>
+    <div><h3>Your personality</h3><p>Twelve personalities, from The Locksmith to The Daredevil, picked from what stands out most in your year: your habits, your oldest bug, your patches and your package count.</p></div>
   </div>
   <p style="color:var(--dim);font-size:14px;margin-top:22px">Public repos only. Nothing is cloned or run. Results are kept for 24 hours so they can be shared. A known CVE in a package doesn't always mean your code can be attacked through it, and a grade is a nudge, not an audit.</p>
 </div></section>
@@ -365,6 +464,19 @@ form.u{margin-top:28px}
   Data from GitHub and OSV.dev. Not affiliated with either.
   Want every pull request checked before it ships? <a href="https://www.codeant.ai" target="_blank" rel="noopener">CodeAnt AI</a> scans dependencies, secrets and code on each PR.
 </div></footer>
+
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="Your Secure Coder Wrapped">
+  <div class="pin">
+    <div class="pslot" id="playSlot"></div>
+    <div class="pctl">
+      <button class="btn" type="button" id="pClose">Close</button>
+      <button class="btn" type="button" id="pPause">Pause</button>
+      <button class="btn" type="button" id="pSound" aria-pressed="true">Sound on</button>
+      <span style="flex:1"></span>
+      <button class="btn solid" type="button" id="pShare">Share</button>
+    </div>
+  </div>
+</div>
 
 <script>
 {
@@ -377,10 +489,14 @@ const num=v=>Number(v||0).toLocaleString('en-US');
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GRADE_COL={A:'#39e6a8',B:'#4f86ff',C:'#ffb02e',D:'#ff7a3d',F:'#ff4766'};
 const SEV_COL={CRITICAL:'#ff3355',HIGH:'#ff7a3d',MEDIUM:'#ffb02e',LOW:'#8fa0d4',UNKNOWN:'#56658f'};
+const ARCH_COL={locksmith:'#39e6a8',bot:'#4f86ff',time:'#b28dff',gate:'#5ad1ff',night:'#8fb0ff',ghost:'#e6ecff',hoarder:'#ffb02e',accountant:'#7ee0b8',diary:'#ff7a9c',daredevil:'#ff4766',minimalist:'#c9d0dc',optimist:'#ffd166'};
+const STATUS_CLS=s=>String(s||'').split(' ')[0];
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let D=null,AV=null;
+const rankOf=d=>{const r=d.rank;if(!r||r.pct==null||r.total<3)return null;return r.pct>=50?{safe:true,lab:'SAFER THAN',v:r.pct,text:`Safer than ${r.pct}% of the ${num(r.total)} coders who checked in`}:{safe:false,lab:'RISKIER THAN',v:100-r.pct,text:`Riskier than ${100-r.pct}% of the ${num(r.total)} coders who checked in`}};
 
-['tj','sindresorhus','soumyaswarrup','yyx990803','gaearon'].forEach(u=>{const b=document.createElement('button');b.type='button';b.textContent=u;b.onclick=()=>{$('user').value=u;run()};$('ex').appendChild(b)});
+['tj','yyx990803','sindresorhus','kentcdodds','soumyaswarrup'].forEach(u=>{const b=document.createElement('button');b.type='button';b.textContent=u;b.onclick=()=>{$('user').value=u;run(true)};$('ex').appendChild(b)});
 
 /* ---------- scanner machine ---------- */
 const IDLE=['my-portfolio','api-server','dotfiles','cli-tool','side-project','react-app','scraper','bot','infra','notes-app','game-jam','ml-experiments'];
@@ -388,11 +504,11 @@ function fill(names){const half=Math.ceil(names.length/2);const mk=a=>{const h=a
   $('lane1').innerHTML=mk(names.slice(0,half));$('lane2').innerHTML=mk(names.slice(half).length?names.slice(half):names)}
 fill(IDLE);
 function mstate(cls,label){const m=$('machine');m.classList.remove('idle','scanning','done');m.classList.add(cls);$('mstate').textContent=label}
-function countTo(el,to,ms=900){const from=Number(el.dataset.v||0);el.dataset.v=to;if(RM()||to==null){el.textContent=to==null?'–':num(to);return}
+function countTo(el,to,ms=900){const from=Number(el.dataset.v||0);el.dataset.v=to||0;if(RM()||to==null){el.textContent=to==null?'–':num(to);return}
   const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=num(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 
 /* ---------- canvas story cards ---------- */
-const cv=$('cv'),x=cv.getContext('2d');
+const cv=$('cv');let x=cv.getContext('2d');
 function f(w,px,wide){x.font=`${w} ${px}px Archivo, sans-serif`;if('fontStretch' in x)x.fontStretch=wide?'ultra-expanded':'normal'}
 function T(s,px,y,o={}){f(o.w||900,px,o.wide!==false);x.fillStyle=o.c||'#eef2ff';x.textAlign=o.a||'left';x.fillText(s,o.x??84,y);x.textAlign='left'}
 function fit(s,max,start,wide=true,w=900){let px=start;f(w,px,wide);while(x.measureText(s).width>max&&px>24){px-=3;f(w,px,wide)}return px}
@@ -403,7 +519,7 @@ function screen(tint){x.fillStyle='#0c1631';x.fillRect(0,0,1080,1350);
   const g=x.createRadialGradient(860,240,40,860,240,800);g.addColorStop(0,tint||'rgba(79,134,255,.35)');g.addColorStop(1,'rgba(12,22,49,0)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
   x.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<1350;y+=6)x.fillRect(0,y,1080,1)}
 function label(s,y,c){f(700,28,false);x.fillStyle=c||'#a9b6dc';x.fillText(s,84,y)}
-function foot(c){f(700,24,false);x.fillStyle=c||'#7f8db8';x.fillText('SECURE CODER WRAPPED 2026',84,1282);x.textAlign='right';x.fillText('@'+D.user.login,996,1282);x.textAlign='left'}
+function foot(c){f(700,24,false);x.fillStyle=c||'#7f8db8';x.fillText('SECURE CODER WRAPPED 2026',84,1282);x.textAlign='right';x.fillStyle='#a9b6dc';x.fillText('soumyaswarrup.github.io/whos-in-your-code',996,1282);x.textAlign='left'}
 function suitcase(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);
   const blob=(px,py,r,c)=>{const g=x.createRadialGradient(px,py,4,px,py,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
   x.fillStyle='rgba(79,134,255,.16)';x.strokeStyle='rgba(143,176,255,.75)';x.lineWidth=6;x.beginPath();x.roundRect(-220,-150,440,300,36);x.fill();x.stroke();
@@ -427,87 +543,213 @@ function belt(alertIdx){const y=1090;x.fillStyle='rgba(143,160,212,.16)';x.fillR
 const yearOf=iso=>new Date(iso).getFullYear();
 const short=(p,n)=>p.length>n?'…'+p.slice(-(n-1)):p;
 
-function circleImg(img,cx,cy,r){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.clip();x.drawImage(img,cx-r,cy-r,r*2,r*2);x.restore();x.strokeStyle='rgba(143,176,255,.8)';x.lineWidth=8;x.beginPath();x.arc(cx,cy,r+4,0,7);x.stroke()}
+/* ---------- animation helpers ---------- */
+let K=1;
+const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+const cn=v=>Math.round((v||0)*ease(K*1.25));
+function circleImg(img,cx,cy,r,ring){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.clip();if(img)x.drawImage(img,cx-r,cy-r,r*2,r*2);else{x.fillStyle='#24345f';x.fillRect(cx-r,cy-r,r*2,r*2)}x.restore();x.strokeStyle=ring||'rgba(143,176,255,.8)';x.lineWidth=8;x.beginPath();x.arc(cx,cy,r+4,0,7);x.stroke()}
+function star(cx,cy,r,on){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fillStyle=on?'#ffb02e':'rgba(143,160,212,.25)';x.fill()}
+function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function barcode(seed,x0,y0,w,h){let s=hashStr(seed)||1;const rnd=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%1000)/1000};let px=x0;x.fillStyle='#0c1631';while(px<x0+w-8){const bw=2+Math.floor(rnd()*7);x.fillRect(px,y0,bw,h);px+=bw+2+Math.floor(rnd()*6)}}
+
+/* ---------- personality emblems ---------- */
+function emblem(c,id,cx,cy,s,col){c.save();c.translate(cx,cy);c.scale(s,s);c.fillStyle=col;c.strokeStyle=col;c.lineWidth=10;c.lineCap='round';c.lineJoin='round';const bg='#0c1631';
+  const P=()=>c.beginPath();
+  switch(id){
+    case 'locksmith':P();c.arc(-38,0,32,0,7);c.stroke();P();c.moveTo(-6,0);c.lineTo(70,0);c.moveTo(46,0);c.lineTo(46,26);c.moveTo(66,0);c.lineTo(66,18);c.stroke();break;
+    case 'bot':P();c.roundRect(-56,-36,112,86,22);c.fill();P();c.moveTo(0,-36);c.lineTo(0,-62);c.stroke();P();c.arc(0,-68,10,0,7);c.fill();c.fillStyle=bg;P();c.arc(-22,2,11,0,7);c.fill();P();c.arc(22,2,11,0,7);c.fill();c.fillRect(-20,26,40,8);break;
+    case 'time':P();c.moveTo(-44,-58);c.lineTo(44,-58);c.lineTo(0,0);c.closePath();c.fill();c.globalAlpha=.55;P();c.moveTo(-44,58);c.lineTo(44,58);c.lineTo(0,0);c.closePath();c.fill();c.globalAlpha=1;c.fillRect(-56,-72,112,12);c.fillRect(-56,60,112,12);break;
+    case 'gate':P();c.moveTo(0,-72);c.lineTo(58,-50);c.lineTo(52,18);c.quadraticCurveTo(40,56,0,76);c.quadraticCurveTo(-40,56,-52,18);c.lineTo(-58,-50);c.closePath();c.fill();c.strokeStyle=bg;c.lineWidth=13;P();c.moveTo(-24,2);c.lineTo(-5,22);c.lineTo(27,-18);c.stroke();break;
+    case 'night':P();c.arc(0,0,62,0.35*Math.PI,1.65*Math.PI,false);c.arc(40,0,56.5,1.433*Math.PI,0.567*Math.PI,true);c.closePath();c.fill();[[46,-46,7],[62,-10,5],[40,30,6]].forEach(([a,b,r])=>{P();c.arc(a,b,r,0,7);c.fill()});break;
+    case 'ghost':P();c.arc(0,-8,52,Math.PI,0);c.lineTo(52,62);c.lineTo(35,48);c.lineTo(17,62);c.lineTo(0,48);c.lineTo(-17,62);c.lineTo(-35,48);c.lineTo(-52,62);c.closePath();c.fill();c.fillStyle=bg;P();c.arc(-19,-10,10,0,7);c.fill();P();c.arc(19,-10,10,0,7);c.fill();break;
+    case 'hoarder':c.fillRect(-62,8,58,54);c.fillRect(4,8,58,54);c.globalAlpha=.7;c.fillRect(-30,-52,60,56);c.globalAlpha=1;c.fillStyle=bg;c.fillRect(-36,8,7,54);c.fillRect(30,8,7,54);c.fillRect(-3,-52,6,56);break;
+    case 'accountant':P();c.roundRect(-50,-62,100,130,12);c.fill();c.fillStyle=bg;c.fillRect(-22,-72,44,20);c.strokeStyle=bg;c.lineWidth=8;[-22,8,38].forEach(y=>{P();c.moveTo(-32,y);c.lineTo(-23,y+9);c.lineTo(-9,y-7);c.stroke();c.fillRect(2,y-3,30,8)});break;
+    case 'diary':P();c.moveTo(0,-38);c.quadraticCurveTo(-36,-58,-72,-44);c.lineTo(-72,50);c.quadraticCurveTo(-36,38,0,56);c.closePath();c.fill();c.globalAlpha=.72;P();c.moveTo(0,-38);c.quadraticCurveTo(36,-58,72,-44);c.lineTo(72,50);c.quadraticCurveTo(36,38,0,56);c.closePath();c.fill();c.globalAlpha=1;c.strokeStyle=bg;c.lineWidth=5;[-18,2,22].forEach(y=>{P();c.moveTo(-56,y-6);c.lineTo(-16,y);c.moveTo(16,y);c.lineTo(56,y-6);c.stroke()});break;
+    case 'daredevil':P();c.moveTo(0,-76);c.bezierCurveTo(42,-30,62,6,50,36);c.bezierCurveTo(40,68,-40,68,-50,36);c.bezierCurveTo(-60,6,-26,-14,-12,-42);c.bezierCurveTo(-4,-22,8,-14,0,-76);c.closePath();c.fill();c.fillStyle=bg;P();c.moveTo(0,-6);c.bezierCurveTo(20,14,26,30,18,44);c.bezierCurveTo(10,56,-10,56,-18,44);c.bezierCurveTo(-26,30,-12,16,0,-6);c.closePath();c.fill();break;
+    case 'minimalist':c.lineWidth=9;P();c.roundRect(-46,-24,92,70,12);c.stroke();P();c.roundRect(-18,-46,36,22,8);c.stroke();break;
+    default:P();c.arc(0,0,32,0,7);c.fill();for(let i=0;i<8;i++){const a=i*Math.PI/4;P();c.moveTo(Math.cos(a)*48,Math.sin(a)*48);c.lineTo(Math.cos(a)*70,Math.sin(a)*70);c.stroke()}
+  }
+  c.restore()}
+
+/* ---------- story cards ---------- */
+function build(){
+  const d=D,v=d.vulns,s=v.severity,a=d.activity,h=d.habits,cards=[];
+  const add=(draw,sound)=>cards.push({draw,sound});
+  const langs=Object.entries(d.languages.byFiles||{}).filter(([l])=>l!=='Other').sort((p,q)=>q[1]-p[1]);
+  const scanned=d.repos.filter(r=>!r.error).length;
+  const ac=ARCH_COL[d.archetype.id]||'#8fb0ff';
+  add(()=>{screen();circleImg(AV,780,330,170);label('Now checking in',150,'#39e6a8');
+    let y=head('Is your code cleared for takeoff?',640,912,100,{max:3});T('@'+d.user.login,fit('@'+d.user.login,912,64),y+36,{c:'#ffb02e'});
+    para(`${scanned} of your repos are on the belt. Let's see what the X-ray finds.`,38,y+120,880,{c:'#a9b6dc'});foot()});
+  add(()=>{screen('rgba(57,230,168,.25)');label('Your 2026 on the belt',150);
+    const big=a.commits!=null?a.commits:scanned;T(num(cn(big)),fit(num(big),912,300),440);T(a.commits!=null?'commits this year':'repos scanned',fit('commits this year',912,64),530,{c:'#39e6a8'});
+    let y=660;langs.slice(0,4).forEach(([l,c])=>{bar(y,l+' files',Math.round(c*ease(K*1.3)),langs[0][1],'#39e6a8');y+=96});
+    para(`Across ${d.reposInYear||scanned} repo${(d.reposInYear||scanned)===1?'':'s'} you pushed in ${d.year}.`,36,y+30,900,{c:'#dfe6ff'});foot()});
+  if(d.deps.packages)add(()=>{screen('rgba(79,134,255,.35)');label('Strangers you let in',150,'#8fb0ff');T(num(cn(d.deps.packages)),fit(num(d.deps.packages),912,300),440,{c:'#8fb0ff'});
+    let y=para('open-source packages ride along in your code. Every one written by someone you’ve never met.',40,540,900,{c:'#dfe6ff',w:600});
+    const eco=Object.entries(d.deps.ecosystems).sort((p,q)=>q[1]-p[1]);y+=40;eco.slice(0,3).forEach(([e,c])=>{bar(y,e,c,eco[0][1],'#4f86ff');y+=96});foot()});
+  add(()=>{const n=v.advisories;screen(n?'rgba(255,71,102,.35)':'rgba(57,230,168,.3)');label(n?'Contraband found':'Nothing in the bag',150,n?'#ff4766':'#39e6a8');
+    T(num(cn(n)),fit(num(n),912,320),460,{c:n?'#ff4766':'#39e6a8'});T(n===1?'known vulnerability':'known vulnerabilities',fit('known vulnerabilities',912,64),550);
+    if(n){let y=690;const rows=[['Critical',s.CRITICAL,SEV_COL.CRITICAL],['High',s.HIGH,SEV_COL.HIGH],['Medium',s.MEDIUM,SEV_COL.MEDIUM],['Low',s.LOW,SEV_COL.LOW],['Unrated',s.UNKNOWN,SEV_COL.UNKNOWN]].filter(r=>r[1]);const mx=Math.max(...rows.map(r=>r[1]));rows.forEach(r=>{bar(y,r[0],cn(r[1]),mx,r[2]);y+=96})}
+    else para(d.deps.packages?'Nothing known in any package version you lock. Clean bags all year.':'We didn’t find lock files to check. Commit them so you know exactly what ships.',40,690,900,{c:'#dfe6ff'});foot()},s.CRITICAL?'alarm':null);
+  const oy=d.oldest&&d.oldest.published?new Date(d.oldest.published):null;
+  if(oy&&oy.getUTCFullYear()<d.year)add(()=>{screen('rgba(178,141,255,.32)');label('The oldest skeleton in your bag',150,'#b28dff');
+    T(String(Math.round(oy.getUTCFullYear()-(1-ease(K))*6)),fit('2018',900,330),480,{c:'#d9c8ff'});
+    let y=para(`You’re still carrying ${d.oldest.key}, a bug the world has known about since ${MONTHS[oy.getUTCMonth()]} ${oy.getUTCFullYear()}.`,42,600,900,{c:'#dfe6ff',w:600});
+    para(`It rides along in ${d.oldest.pkg}${d.oldest.repos&&d.oldest.repos[0]?`, inside ${d.oldest.repos[0]}`:''}.`,38,y+30,900,{c:'#a9b6dc'});belt(0);foot()});
+  add(()=>{screen('rgba(255,176,46,.26)');label('Rated by an attacker',150,'#ffb02e');
+    const st=d.score>=88?1:d.score>=70?2:d.score>=55?3:d.score>=40?4:5;for(let i=0;i<5;i++)star(130+i*120,290,48,i<st&&K>(i+1)*.12);
+    const w=d.worst;let q;
+    if(w&&(w.severity==='CRITICAL'||w.severity==='HIGH'))q=`“Walked straight in through ${w.pkg}. ${w.severity==='CRITICAL'?'Didn’t even need a password.':'Took me one afternoon.'} Would break in again.”`;
+    else if(w)q=`“Spent a weekend poking at ${w.pkg}. Found a crack or two. Honestly, a bit of a slog.”`;
+    else if(d.deps.packages)q=`“Checked all ${num(d.deps.packages)} of their packages. Nothing known to work with. Total waste of my evening.”`;
+    else q='“No packages, no doors, nothing to break into. I’m going home.”';
+    let y=head(q,470,912,74,{max:6,c:'#eef2ff'});para('Anonymous attacker, verified purchase',34,y+40,900,{c:'#a9b6dc',w:700});belt(w&&w.severity==='CRITICAL'?2:-1);foot()});
+  if(d.offender&&d.offender.repos.length>1)add(()=>{screen('rgba(255,122,61,.3)');label('Repeat offender',150,'#ff7a3d');let y=head(d.offender.name,360,912,110,{max:2,c:'#ffb02e'});
+    y=para(`followed you into ${d.offender.repos.length} repos with ${d.offender.advisories} known vulnerabilit${d.offender.advisories===1?'y':'ies'}.`,42,y+40,900,{c:'#dfe6ff',w:600});
+    if(d.offender.fixTo)para(`Upgrade to ${d.offender.fixTo} once and every one of them gets cleaner.`,36,y+30,900,{c:'#39e6a8',w:700});belt(3);foot()});
+  if(d.riskiest||d.cleanest)add(()=>{screen('rgba(255,176,46,.28)');label('Heaviest bag, lightest bag',150,'#ffb02e');let y=300;
+    if(d.riskiest){f(700,30,false);x.fillStyle='#ff4766';x.fillText('Most contraband',84,y);y=head(d.riskiest.name,y+100,912,92,{max:2});y=para(`${d.riskiest.vulns} known vulnerabilit${d.riskiest.vulns===1?'y':'ies'}${d.riskiest.worst?`, the worst is ${d.riskiest.worst.key} in ${d.riskiest.worst.pkg}`:''}.`,36,y+10,900,{c:'#dfe6ff'})+60}
+    if(d.cleanest){f(700,30,false);x.fillStyle='#39e6a8';x.fillText('Cleanest',84,y);y=head(d.cleanest.name,y+100,912,92,{max:2});para(`${num(d.cleanest.packages)} package${d.cleanest.packages===1?'':'s'}, zero known vulnerabilities.`,36,y+10,900,{c:'#dfe6ff'})}
+    belt(d.riskiest?1:-1);foot()});
+  if(a.botPatches||a.securityCommits)add(()=>{screen('rgba(57,230,168,.3)');label('Patches you shipped',150,'#39e6a8');
+    const big=a.botPatches||a.securityCommits;T(num(cn(big)),fit(num(big),700,300),440,{c:'#39e6a8'});
+    let y=para(a.botPatches?'automated patches from Dependabot and Renovate merged into your repos this year.':'commits this year that mention security, a vulnerability or a CVE.',42,540,900,{c:'#dfe6ff',w:600});
+    if(a.botPatches&&a.securityCommits)para(`Plus ${a.securityCommits} commit${a.securityCommits===1?'':'s'} of your own fixing security issues.`,38,y+40,900,{c:'#a9b6dc'});belt(-1);foot()});
+  add(()=>{screen('rgba(79,134,255,.3)');label('Your security habits',150,'#8fb0ff');let y=head('How your repos look after themselves',300,912,76,{max:2})+60;
+    const g3=(hi,lo)=>v=>v>=hi?true:v>=lo?'mid':false;const rows=[['Lock files committed',h.lock,g3(80,40)],['Automatic updates',h.autoUpdate,g3(60,25)],['Security scan in CI',h.ciScan,g3(50,15)],['SECURITY.md',h.securityMd,g3(50,15)],['No secret files committed',h.secretRepos.length?`${h.secretRepos.length} repo${h.secretRepos.length===1?'':'s'}`:'clean',v=>v==='clean']];
+    rows.forEach((r,i)=>{if(K>i*.15)check(y,r[0],r[1],r[2]);y+=110});foot()});
+  add(()=>{screen(rgba(ac,.32));label('Your security personality',150,ac);emblem(x,d.archetype.id,540,420,2.3*(0.6+0.4*ease(K*1.4)),ac);
+    let y=head(d.archetype.title,720,912,108,{max:2,a:'center',x:540});para(d.archetype.line,40,y+20,880,{c:'#dfe6ff',max:4});foot()});
+  const rk=rankOf(d);
+  if(rk)add(()=>{const rc=rk.safe?'#39e6a8':'#ff4766';screen(rk.safe?'rgba(57,230,168,.25)':'rgba(255,71,102,.3)');label(`Out of ${num(d.rank.total)} coders who checked in`,150,rc);
+    T(rk.safe?'Safer than':'Riskier than',64,330);T(cn(rk.v)+'%',fit('100%',900,330),640,{c:rc});T('of them',64,740);
+    const bx=84,bw=912,by=860;x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.roundRect(bx,by,bw,26,13);x.fill();
+    const g=x.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'#ff4766');g.addColorStop(.5,'#ffb02e');g.addColorStop(1,'#39e6a8');x.fillStyle=g;x.beginPath();x.roundRect(bx,by,bw*ease(K),26,13);x.fill();
+    const mx=bx+bw*d.rank.pct/100*ease(K);x.fillStyle='#fff';x.beginPath();x.arc(mx,by+13,22,0,7);x.fill();f(800,26,false);x.fillStyle='#a9b6dc';x.fillText('riskiest',bx,by+70);x.textAlign='right';x.fillText('safest',bx+bw,by+70);x.textAlign='left';
+    para(d.rank.pct>=50?'Your bags are lighter than most. Rub it in.':'More contraband than most. The good news: it’s fixable.',36,1010,900,{c:'#dfe6ff'});foot()});
+  add(()=>{screen('rgba(57,230,168,.22)');label('Your superpower',150,'#39e6a8');let y=head(d.superpower.title,270,912,84,{max:2,c:'#39e6a8'});y=para(d.superpower.line,36,y+10,900,{c:'#dfe6ff',max:3});
+    y=Math.max(y+90,700);label('Your blind spot',y,'#ffb02e');y=head(d.blindSpot.title,y+110,912,84,{max:2,c:'#ffb02e'});para(d.blindSpot.line,36,y+10,900,{c:'#dfe6ff',max:3});foot()});
+  const p=d.previous;
+  if(p&&p.score<d.score)add(()=>{screen('rgba(57,230,168,.35)');label('Glow-up',150,'#39e6a8');
+    T(p.grade,300,560,{c:GRADE_COL[p.grade]||'#8fa0d4'});f(900,120,true);x.fillStyle='#eef2ff';x.fillText('→',430,520);T(d.grade,300,560,{x:640,c:GRADE_COL[d.grade]});
+    let y=para(`From ${p.score} to ${d.score} out of 100 since ${new Date(p.scanned_at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}. Upgrades really do work.`,42,700,900,{c:'#dfe6ff',w:600});belt(-1);foot()});
+  add(()=>boardingPass(),'stamp');
+  add(()=>{screen('rgba(79,134,255,.35)');label('Before 2027',150,'#39e6a8');let y=head('Catch it in the pull request, not the Wrapped.',330,912,90,{max:4});
+    y=para('CodeAnt AI checks dependencies, secrets and code on each PR, so next year’s bags come out clean.',38,y+30,900,{c:'#dfe6ff'});
+    para('Think a friend is a bigger risk? Duel them at the link below.',34,y+40,900,{c:'#ffb02e',w:700});
+    belt(-1);f(700,30,false);x.fillStyle='#ffb02e';x.fillText('Made by Soumya Swarup Sahoo',84,1030);foot()});
+  return cards}
 function check(y,lab,val,good){f(700,34,false);x.fillStyle='#dfe6ff';x.fillText(lab,170,y);
   const ok=val===null?null:good(val);x.fillStyle=ok===null?'rgba(143,160,212,.35)':ok===true?'#39e6a8':ok==='mid'?'#ffb02e':'#ff4766';x.beginPath();x.arc(112,y-12,26,0,7);x.fill();
   f(900,30,true);x.fillStyle='#0c1631';x.textAlign='center';x.fillText(ok===null?'–':ok===true?'✓':ok==='mid'?'~':'✗',112,y-1);x.textAlign='right';f(800,34,false);x.fillStyle=ok===null?'#8fa0d4':'#eef2ff';x.fillText(val===null?'n/a':typeof val==='number'?val+'%':val,996,y);x.textAlign='left'}
 
-function build(){
-  const d=D,v=d.vulns,s=v.severity,a=d.activity,h=d.habits,cards=[];
-  const langs=Object.entries(d.languages.byFiles||{}).filter(([l])=>l!=='Other').sort((p,q)=>q[1]-p[1]);
-  const scanned=d.repos.filter(r=>!r.error).length;
-  cards.push(()=>{screen();if(AV)circleImg(AV,780,330,170);else suitcase(740,330,1);label('Secure Coder Wrapped 2026',150,'#39e6a8');
-    let y=head('How securely did you code this year?',640,912,100,{max:3});T('@'+d.user.login,fit('@'+d.user.login,912,64),y+36,{c:'#ffb02e'});
-    para(`We put ${scanned} of your repos through the X-ray. Swipe to see what came out.`,38,y+120,880,{c:'#a9b6dc'});foot()});
-  cards.push(()=>{screen('rgba(57,230,168,.25)');label('Your 2026 on the belt',150);
-    const big=a.commits!=null?a.commits:scanned;T(num(big),fit(num(big),912,300),440);T(a.commits!=null?'commits this year':'repos scanned',fit('commits this year',912,64),530,{c:'#39e6a8'});
-    let y=660;if(langs.length){langs.slice(0,4).forEach(([l,c])=>{bar(y,l+' files',c,langs[0][1],'#39e6a8');y+=96})}
-    para(`Across ${d.reposInYear||scanned} repo${(d.reposInYear||scanned)===1?'':'s'} you pushed in ${d.year}.`,36,y+30,900,{c:'#dfe6ff'});foot()});
-  if(d.deps.packages)cards.push(()=>{screen('rgba(79,134,255,.35)');label('Strangers you let in',150,'#8fb0ff');T(num(d.deps.packages),fit(num(d.deps.packages),912,300),440,{c:'#8fb0ff'});
-    let y=para('open-source packages ride along in your code. Every one is written by someone you’ve never met.',40,540,900,{c:'#dfe6ff',w:600});
-    const eco=Object.entries(d.deps.ecosystems).sort((p,q)=>q[1]-p[1]);y+=40;eco.slice(0,3).forEach(([e,c])=>{bar(y,e,c,eco[0][1],'#4f86ff');y+=96});foot()});
-  cards.push(()=>{const n=v.advisories;screen(n?'rgba(255,71,102,.35)':'rgba(57,230,168,.3)');label('Contraband found',150,n?'#ff4766':'#39e6a8');
-    T(num(n),fit(num(n),912,320),460,{c:n?'#ff4766':'#39e6a8'});T(n===1?'known vulnerability':'known vulnerabilities',fit('known vulnerabilities',912,64),550);
-    if(n){let y=690;const rows=[['Critical',s.CRITICAL,SEV_COL.CRITICAL],['High',s.HIGH,SEV_COL.HIGH],['Medium',s.MEDIUM,SEV_COL.MEDIUM],['Low',s.LOW,SEV_COL.LOW],['Unrated',s.UNKNOWN,SEV_COL.UNKNOWN]].filter(r=>r[1]);const mx=Math.max(...rows.map(r=>r[1]));rows.forEach(r=>{bar(y,r[0],r[1],mx,r[2]);y+=96})}
-    else para(d.deps.packages?'Nothing known in any package version you lock. Clean bags all year.':'We didn’t find lock files to check. Commit them so we, and you, know exactly what ships.',40,690,900,{c:'#dfe6ff'});foot()});
-  if(d.offender&&d.offender.repos.length>1)cards.push(()=>{screen('rgba(255,122,61,.3)');label('Repeat offender',150,'#ff7a3d');let y=head(d.offender.name,360,912,110,{max:2,c:'#ffb02e'});
-    y=para(`followed you into ${d.offender.repos.length} repos with ${d.offender.advisories} known vulnerabilit${d.offender.advisories===1?'y':'ies'}.`,42,y+40,900,{c:'#dfe6ff',w:600});
-    if(d.offender.fixTo)para(`Upgrade to ${d.offender.fixTo} once and every one of them gets cleaner.`,36,y+30,900,{c:'#39e6a8',w:700});belt(3);foot()});
-  if(d.riskiest||d.cleanest)cards.push(()=>{screen('rgba(255,176,46,.28)');label('Heaviest bag, lightest bag',150,'#ffb02e');let y=300;
-    if(d.riskiest){f(700,30,false);x.fillStyle='#ff4766';x.fillText('Most contraband',84,y);y=head(d.riskiest.name,y+100,912,92,{max:2});y=para(`${d.riskiest.vulns} known vulnerabilit${d.riskiest.vulns===1?'y':'ies'}${d.riskiest.worst?`, the worst is ${d.riskiest.worst.key} in ${d.riskiest.worst.pkg}`:''}.`,36,y+10,900,{c:'#dfe6ff'})+60}
-    if(d.cleanest){f(700,30,false);x.fillStyle='#39e6a8';x.fillText('Cleanest',84,y);y=head(d.cleanest.name,y+100,912,92,{max:2});para(`${num(d.cleanest.packages)} package${d.cleanest.packages===1?'':'s'}, zero known vulnerabilities.`,36,y+10,900,{c:'#dfe6ff'})}
-    belt(d.riskiest?1:-1);foot()});
-  if(a.botPatches||a.securityCommits)cards.push(()=>{screen('rgba(57,230,168,.3)');label('Patches you shipped',150,'#39e6a8');
-    const big=a.botPatches||a.securityCommits;T(num(big),fit(num(big),700,300),440,{c:'#39e6a8'});
-    let y=para(a.botPatches?`automated patches from Dependabot and Renovate merged into your repos this year.`:`commits this year that mention security, a vulnerability or a CVE.`,42,540,900,{c:'#dfe6ff',w:600});
-    if(a.botPatches&&a.securityCommits)para(`Plus ${a.securityCommits} commit${a.securityCommits===1?'':'s'} of your own fixing security issues.`,38,y+40,900,{c:'#a9b6dc'});belt(-1);foot()});
-  cards.push(()=>{screen('rgba(79,134,255,.3)');label('Your security habits',150,'#8fb0ff');let y=head('How your repos look after themselves',300,912,76,{max:2})+60;
-    const g3=(hi,lo)=>v=>v>=hi?true:v>=lo?'mid':false;check(y,'Lock files committed',h.lock,g3(80,40));y+=110;check(y,'Automatic updates',h.autoUpdate,g3(60,25));y+=110;check(y,'Security scan in CI',h.ciScan,g3(50,15));y+=110;
-    check(y,'SECURITY.md',h.securityMd,g3(50,15));y+=110;check(y,'No secret files committed',h.secretRepos.length?`${h.secretRepos.length} repo${h.secretRepos.length===1?'':'s'}`:'clean',v=>v==='clean');foot()});
-  cards.push(()=>{screen('rgba(57,230,168,.22)');label('Your superpower',150,'#39e6a8');let y=head(d.superpower.title,270,912,84,{max:2,c:'#39e6a8'});y=para(d.superpower.line,36,y+10,900,{c:'#dfe6ff',max:3});
-    y=Math.max(y+90,700);label('Your blind spot',y,'#ffb02e');y=head(d.blindSpot.title,y+110,912,84,{max:2,c:'#ffb02e'});para(d.blindSpot.line,36,y+10,900,{c:'#dfe6ff',max:3});foot()});
-  cards.push(()=>{const c=GRADE_COL[d.grade];screen(rgba(c,.32));gradeTag(780,420,d.grade,c);label('Your 2026 secure coder grade',150);
-    T(`${d.score}/100`,72,300,{c});let y=head(d.persona,760,912,100,{max:2});para(d.personaLine,40,y+30,900,{c:'#dfe6ff'});foot()});
-  cards.push(()=>{screen('rgba(79,134,255,.35)');label('Before 2027',150,'#39e6a8');let y=head('Catch it in the pull request, not the Wrapped.',330,912,90,{max:4});
-    para('CodeAnt AI checks dependencies, secrets and code on each PR, so next year’s bags come out clean.',38,y+30,900,{c:'#dfe6ff'});
-    belt(-1);f(700,30,false);x.fillStyle='#ffb02e';x.fillText('Made by Soumya Swarup Sahoo',84,1030);foot()});
-  return cards}
+function boardingPass(){
+  const d=D,gc=GRADE_COL[d.grade],ink='#0c1631',mut='#5a6684';
+  screen(rgba(gc,.3));label('Your boarding pass',120,gc);
+  const X0=70,Y0=170,W=940,H=1030;
+  x.fillStyle='#f4f6fa';x.beginPath();x.roundRect(X0,Y0,W,H,36);x.fill();
+  x.save();x.beginPath();x.roundRect(X0,Y0,W,H,36);x.clip();x.fillStyle=gc;x.fillRect(X0,Y0,W,150);x.restore();
+  f(900,34,true);x.fillStyle=ink;x.fillText('SECURE CODER AIRLINES',110,235);f(600,26,false);x.fillText(`Boarding pass  /  Flight SEC-${d.year}`,110,280);
+  emblem(x,'gate',950,245,.5,ink);
+  f(900,124,true);x.fillStyle=ink;x.fillText('LCL',104,465);const lw=x.measureText('LCL').width,rw=x.measureText('PRD').width;x.textAlign='right';x.fillText('PRD',976,465);x.textAlign='left';
+  f(600,26,false);x.fillStyle=mut;x.fillText('localhost',110,515);x.textAlign='right';x.fillText('production',976,515);x.textAlign='left';
+  x.strokeStyle='#c3cad8';x.lineWidth=4;x.setLineDash([12,12]);const l0=104+lw+30,l1=976-rw-30,lm=(l0+l1)/2;x.beginPath();x.moveTo(l0,422);x.lineTo(l1,422);x.stroke();x.setLineDash([]);
+  x.fillStyle=ink;x.beginPath();x.moveTo(lm-16,402);x.lineTo(lm+24,422);x.lineTo(lm-16,442);x.lineTo(lm-6,422);x.closePath();x.fill();
+  const field=(lab,val,fx,fy,maxW,col)=>{f(700,24,false);x.fillStyle=mut;x.fillText(lab,fx,fy);const px=fit(val,maxW,58,true,900);x.fillStyle=col||ink;x.fillText(val,fx,fy+62)};
+  field('PASSENGER','@'+d.user.login,110,600,520);field('SEAT',`Row ${d.grade}`,700,600,270,d.grade==='A'||d.grade==='B'?'#0b6b46':d.grade==='C'?'#9a6400':'#b0102c');
+  field('CLASS',d.archetype.title,110,730,560);field('SCORE',`${d.score}/100`,700,730,270);
+  const rk=rankOf(d);field('KNOWN CVES',num(d.vulns.advisories),110,860,520);field(rk?rk.lab:'SAFER THAN',rk?rk.v+'%':'–',700,860,270);
+  const ty=990;x.strokeStyle='#c3cad8';x.lineWidth=4;x.setLineDash([14,12]);x.beginPath();x.moveTo(X0+40,ty);x.lineTo(X0+W-40,ty);x.stroke();x.setLineDash([]);
+  x.fillStyle='#0c1631';x.beginPath();x.arc(X0,ty,30,0,7);x.arc(X0+W,ty,30,0,7);x.fill();
+  barcode(d.user.login+d.score+d.grade,110,1025,440,110);f(600,22,false);x.fillStyle=mut;x.fillText(`Boards ${d.year+1}  /  Gate CVE`,110,1168);
+  // the stamp
+  const k=RM()?1:Math.max(0,(K-.55)/.45);
+  if(k>0){const col=d.status==='CLEARED'?'#16a36b':d.status==='EXTRA SCREENING'?'#d48c00':'#d81f3d';const sc=1+(1-ease(k))*1.2;
+    x.save();x.translate(790,1090);x.rotate(-.14);x.scale(sc,sc);x.globalAlpha=.9*Math.min(1,k*2);f(900,d.status.length>10?34:56,true);const tw=x.measureText(d.status).width;
+    x.strokeStyle=col;x.lineWidth=7;x.beginPath();x.roundRect(-tw/2-20,-48,tw+40,72,14);x.stroke();x.fillStyle=col;x.textAlign='center';x.fillText(d.status,0,14);x.restore();x.textAlign='left'}
+  foot()}
 
-/* ---------- carousel ---------- */
+/* ---------- carousel + story player ---------- */
 let cards=[],cur=0;const ticks=$('ticks');
-function show(){if(!cards.length)return;cards[cur]();[...ticks.children].forEach((t,i)=>t.classList.toggle('on',i<=cur));cv.setAttribute('aria-label',`Story card ${cur+1} of ${cards.length}`)}
-function go(k){if(!cards.length)return;cur=(cur+k+cards.length)%cards.length;show()}
+function drawCard(i,k){K=RM()?1:k;cards[i].draw();
+  if(K<1){const bx=1080*ease(K/.6);if(bx<1080){x.fillStyle='rgba(6,11,26,.94)';x.fillRect(bx,0,1080-bx,1350);const g=x.createLinearGradient(bx-60,0,bx+4,0);g.addColorStop(0,'rgba(57,230,168,0)');g.addColorStop(1,'rgba(57,230,168,.85)');x.fillStyle=g;x.fillRect(bx-60,0,64,1350)}}
+  K=1}
+function setTicks(i,frac){[...ticks.children].forEach((t,j)=>{const b=t.firstChild;t.classList.toggle('on',j<i);if(b)b.style.width=j<i?'100%':j===i?(frac*100)+'%':'0%'})}
+function show(){if(!cards.length)return;drawCard(cur,1);setTicks(cur,1);cv.setAttribute('aria-label',`Story card ${cur+1} of ${cards.length}`)}
+function go(k){if(!cards.length)return;if(playing){pgo(k);return}cur=(cur+k+cards.length)%cards.length;show()}
 $('prev').onclick=$('tapPrev').onclick=()=>go(-1);$('next').onclick=$('tapNext').onclick=()=>go(1);
-ticks.onclick=ev=>{const i=ev.target.dataset.i;if(i!=null){cur=+i;show()}};
-document.addEventListener('keydown',ev=>{if(!D||ev.target.closest('input,textarea'))return;if(ev.key==='ArrowLeft')go(-1);if(ev.key==='ArrowRight')go(1)});
-function save(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`secure-coder-wrapped-${D.user.login}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
-$('dl1').onclick=async()=>{await save(cur);show()};
-$('dlall').onclick=async()=>{for(let k=0;k<cards.length;k++){await save(k);await new Promise(r=>setTimeout(r,350))}show()};
+ticks.onclick=ev=>{const t=ev.target.closest('i');if(t){cur=+t.dataset.i;playing?enter(cur):show()}};
+document.addEventListener('keydown',ev=>{if(!D||ev.target.closest('input,textarea'))return;if(ev.key==='ArrowLeft')go(-1);if(ev.key==='ArrowRight')go(1);if(playing&&ev.key==='Escape')closePlayer();if(playing&&ev.key===' '){ev.preventDefault();togglePause()}});
+
+/* sound */
+let AC=null,soundOn=true;
+function audio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch{AC=null}return AC}
+function tone(freq,dur,type='sine',vol=.05,at=0){if(!soundOn||!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={beep(){tone(1320,.09,'sine',.04)},alarm(){for(let i=0;i<4;i++)tone(i%2?660:880,.16,'square',.025,i*.19)},
+  stamp(){if(!soundOn||!AC)return;tone(70,.25,'sine',.25);const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.12,AC.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3);n.buffer=b;const f0=AC.createBiquadFilter();f0.type='lowpass';f0.frequency.value=900;const g=AC.createGain();g.gain.value=.5;n.connect(f0).connect(g).connect(AC.destination);n.start()}};
+$('pSound').onclick=()=>{soundOn=!soundOn;$('pSound').textContent=soundOn?'Sound on':'Sound off';$('pSound').setAttribute('aria-pressed',soundOn);if(soundOn)audio()};
+
+let playing=false,paused=false,tStart=0,tPausedAt=0,raf=0,stamped=false;
+const durOf=i=>cards[i].sound==='stamp'?7500:5200;
+function enter(i){cur=i;tStart=performance.now();stamped=false;paused=false;$('pPause').textContent='Pause';
+  if(cards[i].sound==='alarm')sfx.alarm();else sfx.beep()}
+function pgo(k){const n=cur+k;if(n<0)return enter(0);if(n>=cards.length){paused=true;$('pPause').textContent='Replay';drawCard(cur,1);setTicks(cards.length-1,1);return}enter(n)}
+function loop(now){if(!playing)return;
+  const el=(paused?tPausedAt:now)-tStart,dur=durOf(cur);
+  if(!paused){const k=Math.min(1,el/1400);if(el<1600)drawCard(cur,k);else if(!stamped&&cards[cur].sound==='stamp'){drawCard(cur,1)}
+    if(cards[cur].sound==='stamp'&&!stamped&&el>800){stamped=true;sfx.stamp()}
+    setTicks(cur,Math.min(1,el/dur));if(el>=dur)pgo(1)}
+  raf=requestAnimationFrame(loop)}
+function togglePause(){if(!playing)return;if($('pPause').textContent==='Replay'){enter(0);return}
+  if(paused){tStart+=performance.now()-tPausedAt;paused=false;$('pPause').textContent='Pause'}else{tPausedAt=performance.now();paused=true;$('pPause').textContent='Play'}}
+$('pPause').onclick=togglePause;
+function openPlayer(){if(!cards.length)return;audio();$('playSlot').appendChild($('card'));$('player').hidden=false;document.body.classList.add('lock');playing=true;enter(0);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);$('pClose').focus()}
+function closePlayer(){playing=false;cancelAnimationFrame(raf);$('homeSlot').appendChild($('card'));$('player').hidden=true;document.body.classList.remove('lock');show();$('playBtn').focus()}
+$('pClose').onclick=closePlayer;$('playBtn').onclick=openPlayer;
+$('player').addEventListener('click',ev=>{if(ev.target.id==='player')closePlayer()});
+
+/* sharing */
+function cardBlob(i){return new Promise(res=>{drawCard(i,1);cv.toBlob(b=>res(b),'image/png')})}
+async function shareBlob(blob,name,text,btn){const file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  if(btn){const o=btn.textContent;btn.textContent='Saved';setTimeout(()=>btn.textContent=o,1500)}}
+const cardName=i=>`secure-coder-wrapped-${D.user.login}-${String(i+1).padStart(2,'0')}.png`;
+async function shareCur(btn){const i=cur;const b=await cardBlob(i);await shareBlob(b,cardName(i),`My ${D.year} Secure Coder Wrapped. ${SITE}?user=${D.user.login}`,btn);if(!playing)show()}
+$('share1').onclick=ev=>shareCur(ev.currentTarget);$('pShare').onclick=ev=>{if(!paused)togglePause();shareCur(ev.currentTarget)};
+$('dlall').onclick=async()=>{for(let k=0;k<cards.length;k++){const b=await cardBlob(k);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=cardName(k);document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,350))}show()};
 function copy(t,el,done){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const o=el.textContent;el.textContent=done;setTimeout(()=>el.textContent=o,1600)}).catch(()=>{el.textContent='Copy failed. Select the text instead.'})}
 
-/* ---------- results ---------- */
+/* ---------- page sections ---------- */
 const pc=v=>v==null?'–':v+'%';
 function renderVerdict(){
-  const d=D,v=d.vulns,s=v.severity,a=d.activity;
+  const d=D,v=d.vulns,s=v.severity,a=d.activity,ac=ARCH_COL[d.archetype.id]||'#8fb0ff';
   const tag=$('tag');tag.style.background=GRADE_COL[d.grade];tag.classList.remove('pop');void tag.offsetWidth;tag.classList.add('pop');
   $('grade').textContent=d.grade;$('score').textContent=`${d.score} / 100`;
-  $('rname').textContent='@'+d.user.login;$('persona').textContent=d.persona;$('personaLine').textContent=d.personaLine;
+  $('rname').textContent='@'+d.user.login;$('archT').textContent=d.archetype.title;$('archT').style.color=ac;$('archL').textContent=d.archetype.line;
+  const ec=$('emb').getContext('2d');ec.clearRect(0,0,128,128);emblem(ec,d.archetype.id,64,64,.72,ac);
+  const sp=$('spill');sp.textContent=d.status;sp.className='spill '+STATUS_CLS(d.status);
+  $('pct').textContent=rankOf(d)?rankOf(d).text+'.':'';
+  const p=d.previous,g=$('glow');g.className='glow';g.textContent='';
+  if(p&&p.score!==d.score){if(p.score<d.score)g.textContent=`Up from ${p.grade} (${p.score}) last time`;else{g.textContent=`Down from ${p.grade} (${p.score}) last time`;g.classList.add('down')}}
   const scanned=d.repos.filter(r=>!r.error).length;
-  $('rmeta').textContent=`${d.user.name!==d.user.login?d.user.name+'. ':''}${scanned} repo${scanned===1?'':'s'} scanned${d.usedFallback?` (no pushes in ${d.year}, so we used your most recent ones)`:`, out of ${d.reposInYear} you pushed in ${d.year}`}. Score: ${d.parts.dependencies} of 60 for dependencies, ${d.parts.habits} of 40 for habits${d.parts.bonus?`, plus ${d.parts.bonus} bonus`:''}.`;
+  $('rmeta').textContent=`${d.user.name!==d.user.login?d.user.name+'. ':''}${scanned} repo${scanned===1?'':'s'} scanned${d.usedFallback?` (no pushes in ${d.year}, so we used your most recent ones)`:`, out of ${d.reposInYear} you pushed in ${d.year}`}. Score: ${d.parts.dependencies} of 60 for dependencies, ${d.parts.habits} of 40 for habits${d.parts.bonus?`, plus ${d.parts.bonus} bonus`:''}. Scanned ${new Date(d.scanned_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}.`;
   const st=[['blue',a.commits,'commits in '+d.year],['blue',scanned,'repos scanned'],['blue',d.deps.packages,'packages checked'],['red',v.advisories,'known vulnerabilities'],['red',s.CRITICAL,'critical'],['amber',s.HIGH,'high'],['mint',v.fixable,'have a fix ready'],['mint',a.botPatches,'bot patches merged'],['mint',a.securityCommits,'security fix commits']];
   $('stats').innerHTML=st.map(([c,n,l])=>`<div class="st ${c}"><b>${n==null?'–':num(n)}</b><span>${esc(l)}</span></div>`).join('');
   $('sp').innerHTML=`<div class="good"><small>Superpower</small><strong>${esc(d.superpower.title)}</strong><p>${esc(d.superpower.line)}</p></div><div class="bad"><small>Blind spot</small><strong>${esc(d.blindSpot.title)}</strong><p>${esc(d.blindSpot.line)}</p></div>`;
   const link=`${SITE}?user=${encodeURIComponent(d.user.login)}`;
-  const cap=`My ${d.year} Secure Coder Wrapped is in.\n\nGrade ${d.grade}: ${d.persona}.\n${a.commits!=null?`${num(a.commits)} commits, `:''}${scanned} repos through the X-ray, ${num(v.advisories)} known vulnerabilities in my dependencies${s.CRITICAL?` (${s.CRITICAL} critical)`:''}.\nSuperpower: ${d.superpower.title}.\nBlind spot: ${d.blindSpot.title}.\n\nHow securely did you code this year? ${link}\n#SecureCoderWrapped #AppSec #GitHub`;
+  const cap=`Checked in for my ${d.year} Secure Coder Wrapped. ${d.status==='CLEARED'?'Cleared for takeoff.':d.status==='EXTRA SCREENING'?'Pulled aside for extra screening.':'Denied boarding.'}\n\nMy security personality: ${d.archetype.title}.\nGrade ${d.grade}, ${num(v.advisories)} known vulnerabilities in my dependencies${s.CRITICAL?` (${s.CRITICAL} critical)`:''}.${rankOf(d)?`\n${rankOf(d).text}.`:''}\n\nWhat's yours? ${link}\n#SecureCoderWrapped #AppSec #GitHub`;
   $('caption').textContent=cap;
   $('copyCap').onclick=ev=>copy(cap,ev.currentTarget,'Caption copied');
   $('copyLink').onclick=ev=>copy(link,ev.currentTarget,'Link copied');
-  $('shareX').href=`https://twitter.com/intent/tweet?text=${encodeURIComponent(`My ${d.year} Secure Coder grade: ${d.grade}, ${d.persona}. ${num(v.advisories)} known CVEs in my dependencies. How securely did you code this year?`)}&url=${encodeURIComponent(link)}`;
+  $('shareX').href=`https://twitter.com/intent/tweet?text=${encodeURIComponent(`I'm ${d.archetype.title}. Grade ${d.grade}, ${d.status.toLowerCase()} for 2027. What's your security personality?`)}&url=${encodeURIComponent(link)}`;
   $('shareLi').href=`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`;
+  const bUrl=`${API}/functions/v1/coder-badge?u=${encodeURIComponent(d.user.login)}`;$('badgeImg').src=bUrl+'&t='+Date.now();
+  const md=`[![Secure Coder 2026](${bUrl})](${link})`;$('badgeMd').textContent=md;$('badgeCp').onclick=ev=>copy(md,ev.currentTarget,'Copied');
 }
 function renderHabits(){
-  const h=D.habits,col=v=>v==null?'#c3cad8':v>=70?'#16a36b':v>=30?'#e7a000':'#d9480f';
-  const sec=h.secretRepos;
+  const h=D.habits,col=v=>v==null?'#c3cad8':v>=70?'#16a36b':v>=30?'#e7a000':'#d9480f';const sec=h.secretRepos;
   const items=[
     ['Lock files committed',h.lock,'Repos with a package manifest that also commit a lock file, so every install gets exactly the versions you tested.','Run your install once and commit <code>package-lock.json</code>, <code>poetry.lock</code>, <code>uv.lock</code> or <code>Cargo.lock</code>. Libraries skip this on purpose; apps shouldn’t.'],
     ['Automatic updates',h.autoUpdate,'Repos with dependencies that have Dependabot or Renovate set up to open upgrade pull requests for you.','Add <code>.github/dependabot.yml</code> with one entry per package manager, or turn on Dependabot security updates in the repo settings.'],
@@ -515,63 +757,115 @@ function renderHabits(){
     ['SECURITY.md',h.securityMd,'Repos that tell researchers how to report a vulnerability privately instead of opening a public issue.','Add a short <code>SECURITY.md</code> with a contact, or enable private vulnerability reporting in the repo settings.'],
   ];
   $('habits').innerHTML=items.map(([t,v,p,tip])=>`<div class="hb"><h3>${t}<b style="color:${col(v)}">${pc(v)}</b></h3><div class="meter"><i style="width:${v||0}%;background:${col(v)}"></i></div><p>${p}${v==null?' None of your scanned repos have this to check.':''}</p>${v==null||v<100?`<div class="tip">${tip}</div>`:''}</div>`).join('')+
-    `<div class="hb"><h3>No secret files committed<b style="color:${sec.length?'#d9480f':'#16a36b'}">${sec.length?sec.length+' repo'+(sec.length===1?'':'s'):'Clean'}</b></h3><div class="meter"><i style="width:${sec.length?100:100}%;background:${sec.length?'#d9480f':'#16a36b'}"></i></div>
+    `<div class="hb"><h3>No secret files committed<b style="color:${sec.length?'#d9480f':'#16a36b'}">${sec.length?sec.length+' repo'+(sec.length===1?'':'s'):'Clean'}</b></h3><div class="meter"><i style="width:100%;background:${sec.length?'#d9480f':'#16a36b'}"></i></div>
     <p>${sec.length?'These files often hold passwords or keys. Open each one and check:':'No .env files, private keys or credential files in the repos we checked.'}</p>
     ${sec.length?`<div class="chips">${sec.flatMap(r=>r.files.map(f=>`<span class="chip">${esc(r.repo)}/${esc(f)}</span>`)).slice(0,10).join('')}</div><div class="tip">If a real secret was committed, rotate it first. Deleting the file doesn’t remove it from git history. Then add it to <code>.gitignore</code>.</div>`:''}</div>`;
 }
 function renderFix(){
   const rows=D.fixFirst||[];$('fixSec').hidden=!rows.length;if(!rows.length)return;
-  $('fixSub').textContent=`The vulnerable packages across all your repos, worst first. Packages that show up in several repos are worth fixing once, everywhere.${D.vulns.vulnerablePackages>rows.length?` Showing the top ${rows.length} of ${D.vulns.vulnerablePackages}.`:''}`;
+  $('fixSub').textContent=`The vulnerable packages across all your repos, worst first. Packages that show up in several repos are worth fixing once, everywhere.${D.vulns.vulnerablePackages>15?` Showing the top 15 of ${D.vulns.vulnerablePackages}.`:''}`;
   $('fixRows').innerHTML=rows.slice(0,15).map(r=>`<tr><td class="nm">${esc(r.name)}<div style="font-weight:600;font-size:13px;color:var(--muted)">${esc(r.eco)}</div></td><td class="ar">${esc(r.versions.slice(0,2).join(', '))}${r.versions.length>2?' …':''} → ${r.fixTo?`<b>${esc(r.fixTo)}</b>`:'<i>no fix yet</i>'}</td>
     <td class="tgc"><span class="tg"><span class="sev ${r.severity}">${r.severity==='UNKNOWN'?'UNRATED':r.severity}</span><span class="b tr">${r.advisories} issue${r.advisories===1?'':'s'}</span>${r.repos.slice(0,3).map(n=>`<span class="b used">${esc(n)}</span>`).join('')}${r.repos.length>3?`<span class="b tr">+${r.repos.length-3} repos</span>`:''}</span></td></tr>`).join('');
 }
 function renderRepos(){
-  const rs=D.repos;$('repoSub').textContent=`Each repo graded on its own. Open one for the full scan: every CVE, the doors into the app, and a fix plan with commands.`;
   const tk=(ok,y,n)=>ok===null?'':`<span class="tk ${ok?'y':'n'}">${ok?y:n}</span>`;
-  $('rlist').innerHTML=rs.map(r=>{const has=r.packages>0&&!r.error;
+  $('rlist').innerHTML=D.repos.map(r=>{const has=r.packages>0&&!r.error;
     return `<div class="rr"><div class="gr${has?'':' na'}" style="${has?`background:${GRADE_COL[r.grade]}`:''}">${has?r.grade:r.error?'Error':'No<br>deps'}</div>
     <div><h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3>
-      <div class="ds">${r.error?'Couldn’t read this repo.':has?`${num(r.packages)} package${r.packages===1?'':'s'}, ${r.vulns?`<b style="color:#b0102c">${num(r.vulns)} known CVE${r.vulns===1?'':'s'}</b>${r.severity.CRITICAL?`, ${r.severity.CRITICAL} critical`:''}`:'no known CVEs'}`:'No lock files or pinned packages to check'}${r.language?`. ${esc(r.language)}`:''}.</div>
+      <div class="ds">${r.error?'Couldn’t read this repo':has?`${num(r.packages)} package${r.packages===1?'':'s'}, ${r.vulns?`<b style="color:#b0102c">${num(r.vulns)} known CVE${r.vulns===1?'':'s'}</b>${r.severity.CRITICAL?`, ${r.severity.CRITICAL} critical`:''}`:'no known CVEs'}`:'No lock files or pinned packages to check'}${r.language?`. ${esc(r.language)}`:''}.</div>
       <div class="ticks2">${tk(r.habits.lock,'Lock file','No lock file')}${tk(r.habits.autoUpdate,'Auto updates','No auto updates')}${tk(r.habits.ciScan,'CI scan','No CI scan')}${tk(r.habits.securityMd,'SECURITY.md','No SECURITY.md')}${r.habits.secretFiles.length?`<span class="tk bad">Secret-looking files</span>`:''}</div></div>
     <a class="go2" href="../?repo=${encodeURIComponent(r.full)}">Full scan</a></div>`}).join('');
 }
 
-/* ---------- run ---------- */
+/* ---------- fetching ---------- */
+async function fetchProfile(u,fresh){let r;try{r=await fetch(`${API}/functions/v1/profile?user=${encodeURIComponent(u)}${fresh?'&fresh=1':''}`)}catch{throw new Error('Couldn’t reach the scanner. Check your connection and try again.')}
+  const d=await r.json().catch(()=>({error:'The scanner jammed. Try again in a minute.'}));if(!r.ok||d.error)throw new Error(d.error||'Something went wrong. Try again.');return d}
+function loadAvatar(u){return new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u+(u.includes('?')?'&':'?')+'s=400';setTimeout(()=>res(null),5000)})}
 const status=$('status');
 const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all(['900 40px Archivo','700 20px Archivo','500 20px Archivo'].map(s=>document.fonts.load(s))).catch(()=>{}));
-function loadAvatar(u){return new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u+(u.includes('?')?'&':'?')+'s=400';setTimeout(()=>res(null),5000)})}
 let busy=false;
-async function run(){
-  const u=$('user').value.trim();if(!u||busy)return;busy=true;$('go').disabled=true;
+async function run(gesture,fresh){
+  const u=$('user').value.trim().replace(/^@/,'');if(!u||busy)return;busy=true;$('go').disabled=$('rescan').disabled=true;if(gesture)audio();
   status.className='status';['r1','r2','r3','r4'].forEach(id=>{$(id).dataset.v=0;$(id).textContent='0'});
-  mstate('scanning','Scanning');$('mrepo').textContent='@'+u.replace(/^@/,'');$('flagR').textContent='';
-  const msgs=['Finding the repos you pushed this year…','Opening every lock file…','Checking each package against OSV.dev…','Looking at your security habits…','Counting your patches…','Printing your grade…'];let mi=0;
+  mstate('scanning','Scanning');$('mrepo').textContent='@'+u;$('flagR').textContent='';
+  const msgs=['Checking in…','Loading your 2026 repos onto the belt…','Opening every lock file…','Checking each package against OSV.dev…','Looking at your security habits…','Working out your personality…','Printing your boarding pass…'];let mi=0;
   status.textContent=msgs[0];$('flagL').textContent=msgs[0];
-  const timer=setInterval(()=>{mi=Math.min(mi+1,msgs.length-1);status.textContent=msgs[mi];$('flagL').textContent=msgs[mi]},2400);
+  const timer=setInterval(()=>{mi=Math.min(mi+1,msgs.length-1);status.textContent=msgs[mi];$('flagL').textContent=msgs[mi]},2200);
   try{
-    let r;try{r=await fetch(`${API}/functions/v1/profile?user=${encodeURIComponent(u)}`)}catch{throw new Error('Couldn’t reach the scanner. Check your connection and try again.')}
-    const d=await r.json().catch(()=>({error:'The scanner jammed. Try again in a minute.'}));if(!r.ok||d.error)throw new Error(d.error||'Something went wrong. Try again.');
-    clearInterval(timer);D=d;AV=await loadAvatar(d.user.avatar);
+    const d=await fetchProfile(u,fresh);clearInterval(timer);D=d;AV=await loadAvatar(d.user.avatar);
     fill(d.repos.map(r=>r.name));countTo($('r1'),d.repos.length);countTo($('r2'),d.activity.commits,1100);countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
-    $('flagL').textContent='Scan complete';$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');status.textContent='';
+    $('flagL').textContent=d.status;$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');status.textContent=fresh&&d.cached?'You rescanned a few minutes ago, so this is that result. Try again in 5 minutes.':'';
     $('results').style.display='block';renderVerdict();renderHabits();renderFix();renderRepos();
-    await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');show();
-    history.replaceState(null,'','?user='+encodeURIComponent(d.user.login));
-    setTimeout(()=>document.querySelector('.verdict').scrollIntoView({behavior:RM()?'auto':'smooth'}),900);
-    loadRecent();
-  }catch(err){clearInterval(timer);status.className='status err';status.textContent=err.message;mstate('idle','Ready');$('flagL').textContent='Scan stopped'}
-  finally{$('go').disabled=false;busy=false}
+    await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"><b></b></i>`).join('');show();
+    const vs=new URLSearchParams(location.search).get('vs');
+    history.replaceState(null,'','?user='+encodeURIComponent(d.user.login)+(vs?'&vs='+encodeURIComponent(vs):''));
+    loadBoard();
+    if(gesture&&!RM())openPlayer();else setTimeout(()=>document.querySelector('.verdict').scrollIntoView({behavior:RM()?'auto':'smooth'}),700);
+    if(vs){$('friend').value=vs;duel()}
+  }catch(err){clearInterval(timer);status.className='status err';status.textContent=err.message;mstate('idle','Ready');$('flagL').textContent='Check-in failed'}
+  finally{$('go').disabled=$('rescan').disabled=false;busy=false}
 }
-$('f').addEventListener('submit',ev=>{ev.preventDefault();run()});
-async function loadRecent(){
-  try{const r=await fetch(`${API}/rest/v1/profiles?select=display_name,avatar,grade,score&order=scanned_at.desc&limit=12`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
-    const rows=await r.json();
-    $('recent').innerHTML=rows.length?rows.map(q=>`<a href="?user=${encodeURIComponent(q.display_name)}" data-user="${esc(q.display_name)}"><span class="gr" style="background:${GRADE_COL[q.grade]||'#8fa0d4'}">${esc(q.grade||'?')}</span><span><strong>@${esc(q.display_name)}</strong><span>${num(q.score)} / 100</span></span></a>`).join(''):'<p style="color:var(--dim)">Nobody yet. Be the first.</p>'}
-  catch{$('recent').innerHTML='<p style="color:var(--dim)">Couldn’t load recent profiles.</p>'}
+$('f').addEventListener('submit',ev=>{ev.preventDefault();run(true)});
+$('rescan').onclick=()=>{$('user').value=D.user.login;window.scrollTo({top:0,behavior:RM()?'auto':'smooth'});run(true,true)};
+
+/* ---------- duel ---------- */
+let E=null,EAV=null;
+const dv=$('dv');
+function drawDuel(){
+  const main=x;x=dv.getContext('2d');
+  const A=D,B=E,win=A.score===B.score?null:A.score>B.score?A:B;
+  screen('rgba(255,176,46,.28)');label('Security duel',140,'#ffb02e');
+  const side=(p,av,y)=>{const won=win===p,lost=win&&!won;circleImg(av,220,y,120,won?'#39e6a8':lost?'#ff4766':'rgba(143,176,255,.8)');
+    const n='@'+p.user.login;T(n,fit(n,600,64),y-40,{x:390});f(700,32,false);x.fillStyle=ARCH_COL[p.archetype.id]||'#8fb0ff';x.fillText(p.archetype.title,390,y+10);
+    f(600,30,false);x.fillStyle='#dfe6ff';x.fillText(`Grade ${p.grade}   ${p.score}/100   ${num(p.vulns.advisories)} CVEs`,390,y+60);
+    if(won){f(900,26,true);x.fillStyle='#39e6a8';x.fillText('SAFER',390,y+108)}};
+  side(A,AV,380);
+  f(900,120,true);x.fillStyle='#ffb02e';x.textAlign='center';x.fillText('VS',540,615);x.textAlign='left';x.fillStyle='rgba(255,176,46,.35)';x.fillRect(84,575,330,6);x.fillRect(666,575,330,6);
+  side(B,EAV,840);
+  const msg=win?`@${win.user.login} is the safer travel buddy`:'Dead heat. Same score, same risk.';
+  const y=head(msg,1080,912,62,{max:2,c:win?'#39e6a8':'#ffb02e'});
+  if(win)para(`by ${Math.abs(A.score-B.score)} point${Math.abs(A.score-B.score)===1?'':'s'}. Duel your friends at the link below.`,30,y,900,{c:'#a9b6dc'});
+  foot();
+  x=main}
+async function duel(){
+  const u=$('friend').value.trim().replace(/^@/,'');if(!u||!D)return;
+  if(u.toLowerCase()===D.user.login.toLowerCase()){$('dstatus').className='status err';$('dstatus').textContent='Pick someone other than yourself.';return}
+  $('dgo').disabled=true;$('dstatus').className='status';$('dstatus').textContent=`Putting @${u} through the scanner…`;
+  try{E=await fetchProfile(u);EAV=await loadAvatar(E.user.avatar);await fontsReady;drawDuel();
+    $('dEmpty').hidden=true;$('dCard').hidden=false;$('dNav').hidden=false;$('dstatus').textContent='';
+    const link=`${SITE}?user=${encodeURIComponent(D.user.login)}&vs=${encodeURIComponent(E.user.login)}`;
+    const win=D.score===E.score?null:D.score>E.score?D:E;
+    const cap=`Security duel: @${D.user.login} (${D.archetype.title}, ${D.grade}) vs @${E.user.login} (${E.archetype.title}, ${E.grade}).\n${win?`@${win.user.login} is the safer travel buddy.`:'Dead heat.'}\n\nDuel your friends: ${link}`;
+    const c=$('dcap');c.hidden=false;c.textContent=cap;
+    $('dLink').onclick=ev=>copy(link,ev.currentTarget,'Link copied');
+    $('dShare').onclick=ev=>dv.toBlob(b=>shareBlob(b,`security-duel-${D.user.login}-vs-${E.user.login}.png`,cap,ev.currentTarget),'image/png');
+    history.replaceState(null,'','?user='+encodeURIComponent(D.user.login)+'&vs='+encodeURIComponent(E.user.login));
+    loadBoard();
+  }catch(err){$('dstatus').className='status err';$('dstatus').textContent=err.message}
+  finally{$('dgo').disabled=false}
 }
-$('recent').addEventListener('click',ev=>{const a=ev.target.closest('a[data-user]');if(!a)return;ev.preventDefault();$('user').value=a.dataset.user;window.scrollTo({top:0,behavior:RM()?'auto':'smooth'});run()});
-loadRecent();
-const q0=new URLSearchParams(location.search).get('user');if(q0){$('user').value=q0;run()}
+$('df').addEventListener('submit',ev=>{ev.preventDefault();duel()});
+
+/* ---------- departures board + live counter ---------- */
+let seenRows=new Set();
+async function loadBoard(){
+  try{const h={apikey:KEY,Authorization:'Bearer '+KEY};
+    const [rows,stats]=await Promise.all([
+      fetch(`${API}/rest/v1/profiles?select=display_name,grade,archetype,status,scanned_at&archetype=not.is.null&order=scanned_at.desc&limit=12`,{headers:h}).then(r=>r.json()),
+      fetch(`${API}/rest/v1/rpc/wrap_stats`,{method:'POST',headers:{...h,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json())]);
+    $('live').innerHTML=`<span><span class="dot"></span><b>${num(stats.coders)}</b> coders checked in</span><span><b>${num(stats.cves)}</b> known CVEs found</span><span><b>${num(stats.denied)}</b> denied boarding</span>`;
+    const first=!seenRows.size;
+    $('board').innerHTML=`<div class="brow h" role="row"><span>Time</span><span>Passenger</span><span class="ar">Personality</span><span>Grade</span><span>Status</span></div>`+
+      (rows.length?rows.map(r=>{const k=r.display_name+r.scanned_at,isNew=!first&&!seenRows.has(k);seenRows.add(k);
+        return `<a class="brow${isNew?' new':''}" role="row" href="?user=${encodeURIComponent(r.display_name)}" data-user="${esc(r.display_name)}"><span>${new Date(r.scanned_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span><span class="who">@${esc(r.display_name)}</span><span class="ar">${esc(r.archetype||'')}</span><span class="g" style="background:${GRADE_COL[r.grade]||'#8fa0d4'}">${esc(r.grade)}</span><span class="bst ${STATUS_CLS(r.status)}">${esc(r.status||'')}</span></a>`}).join('')
+      :'<div class="brow"><span></span><span class="who">No departures yet. Be the first to check in.</span></div>');
+  }catch{}
+}
+$('board').addEventListener('click',ev=>{const a=ev.target.closest('a[data-user]');if(!a)return;ev.preventDefault();$('user').value=a.dataset.user;window.scrollTo({top:0,behavior:RM()?'auto':'smooth'});run(true)});
+loadBoard();setInterval(()=>{if(!document.hidden&&!playing)loadBoard()},30000);
+
+const q0=new URLSearchParams(location.search).get('user');if(q0){$('user').value=q0;run(false)}
+
 }
 </script>
 </body></html>
