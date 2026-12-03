@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Who's In Your Code? Security Wrapped 2026</title>
-<meta name="description" content="Put any public GitHub repo through the X-ray. See every known vulnerability (CVE) in its packages, the entry points attackers would use, and your 2026 security grade.">
+<meta name="description" content="Put any GitHub repo or lock file through the X-ray. See every known vulnerability (CVE) in its packages, the entry points attackers would use, and your 2026 security grade.">
 <meta property="og:title" content="Who's In Your Code? Security Wrapped 2026">
 <meta property="og:description" content="Put your repo through the X-ray: known CVEs, the doors into your app, and your security grade.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,43 @@ button,input{font-family:inherit}
 .hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
 h1{margin:0;font-size:clamp(40px,5.4vw,74px);line-height:.94;text-wrap:balance}
 .lede{margin:20px 0 0;font-size:clamp(17px,1.7vw,20px);color:var(--dim);max-width:42ch}
-form{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+form{display:flex;gap:10px;flex-wrap:wrap}
+.tabs{margin-top:26px;display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#0a1228;border:1px solid #22336a}
+.tabs button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-weight:800;font-size:15px;cursor:pointer}
+.tabs button[aria-selected=true]{background:#1b2c5e;color:var(--text)}
+.pane{margin-top:14px}.pane[hidden]{display:none}
+.priv{margin-top:12px;font-size:14px;color:var(--dim)}
+.priv summary{cursor:pointer;font-weight:700;color:var(--text);width:max-content;max-width:100%}
+.priv .field{margin-top:10px}.priv input{min-height:48px;font-size:15px}
+.priv p{margin:8px 0 0;max-width:52ch}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;min-height:150px;padding:20px;border:2px dashed #34478a;border-radius:16px;background:#0a1228;cursor:pointer;color:var(--dim)}
+.drop.over,.drop:hover{border-color:var(--amber);color:var(--text)}
+.drop strong{color:var(--text);font-size:17px}
+.drop small{font-size:13px;max-width:46ch}
+.picked{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.picked span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:8px;background:#1b2c5e}
+.picked:empty{display:none}
+.reports{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.reports .note{font-size:14px;color:var(--dim)}
+.fixsum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 24px;font-size:16px}
+.fixsum b{font-size:26px;font-stretch:125%;font-weight:900;display:block;line-height:1.1}
+.eco{background:#fff;border:1px solid var(--rule);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.eco h3{margin:0;padding:16px 18px 0;font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.eco h3 small{font-size:14px;font-weight:600;color:var(--muted)}
+.cmd{margin:12px 18px 0;position:relative}
+.cmd pre{margin:0;background:var(--ink);color:#e6ecff;border-radius:12px;padding:14px 92px 14px 16px;font:500 13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+.cmd .cp{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:8px;border:0;background:var(--amber);color:#1b1200;font-weight:800;font-size:13px;cursor:pointer}
+.cmd p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.ftable{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
+.ftable th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:800;padding:8px 18px;border-bottom:1px solid var(--rule)}
+.ftable td{padding:10px 18px;border-bottom:1px solid #eef1f6;vertical-align:top}
+.ftable tr:last-child td{border-bottom:0}
+.ftable .nm{font-weight:800;word-break:break-all}
+.ftable .ar{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ftable .ar b{color:#0b6b46}.ftable .ar i{font-style:normal;color:#b0102c;font-weight:700}
+.ftable .tg{display:flex;flex-wrap:wrap;gap:5px}
+.b.tr{background:#eef1f7;color:#3d4970}
+.morefix{margin:10px 18px 16px}
 .field{flex:1 1 200px;position:relative}
 .vh{position:absolute;left:-9999px}
 .field input{width:100%;min-height:58px;padding:0 18px;border-radius:14px;border:2px solid #2a3a6e;background:#0a1228;color:var(--text);font-size:17px}
@@ -170,7 +206,8 @@ footer{border-top:1px solid #22336a;padding:30px 0 46px;color:var(--dim);font-si
 footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
 
 @media(max-width:900px){.hero-grid,.wgrid{grid-template-columns:minmax(0,1fr)}.cardcol{max-width:420px;width:100%;margin:0 auto}}
-@media(max-width:620px){.vgrid{grid-template-columns:minmax(0,1fr);justify-items:start}.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.tunnel{height:210px}.belt{height:130px}.bag{height:54px}.lane.l2{top:66px}
+@media(max-width:620px){.ftable thead{display:none}.ftable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-bottom:1px solid #eef1f6}.ftable td{border:0;padding:2px 18px}.ftable td.tgc{grid-column:1/-1}
+  .vgrid{grid-template-columns:minmax(0,1fr);justify-items:start}.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.tunnel{height:210px}.belt{height:130px}.bag{height:54px}.lane.l2{top:66px}
   .v summary{grid-template-columns:auto minmax(0,1fr)}.v .badges{grid-column:1/-1;justify-content:flex-start}}
 </style></head><body>
 
@@ -180,13 +217,31 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
     <div class="hero-grid">
       <div>
         <h1 class="x">What's hiding in your repo?</h1>
-        <p class="lede">Put any public GitHub repo through the X-ray. We open every lock file in every folder, check each package against known CVEs, find the doors into your app, and hand you a 2026 security grade you can post.</p>
-        <form id="f" autocomplete="off">
-          <div class="field"><label for="repo" class="vh">GitHub repo</label>
-            <input id="repo" placeholder="owner/repo or a github.com link" spellcheck="false" required></div>
-          <button class="go" id="go" type="submit">Scan my repo</button>
-        </form>
-        <div class="tries">Try: <span id="ex" style="display:contents"></span></div>
+        <p class="lede">Put any GitHub repo through the X-ray, or drop in your lock files. We check every package against known CVEs, find the doors into your app, tell you exactly what to upgrade, and hand you a 2026 security grade you can post.</p>
+        <div class="tabs" role="tablist" aria-label="What to scan">
+          <button type="button" role="tab" id="tabRepo" aria-selected="true" aria-controls="paneRepo">GitHub repo</button>
+          <button type="button" role="tab" id="tabUp" aria-selected="false" aria-controls="paneUp">Upload lock files</button>
+        </div>
+        <div class="pane" id="paneRepo" role="tabpanel" aria-labelledby="tabRepo">
+          <form id="f" autocomplete="off">
+            <div class="field"><label for="repo" class="vh">GitHub repo</label>
+              <input id="repo" placeholder="owner/repo or a github.com link" spellcheck="false" required></div>
+            <button class="go" id="go" type="submit">Scan my repo</button>
+          </form>
+          <details class="priv" id="priv"><summary>Private repo? Add a GitHub token</summary>
+            <div class="field"><label for="tok" class="vh">GitHub token</label><input id="tok" type="password" placeholder="ghp_… or github_pat_…" spellcheck="false" autocomplete="off"></div>
+            <p>Use a fine-grained token with read-only access to Contents on that one repo. It's sent once over HTTPS for this scan and never stored, and private results are never saved or listed.</p>
+          </details>
+          <div class="tries">Try: <span id="ex" style="display:contents"></span></div>
+        </div>
+        <div class="pane" id="paneUp" role="tabpanel" aria-labelledby="tabUp" hidden>
+          <label class="drop" id="drop" for="files"><strong>Drop lock files here, or choose them</strong>
+            <small>package-lock.json, yarn.lock, pnpm-lock.yaml, poetry.lock, uv.lock, Pipfile.lock, requirements.txt, go.mod, Cargo.lock, composer.lock, Gemfile.lock, pom.xml, build.gradle, gradle.lockfile, packages.lock.json, *.csproj, pubspec.lock, mix.lock</small></label>
+          <input id="files" type="file" multiple class="vh">
+          <div class="picked" id="picked"></div>
+          <button class="go" id="goUp" type="button" disabled>Scan these files</button>
+          <div class="tries">Files are read in memory and never saved. Up to 30 files, 12 MB.</div>
+        </div>
         <div class="status" id="status" aria-live="polite"></div>
       </div>
       <div class="machine idle" id="machine" aria-hidden="true">
@@ -221,6 +276,14 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
       </div>
     </div>
     <div class="stats" id="stats"></div>
+    <div class="reports"><button class="btn solid" type="button" id="dlMd">Download report (.md)</button><button class="btn" type="button" id="dlCsv">Download CVE list (.csv)</button><span class="note" id="privNote"></span></div>
+  </div></section>
+
+  <section class="light sec" id="fixSec"><div class="w">
+    <h2 class="x">Fix plan</h2>
+    <p class="sub" id="fixSub"></p>
+    <div id="fixsum" class="fixsum"></div>
+    <div id="fixes"></div>
   </div></section>
 
   <section class="wrapped"><div class="w wgrid">
@@ -281,12 +344,13 @@ footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
 <section class="sec dark" style="padding-top:0"><div class="w">
   <h2 class="x">How the scanner works</h2>
   <div class="how">
-    <div><h3>Every folder</h3><p>We read the repo's full file list and open every lock file we find: npm, yarn, pnpm, pip, Poetry, uv, Go, Cargo, Composer and Bundler. Tests, examples and vendored code are skipped.</p></div>
+    <div><h3>Every folder</h3><p>We read the repo's full file list and open every dependency file we find: npm, yarn, pnpm, pip, Poetry, uv, Pipenv, Go, Cargo, Composer, Bundler, Maven, Gradle, NuGet, Dart/Flutter and Elixir. Tests, examples and vendored code are skipped.</p></div>
     <div><h3>Real CVEs</h3><p>Each exact package version is checked against OSV.dev, Google's open vulnerability database. You get the CVE ID when one exists, its severity, and the first version that fixes it.</p></div>
     <div><h3>Doors and usage</h3><p>We read up to 220 of the most important source files to find API routes, servers and handlers, and which files import a vulnerable package. It's a quick read of the code, not a full trace of every call.</p></div>
+    <div><h3>A fix plan</h3><p>For every vulnerable package we work out the lowest version that clears all its known issues and write the upgrade commands for your package manager, ready to copy.</p></div>
     <div><h3>The grade</h3><p>Severity counts most, and a vulnerability counts more the closer it is to real use: imported by an entry point, imported anywhere, listed directly, or only pulled in by another package.</p></div>
   </div>
-  <p style="color:var(--dim);font-size:14px;margin-top:22px">Public repos only. Nothing is cloned or run, and results are kept for 12 hours. A known vulnerability in a package doesn't always mean your app can be attacked through it.</p>
+  <p style="color:var(--dim);font-size:14px;margin-top:22px">Nothing is cloned or run. Public repo results are kept for 12 hours so they can be shared; private repos and uploaded files are never saved. A known vulnerability in a package doesn't always mean your app can be attacked through it.</p>
 </div></section>
 </main>
 
@@ -378,7 +442,7 @@ function build(){
     const pv=`${p.name} ${p.version}`;T(pv,fit(pv,912,54),y+20,{c:'#ffb02e'});
     y=para(top.summary||'Known vulnerability in this package version.',38,y+100,900,{c:'#dfe6ff',max:5});
     if(p.fixed)para(`Fixed in ${p.fixed}. One upgrade away.`,36,y+30,900,{c:'#39e6a8',w:700});belt(2);foot()});
-  cards.push(()=>{screen('rgba(255,176,46,.3)');label('Doors into your app',150,'#ffb02e');
+  if(d.mode!=='upload')cards.push(()=>{screen('rgba(255,176,46,.3)');label('Doors into your app',150,'#ffb02e');
     if(e.count){T(num(e.count),fit(num(e.count),700,300),440);let y=para(`entry point${e.count===1?'':'s'} found, with ${num(e.routes)} route${e.routes===1?'':'s'} where outside requests come in.`,42,540,900,{c:'#dfe6ff',w:600});
       const risky=e.list.filter(q=>q.vulnImports.length);y+=60;
       if(risky.length){const h=`${risky.length} door${risky.length===1?' has':'s have'} a known CVE behind ${risky.length===1?'it':'them'}`;T(h,fit(h,912,46),y,{c:'#ff4766'});y+=70;
@@ -418,11 +482,14 @@ function renderVerdict(){
   $('rname').textContent=d.repo;$('persona').textContent=d.persona;$('personaLine').textContent=d.personaLine;
   const langs=Object.keys(d.tree.languages||{}).join(', ');
   const lf=d.deps.lockfiles;
-  $('rmeta').textContent=`${num(d.stars)} stars. ${num(d.tree.files)} files${langs?`, written in ${langs}`:''}. ${lf.length?`Lock files read: ${lf.slice(0,4).join(', ')}${lf.length>4?` and ${lf.length-4} more`:''}.`:'No lock files found, so only pinned versions were checked.'}`;
-  const st=[['red',v.advisories,'known vulnerabilities'],['red',s.CRITICAL,'critical'],['amber',s.HIGH,'high'],['blue',d.deps.packages,'packages checked'],['amber',e.count,`doors, ${num(e.routes)} routes`],['red',v.reachable,'CVEs behind a door'],['mint',v.fixable,'have a fix ready']];
+  const up=d.mode==='upload';
+  $('rmeta').textContent=up?`Uploaded files read: ${lf.join(', ')}.${d.deps.unknownFiles&&d.deps.unknownFiles.length?` Skipped (not a format we read): ${d.deps.unknownFiles.join(', ')}.`:''}`
+    :`${d.private?'Private repo. ':`${num(d.stars)} stars. `}${num(d.tree.files)} files${langs?`, written in ${langs}`:''}. ${lf.length?`Dependency files read: ${lf.slice(0,4).join(', ')}${lf.length>4?` and ${lf.length-4} more`:''}.`:'No lock files found, so only pinned versions were checked.'}${d.deps.skippedDepFiles?` ${d.deps.skippedDepFiles} more weren't read; upload them to check them too.`:''}`;
+  $('privNote').textContent=(up||d.private)?'These results aren’t saved anywhere. Download the report to keep them.':'';
+  const st=[['red',v.advisories,'known vulnerabilities'],['red',s.CRITICAL,'critical'],['amber',s.HIGH,'high'],['amber',v.vulnerablePackages,'vulnerable packages'],['blue',d.deps.packages,'packages checked'],...(up?[]:[['amber',e.count,`doors, ${num(e.routes)} routes`],['red',v.reachable,'CVEs behind a door']]),['mint',v.fixable,'have a fix ready']];
   $('stats').innerHTML=st.map(([c,n,l])=>`<div class="st ${c}"><b>${num(n)}</b><span>${esc(l)}</span></div>`).join('');
-  const link=`${SITE}?repo=${encodeURIComponent(d.repo)}`;
-  const cap=`I put ${d.repo} through the X-ray.\n\n${num(v.advisories)} known vulnerabilities${s.CRITICAL?`, ${num(s.CRITICAL)} of them critical`:''}.\n${num(e.count)} doors into the app${v.reachable?`, with ${num(v.reachable)} CVEs right behind them`:''}.\n${num(v.fixable)} are one upgrade away.\n\nGrade ${d.grade}: ${d.persona}.\n\nScan yours: ${link}\n#WhosInYourCode #AppSec #OpenSource`;
+  const link=(up||d.private)?SITE:`${SITE}?repo=${encodeURIComponent(d.repo)}`;
+  const cap=`I put ${up?'my project':d.repo} through the X-ray.\n\n${num(v.advisories)} known vulnerabilities${s.CRITICAL?`, ${num(s.CRITICAL)} of them critical`:''}.\n${up?'':`${num(e.count)} doors into the app${v.reachable?`, with ${num(v.reachable)} CVEs right behind them`:''}.\n`}${num(v.fixable)} are one upgrade away.\n\nGrade ${d.grade}: ${d.persona}.\n\nScan yours: ${link}\n#WhosInYourCode #AppSec #OpenSource`;
   $('caption').textContent=cap;
   $('copyCap').onclick=ev=>copy(cap,ev.currentTarget,'Caption copied');
   $('copyLink').onclick=ev=>copy(link,ev.currentTarget,'Link copied');
@@ -460,36 +527,135 @@ $('filters').addEventListener('click',ev=>{const b=ev.target.closest('.fbtn');if
 $('q').addEventListener('input',ev=>{flt.q=ev.target.value.trim().toLowerCase();shown=30;renderList()});
 $('more').onclick=()=>{shown+=30;renderList()};
 
+
+/* ---------- fix plan ---------- */
+const ECO={npm:'npm',PyPI:'Python (pip)',Go:'Go',"crates.io":'Rust (Cargo)',Packagist:'PHP (Composer)',RubyGems:'Ruby (Bundler)',Maven:'Java / Kotlin (Maven, Gradle)',NuGet:'.NET (NuGet)',Pub:'Dart / Flutter',Hex:'Elixir (Hex)'};
+const SEVR={CRITICAL:4,HIGH:3,MEDIUM:2,LOW:1,UNKNOWN:0};
+function planByEco(){const g={};for(const r of D.fixPlan||[]){(g[r.eco]=g[r.eco]||[]).push(r)}
+  // one row per package: the highest fix needed across all locked versions
+  for(const k in g){const m=new Map();for(const r of g[k]){const o=m.get(r.name);if(!o){m.set(r.name,{...r,versions:[r.version],vers:[{v:r.version,fix:r.fixTo}],cves:[...r.cves]});continue}
+    o.versions.push(r.version);o.vers.push({v:r.version,fix:r.fixTo});o.advisories+=r.advisories;o.unfixed+=r.unfixed;o.direct=o.direct||r.direct;o.used=o.used||r.used;o.atDoor=o.atDoor||r.atDoor;if(SEVR[r.severity]>SEVR[o.severity])o.severity=r.severity;
+    if(r.fixTo&&(!o.fixTo||cmpV(r.fixTo,o.fixTo)>0))o.fixTo=r.fixTo;for(const c of r.cves)if(!o.cves.includes(c))o.cves.push(c)}
+    g[k]=[...m.values()].sort((a,b)=>b.atDoor-a.atDoor||SEVR[b.severity]-SEVR[a.severity]||b.advisories-a.advisories)}
+  return g}
+function cmpV(a,b){const pa=String(a).split(/[^0-9]+/).filter(Boolean).map(Number),pb=String(b).split(/[^0-9]+/).filter(Boolean).map(Number);for(let i=0;i<Math.max(pa.length,pb.length,3);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d}return 0}
+function commands(eco,rows){const f=rows.filter(r=>r.fixTo),dir=f.filter(r=>r.direct),tr=f.filter(r=>!r.direct);const out=[];
+  const q=s=>/^[\w@.\/:+-]+$/.test(s)?s:`"${s}"`;
+  if(eco==='npm'){if(dir.length)out.push({c:'npm install '+dir.map(r=>q(`${r.name}@^${r.fixTo}`)).join(' '),n:'Packages you list directly.'});
+    if(tr.length){const ov={};for(const r of tr){const vs=r.vers.filter(x=>x.fix);if(vs.length===1&&r.vers.length===1)ov[r.name]='^'+vs[0].fix;else for(const x of vs){const mj=x.v.split('.')[0];ov[`${r.name}@^${mj}`]='^'+x.fix}}
+      out.push({c:JSON.stringify({overrides:ov},null,2),n:'Packages pulled in by other packages. Add this to package.json ("resolutions" for Yarn, "pnpm.overrides" for pnpm), then reinstall. Upgrading the parent package is cleaner when it has a release that already includes the fix.'})}}
+  else if(eco==='PyPI'){if(f.length)out.push({c:'pip install --upgrade '+f.map(r=>`"${r.name}>=${r.fixTo}"`).join(' '),n:'Then pin the new versions in requirements.txt. With Poetry use poetry add, with uv use uv add.'})}
+  else if(eco==='Go'){if(f.length)out.push({c:f.map(r=>`go get ${r.name}@v${r.fixTo.replace(/^v/,'')}`).join('\n')+'\ngo mod tidy'})}
+  else if(eco==='crates.io'){if(f.length)out.push({c:f.map(r=>`cargo update -p ${r.name} --precise ${r.fixTo}`).join('\n'),n:'If Cargo refuses, raise the version in Cargo.toml first.'})}
+  else if(eco==='Packagist'){if(dir.length)out.push({c:'composer require '+dir.map(r=>q(`${r.name}:^${r.fixTo}`)).join(' ')});if(tr.length)out.push({c:'composer update --with-dependencies '+tr.map(r=>r.name).join(' '),n:`Needs at least: ${tr.map(r=>`${r.name} ${r.fixTo}`).join(', ')}.`})}
+  else if(eco==='RubyGems'){if(f.length)out.push({c:'bundle update --conservative '+f.map(r=>r.name).join(' '),n:`Needs at least: ${f.map(r=>`${r.name} ${r.fixTo}`).join(', ')}. Raise the limit in your Gemfile if Bundler holds one back.`})}
+  else if(eco==='Maven'){if(f.length){out.push({c:f.map(r=>{const[g,a]=r.name.split(':');return `<dependency>\n  <groupId>${g}</groupId>\n  <artifactId>${a}</artifactId>\n  <version>${r.fixTo}</version>\n</dependency>`}).join('\n'),n:'Maven: set these versions in pom.xml (in dependencyManagement for packages you don’t list directly).'});
+    out.push({c:f.map(r=>`implementation("${r.name}:${r.fixTo}")`).join('\n'),n:'Gradle: the same upgrades for build.gradle(.kts). Use a constraints { } block for packages you don’t list directly.'})}}
+  else if(eco==='NuGet'){if(f.length)out.push({c:f.map(r=>`dotnet add package ${r.name} --version ${r.fixTo}`).join('\n'),n:'Run in the project folder that uses each package.'})}
+  else if(eco==='Pub'){if(dir.length)out.push({c:'flutter pub add '+dir.map(r=>`${r.name}:^${r.fixTo}`).join(' ')});if(tr.length)out.push({c:'flutter pub upgrade '+tr.map(r=>r.name).join(' '),n:`Needs at least: ${tr.map(r=>`${r.name} ${r.fixTo}`).join(', ')}. Use dart pub for pure Dart projects.`})}
+  else if(eco==='Hex'){if(f.length)out.push({c:'mix deps.update '+f.map(r=>r.name).join(' '),n:`Needs at least: ${f.map(r=>`${r.name} ${r.fixTo}`).join(', ')}. Raise the requirement in mix.exs if needed.`})}
+  return out}
+const fixShown={};
+function renderFix(){
+  const g=planByEco(),ecos=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);const all=ecos.flatMap(k=>g[k]);
+  const sec=$('fixSec');sec.hidden=!all.length;if(!all.length)return;
+  const ok=all.filter(r=>r.fixTo),stuck=all.filter(r=>!r.fixTo);
+  const cleared=ok.reduce((n,r)=>n+r.advisories-r.unfixed,0);
+  const total=D.vulns.advisories,partial=(D.fixPlan||[]).length>=600;
+  $('fixSub').textContent=`Every vulnerable package, the version that clears its known issues, and the command to get there. Start at the top: packages behind a door and critical issues come first.${partial?' This plan covers the 600 most serious package versions.':''}`;
+  $('fixsum').innerHTML=`<div><b>${num(ok.length)}</b>package${ok.length===1?'':'s'} to upgrade</div><div><b style="color:#0b6b46">${num(D.vulns.fixable)}</b>of ${num(total)} vulnerabilities have a fix</div>${stuck.length?`<div><b style="color:#b0102c">${num(stuck.length)}</b>with no fix published yet</div>`:''}`;
+  $('fixes').innerHTML=ecos.map(k=>{const rows=g[k],cmds=commands(k,rows),lim=fixShown[k]||8;
+    return `<div class="eco"><h3>${esc(ECO[k]||k)}<small>${num(rows.length)} package${rows.length===1?'':'s'}</small></h3>
+    ${cmds.map(c=>`<div class="cmd"><pre>${esc(c.c)}</pre><button class="cp" type="button" data-copy="${esc(c.c)}">Copy</button>${c.n?`<p>${esc(c.n)}</p>`:''}</div>`).join('')}
+    <table class="ftable"><thead><tr><th>Package</th><th>Upgrade</th><th>Why</th></tr></thead><tbody>
+    ${rows.slice(0,lim).map(r=>`<tr><td class="nm">${esc(r.name)}</td><td class="ar">${r.vers.slice(0,3).map(x=>`${esc(x.v)} → ${x.fix?`<b>${esc(x.fix)}</b>`:'<i>no fix yet</i>'}`).join('<br>')}${r.vers.length>3?`<br>+${r.vers.length-3} more`:''}</td>
+      <td class="tgc"><span class="tg"><span class="sev ${r.severity}">${r.severity==='UNKNOWN'?'UNRATED':r.severity}</span><span class="b tr">${r.advisories} issue${r.advisories===1?'':'s'}</span>${r.atDoor?'<span class="b door">Behind a door</span>':r.used?'<span class="b used">Used in code</span>':''}${r.direct?'':'<span class="b tr">Comes with another package</span>'}${r.unfixed&&r.fixTo?`<span class="b door">${r.unfixed} still unfixed</span>`:''}</span></td></tr>`).join('')}
+    </tbody></table>${rows.length>lim?`<button class="fbtn morefix" type="button" data-eco="${esc(k)}">Show all ${num(rows.length)}</button>`:'<div style="height:10px"></div>'}</div>`}).join('');
+}
+$('fixes').addEventListener('click',ev=>{const c=ev.target.closest('[data-copy]');if(c){copy(c.dataset.copy,c,'Copied');return}
+  const m=ev.target.closest('[data-eco]');if(m){fixShown[m.dataset.eco]=1e6;renderFix()}});
+
+/* ---------- reports ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const slug=()=>(D.mode==='upload'?'uploaded-files':D.repo.replace(/[^\w.-]+/g,'-'))+'-'+new Date().toISOString().slice(0,10);
+$('dlCsv').onclick=()=>{const cell=v=>{v=String(v??'');return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+  const rows=[['severity','id','other_ids','ecosystem','package','version','fixed_in','direct','locked_in','used_in_code','behind_entry_point','published','summary','url']];
+  for(const a of D.list||[])for(const p of a.packages)rows.push([a.severity,a.key,a.ids.filter(i=>i!==a.key).join(' '),p.eco,p.name,p.version,p.fixed||'',p.direct?'yes':'no',p.file,a.usedCount?'yes':'no',a.atDoor?'yes':'no',(a.published||'').slice(0,10),a.summary,a.url]);
+  download(`vulnerabilities-${slug()}.csv`,rows.map(r=>r.map(cell).join(',')).join('\n'),'text/csv')};
+$('dlMd').onclick=()=>{const d=D,v=d.vulns,s=v.severity,g=planByEco();const L=[];const p=t=>String(t??'').replace(/\|/g,'\\|');
+  L.push(`# Vulnerability report: ${d.mode==='upload'?'uploaded files':d.repo}`,'',`Scanned ${new Date(d.scanned_at||Date.now()).toUTCString()} with Who's In Your Code (data from OSV.dev).`,'');
+  L.push(`**Grade ${d.grade}** (${d.score}/100), ${d.persona}.`,'');
+  L.push('| | |','|---|---|',`| Known vulnerabilities | ${v.advisories} |`,`| Critical / High / Medium / Low / Unrated | ${s.CRITICAL} / ${s.HIGH} / ${s.MEDIUM} / ${s.LOW} / ${s.UNKNOWN} |`,`| Vulnerable packages | ${v.vulnerablePackages} |`,`| Packages checked | ${d.deps.packages} |`,`| With a fix available | ${v.fixable} |`);
+  if(d.mode!=='upload')L.push(`| Entry points / routes | ${d.entries.count} / ${d.entries.routes} |`,`| Vulnerabilities behind an entry point | ${v.reachable} |`);
+  L.push('',`Dependency files read: ${d.deps.lockfiles.join(', ')||'none'}`,'','## Fix plan','');
+  for(const k of Object.keys(g)){L.push(`### ${ECO[k]||k}`,'');for(const c of commands(k,g[k]))L.push('```',c.c,'```',...(c.n?[c.n,'']:['']));
+    L.push('| Package | Current | Fix to | Severity | Issues | Notes |','|---|---|---|---|---|---|');
+    for(const r of g[k])L.push(`| ${p(r.name)} | ${p(r.versions.join(', '))} | ${r.vers.map(x=>x.fix||'no fix yet').join(', ')} | ${r.severity} | ${r.advisories} | ${[r.atDoor?'behind an entry point':r.used?'used in code':'',r.direct?'':'transitive'].filter(Boolean).join(', ')} |`);L.push('')}
+  L.push('## All vulnerabilities','','| Severity | ID | Package | Version | Fixed in | Summary |','|---|---|---|---|---|---|');
+  for(const a of d.list||[])for(const q of a.packages)L.push(`| ${a.severity} | [${a.key}](${a.url}) | ${p(q.name)} | ${q.version} | ${q.fixed||'-'} | ${p(a.summary).slice(0,140)} |`);
+  if(v.advisories>(d.list||[]).length)L.push('',`Only the ${(d.list||[]).length} most serious of ${v.advisories} are listed.`);
+  if(d.mode!=='upload'&&d.entries.count){L.push('','## Entry points','');for(const e of d.entries.list)L.push(`- \`${e.file}\` (${e.kind}${e.routeCount?`, ${e.routeCount} routes`:''})${e.vulnImports.length?`: imports vulnerable ${e.vulnImports.join(', ')}`:''}`)}
+  L.push('','A known vulnerability in a package doesn’t always mean your app can be attacked through it. Check how you use each package.');
+  download(`vulnerability-report-${slug()}.md`,L.join('\n'),'text/markdown')};
+
 /* ---------- run ---------- */
 const status=$('status');
 const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all(['900 40px Archivo','700 20px Archivo','500 20px Archivo'].map(s=>document.fonts.load(s))).catch(()=>{}));
-async function getJ(u){const r=await fetch(u);const j=await r.json().catch(()=>({error:'The scanner jammed. Try again in a minute.'}));if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Try again.');return j}
+async function getJ(u,init){let r;try{r=await fetch(u,init)}catch{throw new Error('Couldn’t reach the scanner. Check your connection and try again.')}
+  const j=await r.json().catch(()=>({error:'The scanner jammed. Try again in a minute.'}));if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Try again.');return j}
 let busy=false;
+const msgs=['Opening every dependency file…','Checking each package against OSV.dev…','Looking for doors into the app…','Matching imports to known CVEs…','Writing your fix plan…'];
+function startScan(label){busy=true;$('go').disabled=$('goUp').disabled=true;status.className='status';status.textContent=label;
+  ['r1','r2','r3','r4'].forEach(id=>{$(id).dataset.v=0;$(id).textContent='0'});mstate('scanning','Scanning');$('flagL').textContent=label;$('flagR').textContent=''}
+function ticker(list){let mi=0;status.textContent=list[0];return setInterval(()=>{mi=Math.min(mi+1,list.length-1);status.textContent=list[mi];$('flagL').textContent=list[mi]},2600)}
+async function finish(d){
+  D=d;countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
+  $('flagL').textContent='Scan complete';$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');status.textContent='';
+  $('results').style.display='block';$('doorsSec').hidden=d.mode==='upload';
+  renderVerdict();renderFix();renderDoors();flt.q='';$('q').value='';shown=30;renderList();
+  await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');show();
+  if(d.mode==='repo'&&!d.private)history.replaceState(null,'','?repo='+encodeURIComponent(d.repo));else history.replaceState(null,'',location.pathname);
+  setTimeout(()=>document.querySelector('.verdict').scrollIntoView({behavior:RM()?'auto':'smooth'}),900);
+  if(d.mode==='repo'&&!d.private)loadRecent();
+}
+function fail(err,timer){clearInterval(timer);status.className='status err';status.textContent=err.message;mstate('idle','Ready');$('flagL').textContent='Scan stopped'}
+function done(){busy=false;$('go').disabled=false;$('goUp').disabled=!picked.length}
 async function run(){
-  const repo=$('repo').value.trim();if(!repo||busy)return;busy=true;
-  $('go').disabled=true;status.className='status';status.textContent='Loading the belt…';
-  ['r1','r2','r3','r4'].forEach(id=>{$(id).dataset.v=0;$(id).textContent='0'});
-  mstate('scanning','Scanning');$('flagL').textContent='Reading the file list…';$('flagR').textContent='';
-  const msgs=['Opening every lock file…','Checking each package against OSV.dev…','Looking for doors into the app…','Matching imports to known CVEs…','Printing your security tag…'];let mi=0,timer=null;
+  const repo=$('repo').value.trim();if(!repo||busy)return;
+  tab('repo');
+  const tok=$('tok').value.trim();const init=tok?{headers:{'x-github-token':tok}}:undefined;
+  startScan('Loading the belt…');let timer=null;
   try{
-    const t=await getJ(`${API}/functions/v1/scan?repo=${encodeURIComponent(repo)}&step=tree`);
-    $('mrepo').textContent=t.repo;fill((t.sample&&t.sample.length?t.sample:IDLE));countTo($('r1'),t.tree.files);countTo($('r2'),t.locks);
-    $('flagL').textContent=`${num(t.tree.sourceFiles)} source files on the belt`;
-    status.textContent=msgs[0];timer=setInterval(()=>{mi=Math.min(mi+1,msgs.length-1);status.textContent=msgs[mi];$('flagL').textContent=msgs[mi]},2600);
-    const d=await getJ(`${API}/functions/v1/scan?repo=${encodeURIComponent(repo)}`);
-    clearInterval(timer);D=d;countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
-    $('flagL').textContent='Scan complete';$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');
-    status.textContent='';
-    $('results').style.display='block';
-    renderVerdict();renderDoors();flt.q='';$('q').value='';shown=30;renderList();
-    await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');show();
-    history.replaceState(null,'','?repo='+encodeURIComponent(d.repo));
-    setTimeout(()=>document.querySelector('.verdict').scrollIntoView({behavior:RM()?'auto':'smooth'}),900);
-    loadRecent();
-  }catch(err){clearInterval(timer);status.className='status err';status.textContent=err.message;mstate('idle','Ready');$('flagL').textContent='Scan stopped'}
-  finally{$('go').disabled=false;busy=false}
+    const t=await getJ(`${API}/functions/v1/scan?repo=${encodeURIComponent(repo)}&step=tree`,init);
+    $('mrepo').textContent=t.private?'Private repo':t.repo;fill((t.sample&&t.sample.length?t.sample:IDLE));countTo($('r1'),t.tree.files);countTo($('r2'),t.locks);
+    timer=ticker(msgs);
+    const d=await getJ(`${API}/functions/v1/scan?repo=${encodeURIComponent(repo)}`,init);
+    clearInterval(timer);await finish(d);
+  }catch(err){fail(err,timer)}finally{done()}
 }
 $('f').addEventListener('submit',ev=>{ev.preventDefault();run()});
+
+/* ---------- tabs + upload ---------- */
+function tab(which){const up=which==='up';$('tabRepo').setAttribute('aria-selected',!up);$('tabUp').setAttribute('aria-selected',up);$('paneRepo').hidden=up;$('paneUp').hidden=!up}
+$('tabRepo').onclick=()=>tab('repo');$('tabUp').onclick=()=>tab('up');
+$('tabRepo').parentElement.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){const up=$('tabRepo').getAttribute('aria-selected')==='true';tab(up?'up':'repo');(up?$('tabUp'):$('tabRepo')).focus()}});
+let picked=[];
+function pick(list){const add=[...list].filter(f=>f.size<12e6);for(const f of add){const i=picked.findIndex(p=>p.name===f.name&&p.size===f.size);if(i<0)picked.push(f)}picked=picked.slice(0,30);
+  $('picked').innerHTML=picked.map(f=>`<span>${esc(f.name)}</span>`).join('');$('goUp').disabled=!picked.length||busy}
+$('files').onchange=ev=>{pick(ev.target.files);ev.target.value=''};
+const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>pick(ev.dataTransfer.files));
+$('goUp').onclick=async()=>{if(!picked.length||busy)return;
+  const total=picked.reduce((n,f)=>n+f.size,0);if(total>12e6){status.className='status err';status.textContent='Those files add up to more than 12 MB. Upload fewer at a time.';return}
+  startScan('Reading your files…');let timer=null;
+  try{const files=await Promise.all(picked.map(async f=>({name:f.name,content:await f.text()})));
+    $('mrepo').textContent='Your files';fill(files.map(f=>f.name).concat(IDLE).slice(0,Math.max(8,files.length)));countTo($('r1'),files.length);countTo($('r2'),files.length);
+    timer=ticker(['Reading every package version…','Checking each package against OSV.dev…','Writing your fix plan…']);
+    const d=await getJ(`${API}/functions/v1/scan`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files})});
+    clearInterval(timer);await finish(d);
+  }catch(err){fail(err,timer)}finally{done()}
+};
 
 async function loadRecent(){
   try{const r=await fetch(`${API}/rest/v1/scans?select=display_name,grade,cves&order=scanned_at.desc&limit=40`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
