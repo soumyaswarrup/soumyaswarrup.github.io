@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secure Coder Wrapped 2026: how securely do you code?</title>
+<meta name="description" content="Paste a GitHub username. We X-ray every repo you pushed in 2026 for known CVEs and security habits, and wrap your year as a coder in story cards you can post.">
+<meta property="og:title" content="Secure Coder Wrapped 2026">
+<meta property="og:description" content="How securely did you code this year? Paste your GitHub username and find out.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* Same X-ray world as the repo scanner. Here the bags on the belt are your repos,
+   and the luggage tag grades the person, not one project. */
+
+/* Design plan
+   Idea: an airport X-ray for code. Files ride the belt, the beam turns them false-colour,
+   known vulnerabilities are contraband, entry points are doors, the grade is a luggage tag.
+   Colour: the X-ray screen's own false colours on deep navy. Red only for real danger.
+   Type: Archivo. Expanded black for display, normal width for reading.
+   The one bold thing: the live scanner. Everything after it is calm and readable. */
+:root{
+  --screen:#0c1631;--screen-2:#12204a;--housing:#e4e8ef;--housing-2:#c9d0dc;
+  --amber:#ffb02e;--mint:#39e6a8;--cobalt:#4f86ff;--alert:#ff4766;--orange:#ff7a3d;
+  --text:#eef2ff;--dim:#a9b6dc;--paper:#f4f6fa;--ink:#0f1730;--muted:#5a6684;--rule:#dde2ec;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--screen);color:var(--text);font:400 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.w{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.x{font-stretch:125%;font-weight:900;letter-spacing:-.01em}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+
+/* ---------- hero ---------- */
+.hero{padding:40px 0 56px;background:radial-gradient(90% 70% at 85% 10%,rgba(79,134,255,.22),transparent 60%),var(--screen)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px;font-size:15px;color:var(--dim)}
+.top b{color:var(--text);font-stretch:125%;font-weight:900;font-size:17px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{margin:0;font-size:clamp(40px,5.4vw,74px);line-height:.94;text-wrap:balance}
+.lede{margin:20px 0 0;font-size:clamp(17px,1.7vw,20px);color:var(--dim);max-width:42ch}
+form{display:flex;gap:10px;flex-wrap:wrap}
+.tabs{margin-top:26px;display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#0a1228;border:1px solid #22336a}
+.tabs button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-weight:800;font-size:15px;cursor:pointer}
+.tabs button[aria-selected=true]{background:#1b2c5e;color:var(--text)}
+.pane{margin-top:14px}.pane[hidden]{display:none}
+.priv{margin-top:12px;font-size:14px;color:var(--dim)}
+.priv summary{cursor:pointer;font-weight:700;color:var(--text);width:max-content;max-width:100%}
+.priv .field{margin-top:10px}.priv input{min-height:48px;font-size:15px}
+.priv p{margin:8px 0 0;max-width:52ch}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;min-height:150px;padding:20px;border:2px dashed #34478a;border-radius:16px;background:#0a1228;cursor:pointer;color:var(--dim)}
+.drop.over,.drop:hover{border-color:var(--amber);color:var(--text)}
+.drop strong{color:var(--text);font-size:17px}
+.drop small{font-size:13px;max-width:46ch}
+.picked{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.picked span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:8px;background:#1b2c5e}
+.picked:empty{display:none}
+.reports{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.reports .note{font-size:14px;color:var(--dim)}
+.fixsum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 24px;font-size:16px}
+.fixsum b{font-size:26px;font-stretch:125%;font-weight:900;display:block;line-height:1.1}
+.eco{background:#fff;border:1px solid var(--rule);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.eco h3{margin:0;padding:16px 18px 0;font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.eco h3 small{font-size:14px;font-weight:600;color:var(--muted)}
+.cmd{margin:12px 18px 0;position:relative}
+.cmd pre{margin:0;background:var(--ink);color:#e6ecff;border-radius:12px;padding:14px 92px 14px 16px;font:500 13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+.cmd .cp{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:8px;border:0;background:var(--amber);color:#1b1200;font-weight:800;font-size:13px;cursor:pointer}
+.cmd p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.ftable{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
+.ftable th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:800;padding:8px 18px;border-bottom:1px solid var(--rule)}
+.ftable td{padding:10px 18px;border-bottom:1px solid #eef1f6;vertical-align:top}
+.ftable tr:last-child td{border-bottom:0}
+.ftable .nm{font-weight:800;word-break:break-all}
+.ftable .ar{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ftable .ar b{color:#0b6b46}.ftable .ar i{font-style:normal;color:#b0102c;font-weight:700}
+.ftable .tg{display:flex;flex-wrap:wrap;gap:5px}
+.b.tr{background:#eef1f7;color:#3d4970}
+.morefix{margin:10px 18px 16px}
+.field{flex:1 1 200px;position:relative}
+.vh{position:absolute;left:-9999px}
+.field input{width:100%;min-height:58px;padding:0 18px;border-radius:14px;border:2px solid #2a3a6e;background:#0a1228;color:var(--text);font-size:17px}
+.field input::placeholder{color:#7584b0}
+.go{min-height:58px;padding:0 26px;border:0;border-radius:14px;background:var(--amber);color:#1b1200;font-weight:900;font-stretch:115%;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:progress}
+.tries{margin-top:14px;font-size:14px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tries button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2a3a6e;background:transparent;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.tries button:hover{border-color:var(--cobalt)}
+.status{min-height:26px;margin-top:14px;font-weight:700;color:var(--amber)}
+.status.err{color:var(--alert)}
+
+/* scanner machine */
+.machine{background:linear-gradient(#eef1f6,var(--housing));border-radius:28px;padding:18px 18px 16px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),inset 0 -6px 0 var(--housing-2);color:var(--ink)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#4c587a;padding:0 6px 10px}
+.mhead #mrepo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lamp{display:inline-flex;align-items:center;gap:8px;flex:none}
+.lamp i{width:10px;height:10px;border-radius:50%;background:#9aa6bf}
+.scanning .lamp i{background:var(--alert);box-shadow:0 0 12px var(--alert);animation:blink 1s steps(2) infinite}
+.done .lamp i{background:#16a36b;box-shadow:0 0 10px #16a36b}
+@keyframes blink{50%{opacity:.25}}
+.tunnel{position:relative;height:250px;border-radius:16px;background:var(--screen);overflow:hidden;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:100% 4px}
+.belt{position:absolute;left:0;right:0;bottom:34px;height:150px}
+.lane{position:absolute;left:0;top:0;display:flex;gap:14px;white-space:nowrap;will-change:transform}
+.lane.l2{top:76px}
+.bag{display:inline-flex;align-items:center;gap:10px;height:62px;padding:0 18px 0 12px;border-radius:12px;background:#24345f;color:#dfe6ff;font-size:14px;font-weight:600;border:1px solid #33467c;max-width:300px;flex:none}
+.bag::before{content:"";width:26px;height:32px;border-radius:5px;background:linear-gradient(#3d5294,#2c3e74);flex:none;box-shadow:inset 0 6px 0 rgba(255,255,255,.08)}
+.bag span{overflow:hidden;text-overflow:ellipsis}
+.rails{position:absolute;left:0;right:0;bottom:22px;height:10px;background:repeating-linear-gradient(90deg,#1e2b52 0 18px,#16213f 18px 36px)}
+.beam{position:absolute;top:0;bottom:0;left:38%;width:24%;
+  -webkit-backdrop-filter:hue-rotate(185deg) saturate(5) brightness(1.55) contrast(1.2);backdrop-filter:hue-rotate(185deg) saturate(5) brightness(1.55) contrast(1.2);background:rgba(57,230,168,.06);
+  border-left:2px solid rgba(57,230,168,.8);border-right:2px solid rgba(57,230,168,.8);box-shadow:0 0 40px rgba(57,230,168,.25)}
+.flag{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#8fa0d4;z-index:2}
+.flag strong{color:var(--mint);flex:none}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.ro{background:#fff;border-radius:12px;padding:10px 12px;border:1px solid var(--housing-2)}
+.ro b{display:block;font-size:clamp(20px,2.4vw,28px);font-stretch:125%;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.ro span{font-size:12px;color:#55617f;font-weight:600}
+.ro.hot b{color:#d81f3d}
+@media(prefers-reduced-motion:no-preference){.scanning .lane{animation:ride 22s linear infinite}.scanning .lane.l2{animation-duration:30s}.idle .lane{animation:ride 70s linear infinite}}
+@keyframes ride{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- results ---------- */
+#results{display:none}
+.verdict{padding:64px 0 40px;background:linear-gradient(180deg,var(--screen-2),var(--screen))}
+.vgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(26px,5vw,56px);align-items:center}
+.tag{position:relative;width:clamp(170px,22vw,230px);aspect-ratio:3/4;border-radius:18px 18px 26px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0c1631;transform:rotate(-4deg);box-shadow:0 30px 60px -24px rgba(0,0,0,.7);margin-top:30px}
+.tag::before{content:"";position:absolute;top:16px;width:26px;height:26px;border-radius:50%;background:var(--screen-2);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+.tag::after{content:"";position:absolute;top:-52px;left:calc(50% - 1px);width:3px;height:72px;background:#c9d0dc;transform:rotate(12deg);transform-origin:bottom}
+.tag .g{font-size:clamp(110px,14vw,150px);line-height:.9;margin-top:22px}
+.tag .s{font-size:15px;font-weight:800}
+@media(prefers-reduced-motion:no-preference){.tag.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{transform:rotate(-30deg) scale(.4);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}}
+.vtext h2{margin:0;font-size:clamp(30px,4.4vw,52px);line-height:1;word-break:break-word}
+.vtext .persona{margin:14px 0 6px;font-size:clamp(22px,2.6vw,30px)}
+.vtext p{margin:0;color:var(--dim);max-width:56ch}
+.meta{margin-top:12px;font-size:14px;color:#7f8db8;max-width:80ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-top:36px}
+.st{border-radius:16px;padding:16px 18px;background:#121f47;border:1px solid #22336a}
+.st b{display:block;font-size:clamp(24px,2.2vw,30px);font-stretch:125%;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.st span{font-size:14px;color:var(--dim)}
+.st.red b{color:var(--alert)}.st.amber b{color:var(--amber)}.st.mint b{color:var(--mint)}.st.blue b{color:#8eb0ff}
+
+.wrapped{padding:30px 0 64px;background:var(--screen)}
+.wgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:start}
+.card{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#0a1228;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.card canvas{position:absolute;inset:0;width:100%;height:100%}
+.ticks{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+.ticks i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);cursor:pointer}
+.ticks i.on{background:#fff}
+.tapzones{position:absolute;inset:24px 0 0;display:grid;grid-template-columns:1fr 1fr;z-index:2}
+.tapzones button{background:transparent;border:0;cursor:pointer}
+.nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid #2f4280;background:transparent;color:var(--text);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.solid{background:var(--amber);border-color:var(--amber);color:#1b1200}
+.btn:hover{border-color:var(--cobalt)}
+.share h3{margin:0 0 8px;font-size:clamp(24px,3vw,34px);line-height:1.05}
+.share p{color:var(--dim);margin:0 0 16px}
+.caption{background:#0a1228;border:1px solid #22336a;border-radius:14px;padding:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;color:#dfe6ff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.light{background:var(--paper);color:var(--ink)}
+.sec{padding:64px 0}
+.sec h2{margin:0 0 6px;font-size:clamp(28px,3.8vw,44px);line-height:1}
+.sec .sub{margin:0 0 26px;color:var(--muted);max-width:68ch}
+.dark .sub{color:var(--dim)}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.door{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.door.risky{border-color:#ffb3c0;box-shadow:inset 4px 0 0 var(--alert)}
+.door .k{font-size:13px;font-weight:800;color:var(--muted)}
+.door .f{font-weight:800;font-size:16px;word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:8px;background:#eef1f7;color:#2b3658;word-break:break-all}
+.chip.v{background:#ffe3e8;color:#b0102c;border:0;cursor:pointer;font-family:inherit}
+.chip.v:hover{background:#ffcfd8}
+.empty{background:#fff;border:1px dashed var(--housing-2);border-radius:16px;padding:22px;color:var(--muted)}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.fbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rule);background:#fff;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.fbtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fbtn .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.search{flex:1 1 220px;min-height:42px;padding:0 14px;border-radius:12px;border:1.5px solid var(--rule);font-size:16px;background:#fff;color:var(--ink)}
+.count{font-size:14px;color:var(--muted);margin:0 0 10px}
+.vlist{display:grid;gap:10px}
+.v{background:#fff;border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.v summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px}
+.v summary::-webkit-details-marker{display:none}
+.v[open] summary{background:#f8f9fc}
+.sev{font-size:12px;font-weight:900;font-stretch:115%;padding:6px 9px;border-radius:8px;color:#fff;white-space:nowrap}
+.sev.CRITICAL{background:#c8102e}.sev.HIGH{background:#d9480f}.sev.MEDIUM{background:#e7a000;color:#1b1200}.sev.LOW{background:#6b7894}.sev.UNKNOWN{background:#c3cad8;color:#26304d}
+.v .id{font-weight:800;font-size:15px}
+.v .pk{font-size:14px;color:var(--muted);word-break:break-all}
+.v .badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.b{font-size:12px;font-weight:800;padding:4px 8px;border-radius:7px;white-space:nowrap}
+.b.door{background:#ffe3e8;color:#b0102c}.b.used{background:#fff1d6;color:#8a5600}.b.fix{background:#dcf7ec;color:#0b6b46}
+.vbody{padding:0 16px 16px;font-size:15px;color:#2b3658;border-top:1px solid var(--rule)}
+.vbody p{margin:12px 0 8px}
+.vbody ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px;word-break:break-all}
+.vbody a{color:#1d4fd8;font-weight:700}
+.more{margin-top:14px}
+
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.recent a{display:flex;align-items:center;gap:12px;text-decoration:none;background:#121f47;border:1px solid #22336a;border-radius:14px;padding:12px 14px}
+.recent a:hover{border-color:var(--cobalt)}
+.recent .gr{width:40px;height:46px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-stretch:125%;font-size:22px;color:#0c1631;flex:none}
+.recent strong{display:block;font-size:15px;word-break:break-word}
+.recent span span{font-size:13px;color:var(--dim)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:22px}
+.how h3{margin:0 0 6px;font-size:18px}
+.how p{margin:0;color:var(--dim);font-size:15px}
+footer{border-top:1px solid #22336a;padding:30px 0 46px;color:var(--dim);font-size:15px}
+footer .by{font-size:18px;color:var(--text);margin-bottom:6px}
+
+@media(max-width:900px){.hero-grid,.wgrid{grid-template-columns:minmax(0,1fr)}.cardcol{max-width:420px;width:100%;margin:0 auto}}
+@media(max-width:620px){.ftable thead{display:none}.ftable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-bottom:1px solid #eef1f6}.ftable td{border:0;padding:2px 18px}.ftable td.tgc{grid-column:1/-1}
+  .vgrid{grid-template-columns:minmax(0,1fr);justify-items:start}.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.tunnel{height:210px}.belt{height:130px}.bag{height:54px}.lane.l2{top:66px}
+  .v summary{grid-template-columns:auto minmax(0,1fr)}.v .badges{grid-column:1/-1;justify-content:flex-start}}
+
+
+.top nav{display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border-radius:10px;color:var(--dim)}
+.top nav a[aria-current]{background:#1b2c5e;color:var(--text)}
+.top nav a:hover{color:var(--text)}
+form.u{margin-top:28px}
+.habits{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.hb{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.hb h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.hb h3 b{font-size:26px;font-stretch:125%;font-weight:900;font-variant-numeric:tabular-nums}
+.hb .meter{height:10px;border-radius:6px;background:#eef1f7;overflow:hidden}.hb .meter i{display:block;height:100%;border-radius:6px}
+.hb p{margin:0;font-size:14.5px;color:var(--muted)}
+.hb .tip{font-size:13.5px;color:var(--ink);background:#f4f6fa;border-radius:10px;padding:10px 12px}
+.hb .tip code{font-size:12.5px;background:#e6eaf3;padding:1px 5px;border-radius:5px}
+.rlist{display:grid;gap:10px}
+.rr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:16px;padding:14px 16px}
+.rr .gr{width:44px;height:52px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-stretch:125%;font-size:24px;color:#0c1631}
+.rr .gr.na{background:#eef1f7;color:#7d88a6;font-size:13px;font-stretch:100%;text-align:center;line-height:1.1}
+.rr h3{margin:0;font-size:17px;word-break:break-word}
+.rr h3 a{text-decoration:none}.rr h3 a:hover{text-decoration:underline}
+.rr .ds{font-size:14px;color:var(--muted);margin-top:2px}
+.rr .ticks2{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tk{font-size:12px;font-weight:800;padding:4px 8px;border-radius:7px}
+.tk.y{background:#dcf7ec;color:#0b6b46}.tk.n{background:#eef1f7;color:#6b7894}.tk.bad{background:#ffe3e8;color:#b0102c}
+.rr .go2{font-size:14px;font-weight:800;white-space:nowrap}
+.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:28px}
+.sp div{border-radius:16px;padding:18px 20px;background:#121f47;border:1px solid #22336a}
+.sp small{display:block;font-size:13px;font-weight:800;color:var(--dim);margin-bottom:4px}
+.sp strong{display:block;font-size:21px;font-stretch:115%;font-weight:900;line-height:1.15}
+.sp p{margin:6px 0 0;color:var(--dim);font-size:15px}
+.sp .good strong{color:var(--mint)}.sp .bad strong{color:var(--amber)}
+.recent a img{width:40px;height:40px;border-radius:50%;flex:none}
+@media(max-width:620px){.rr{grid-template-columns:auto minmax(0,1fr)}.rr .go2{grid-column:2}}
+
+</style></head><body>
+
+<header class="hero">
+  <div class="w">
+    <div class="top"><b>Who's in your code?</b><nav aria-label="Tools"><a href="../">Scan a repo</a><a href="./" aria-current="page">Your coder Wrapped</a></nav></div>
+    <div class="hero-grid">
+      <div>
+        <h1 class="x">How securely did you code this year?</h1>
+        <p class="lede">Paste your GitHub username. We X-ray every repo you pushed in 2026, check each package against known CVEs, look at your security habits, and wrap your year as a coder into cards you can post.</p>
+        <form id="f" class="u" autocomplete="off">
+          <div class="field"><label for="user" class="vh">GitHub username</label>
+            <input id="user" placeholder="your GitHub username" spellcheck="false" autocapitalize="off" required></div>
+          <button class="go" id="go" type="submit">Wrap my year</button>
+        </form>
+        <div class="tries">Try: <span id="ex" style="display:contents"></span></div>
+        <div class="status" id="status" aria-live="polite"></div>
+      </div>
+      <div class="machine idle" id="machine" aria-hidden="true">
+        <div class="mhead"><span class="lamp"><i></i><span id="mstate">Ready</span></span><span id="mrepo">Belt 2</span></div>
+        <div class="tunnel">
+          <div class="flag"><span id="flagL">Waiting for a coder</span><strong id="flagR"></strong></div>
+          <div class="belt"><div class="lane" id="lane1"></div><div class="lane l2" id="lane2"></div></div>
+          <div class="rails"></div>
+          <div class="beam"></div>
+        </div>
+        <div class="readouts">
+          <div class="ro"><b id="r1">0</b><span>repos</span></div>
+          <div class="ro"><b id="r2">0</b><span>commits in 2026</span></div>
+          <div class="ro"><b id="r3">0</b><span>packages</span></div>
+          <div class="ro hot"><b id="r4">0</b><span>known CVEs</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<div id="results">
+  <section class="verdict"><div class="w">
+    <div class="vgrid">
+      <div class="tag" id="tag"><div class="g x" id="grade">?</div><div class="s" id="score"></div></div>
+      <div class="vtext">
+        <h2 class="x" id="rname"></h2>
+        <div class="persona x" id="persona"></div>
+        <p id="personaLine"></p>
+        <div class="meta" id="rmeta"></div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="sp" id="sp"></div>
+  </div></section>
+
+  <section class="wrapped"><div class="w wgrid">
+    <div class="cardcol">
+      <div class="card" id="card"><div class="ticks" id="ticks"></div><div class="tapzones"><button type="button" id="tapPrev" aria-label="Previous card"></button><button type="button" id="tapNext" aria-label="Next card"></button></div><canvas id="cv" width="1080" height="1350" role="img" aria-label="Story card"></canvas></div>
+      <div class="nav">
+        <button class="btn" type="button" id="prev">Back</button>
+        <button class="btn" type="button" id="next">Next</button>
+        <span style="flex:1"></span>
+        <button class="btn solid" type="button" id="dl1">Save card</button>
+        <button class="btn" type="button" id="dlall">Save all</button>
+      </div>
+    </div>
+    <div class="share">
+      <h3 class="x">Your Secure Coder Wrapped</h3>
+      <p>Tap the card to flip through your year, save the ones you like, and post them. Here's a caption to go with it.</p>
+      <div class="caption" id="caption"></div>
+      <div class="row">
+        <button class="btn solid" type="button" id="copyCap">Copy caption</button>
+        <a class="btn" id="shareX" target="_blank" rel="noopener">Post on X</a>
+        <a class="btn" id="shareLi" target="_blank" rel="noopener">Share on LinkedIn</a>
+        <button class="btn" type="button" id="copyLink">Copy link</button>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="light sec"><div class="w">
+    <h2 class="x">Your security habits</h2>
+    <p class="sub">What your repos do to stay safe without you thinking about it. Each one comes with the quickest way to improve it.</p>
+    <div class="habits" id="habits"></div>
+  </div></section>
+
+  <section class="light sec" style="padding-top:0" id="fixSec"><div class="w">
+    <h2 class="x">Fix these first</h2>
+    <p class="sub" id="fixSub"></p>
+    <div class="eco"><table class="ftable"><thead><tr><th>Package</th><th>Upgrade</th><th>Why</th></tr></thead><tbody id="fixRows"></tbody></table><div style="height:8px"></div></div>
+  </div></section>
+
+  <section class="light sec" style="padding-top:0"><div class="w">
+    <h2 class="x">Repo by repo</h2>
+    <p class="sub" id="repoSub"></p>
+    <div class="rlist" id="rlist"></div>
+  </div></section>
+</div>
+
+<section class="sec dark"><div class="w">
+  <h2 class="x">Recently wrapped</h2>
+  <p class="sub">Coders who put their year through the X-ray. Open one to see their Wrapped.</p>
+  <div class="recent" id="recent"><p style="color:var(--dim)">Loading…</p></div>
+</div></section>
+
+<section class="sec dark" style="padding-top:0"><div class="w">
+  <h2 class="x">How your grade is worked out</h2>
+  <div class="how">
+    <div><h3>Your 2026 repos</h3><p>We take up to 15 of your own repos pushed this year, newest first. Forks and archived repos are skipped. If you pushed nothing this year, we use your most recent ones.</p></div>
+    <div><h3>Dependencies, 60 points</h3><p>Every lock file is checked against OSV.dev. Critical and high CVEs cost the most, and packages you list directly count more than ones pulled in by others.</p></div>
+    <div><h3>Habits, 40 points</h3><p>Lock files committed, Dependabot or Renovate turned on, a security scanner in CI, a SECURITY.md, and no .env files or private keys in the repo.</p></div>
+    <div><h3>Bonus</h3><p>A few extra points for merging automated patches this year and for commits that fix security issues.</p></div>
+  </div>
+  <p style="color:var(--dim);font-size:14px;margin-top:22px">Public repos only. Nothing is cloned or run. Results are kept for 24 hours so they can be shared. A known CVE in a package doesn't always mean your code can be attacked through it, and a grade is a nudge, not an audit.</p>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <div class="by">Made by <a href="https://www.linkedin.com/in/soumyaswarrup/" target="_blank" rel="noopener">Soumya Swarup Sahoo</a></div>
+  Data from GitHub and OSV.dev. Not affiliated with either.
+  Want every pull request checked before it ships? <a href="https://www.codeant.ai" target="_blank" rel="noopener">CodeAnt AI</a> scans dependencies, secrets and code on each PR.
+</div></footer>
+
+<script>
+{
+const API='https://dutremkveswqyyyrtpia.supabase.co';
+const KEY='sb_publishable_RsGHS9iGZ74T1sTEEQm8yg_EB86_32Z';
+const SITE=location.origin+location.pathname;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v||0).toLocaleString('en-US');
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GRADE_COL={A:'#39e6a8',B:'#4f86ff',C:'#ffb02e',D:'#ff7a3d',F:'#ff4766'};
+const SEV_COL={CRITICAL:'#ff3355',HIGH:'#ff7a3d',MEDIUM:'#ffb02e',LOW:'#8fa0d4',UNKNOWN:'#56658f'};
+const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+let D=null,AV=null;
+
+['tj','sindresorhus','soumyaswarrup','yyx990803','gaearon'].forEach(u=>{const b=document.createElement('button');b.type='button';b.textContent=u;b.onclick=()=>{$('user').value=u;run()};$('ex').appendChild(b)});
+
+/* ---------- scanner machine ---------- */
+const IDLE=['my-portfolio','api-server','dotfiles','cli-tool','side-project','react-app','scraper','bot','infra','notes-app','game-jam','ml-experiments'];
+function fill(names){const half=Math.ceil(names.length/2);const mk=a=>{const h=a.map(p=>`<span class="bag"><span>${esc(p.length>30?p.slice(0,29)+'…':p)}</span></span>`).join('');return h+h};
+  $('lane1').innerHTML=mk(names.slice(0,half));$('lane2').innerHTML=mk(names.slice(half).length?names.slice(half):names)}
+fill(IDLE);
+function mstate(cls,label){const m=$('machine');m.classList.remove('idle','scanning','done');m.classList.add(cls);$('mstate').textContent=label}
+function countTo(el,to,ms=900){const from=Number(el.dataset.v||0);el.dataset.v=to;if(RM()||to==null){el.textContent=to==null?'–':num(to);return}
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=num(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+/* ---------- canvas story cards ---------- */
+const cv=$('cv'),x=cv.getContext('2d');
+function f(w,px,wide){x.font=`${w} ${px}px Archivo, sans-serif`;if('fontStretch' in x)x.fontStretch=wide?'ultra-expanded':'normal'}
+function T(s,px,y,o={}){f(o.w||900,px,o.wide!==false);x.fillStyle=o.c||'#eef2ff';x.textAlign=o.a||'left';x.fillText(s,o.x??84,y);x.textAlign='left'}
+function fit(s,max,start,wide=true,w=900){let px=start;f(w,px,wide);while(x.measureText(s).width>max&&px>24){px-=3;f(w,px,wide)}return px}
+function lines(s,px,maxW,w,wide){f(w,px,wide);const out=[];let line='';for(const word of String(s).split(' ')){const t=line?line+' '+word:word;if(x.measureText(t).width>maxW&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
+function para(s,px,y,maxW,o={}){lines(s,px,maxW,o.w||500,false).slice(0,o.max||6).forEach(l=>{T(l,px,y,{...o,w:o.w||500,wide:false});y+=px*1.34});return y}
+function head(s,y,maxW,start,o={}){let px=start,ls;for(;px>36;px-=4){ls=lines(s,px,maxW,900,true);if(ls.length<=(o.max||3)&&ls.every(l=>x.measureText(l).width<=maxW))break}ls.forEach(l=>{T(l,px,y,o);y+=px*1.02});return y}
+function screen(tint){x.fillStyle='#0c1631';x.fillRect(0,0,1080,1350);
+  const g=x.createRadialGradient(860,240,40,860,240,800);g.addColorStop(0,tint||'rgba(79,134,255,.35)');g.addColorStop(1,'rgba(12,22,49,0)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.fillStyle='rgba(255,255,255,.035)';for(let y=0;y<1350;y+=6)x.fillRect(0,y,1080,1)}
+function label(s,y,c){f(700,28,false);x.fillStyle=c||'#a9b6dc';x.fillText(s,84,y)}
+function foot(c){f(700,24,false);x.fillStyle=c||'#7f8db8';x.fillText('SECURE CODER WRAPPED 2026',84,1282);x.textAlign='right';x.fillText('@'+D.user.login,996,1282);x.textAlign='left'}
+function suitcase(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);
+  const blob=(px,py,r,c)=>{const g=x.createRadialGradient(px,py,4,px,py,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+  x.fillStyle='rgba(79,134,255,.16)';x.strokeStyle='rgba(143,176,255,.75)';x.lineWidth=6;x.beginPath();x.roundRect(-220,-150,440,300,36);x.fill();x.stroke();
+  x.beginPath();x.roundRect(-70,-200,140,60,20);x.stroke();
+  blob(-110,-30,120,'rgba(255,176,46,.85)');blob(60,40,110,'rgba(57,230,168,.8)');blob(140,-60,70,'rgba(79,134,255,.95)');blob(-30,90,60,'rgba(255,71,102,.95)');
+  x.restore()}
+function bar(y,lab,val,max,col){f(700,30,false);x.fillStyle='#dfe6ff';x.fillText(lab,84,y);x.textAlign='right';x.fillText(num(val),996,y);x.textAlign='left';
+  x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.roundRect(84,y+18,912,22,11);x.fill();x.fillStyle=col;x.beginPath();x.roundRect(84,y+18,Math.max(val?22:0,912*(max?val/max:0)),22,11);x.fill()}
+function pill(s,px0,y,bg,fg){f(900,30,true);const w=x.measureText(s).width+48;x.fillStyle=bg;x.beginPath();x.roundRect(px0,y,w,58,12);x.fill();x.fillStyle=fg;x.fillText(s,px0+24,y+40);return w}
+function gradeTag(cx,cy,g,col){x.save();x.translate(cx,cy);x.rotate(-.07);x.strokeStyle='#c9d0dc';x.lineWidth=5;x.beginPath();x.moveTo(0,-180);x.lineTo(40,-300);x.stroke();
+  x.fillStyle=col;x.beginPath();x.roundRect(-160,-210,320,420,[30,30,44,44]);x.fill();
+  x.fillStyle='#0c1631';x.beginPath();x.arc(0,-172,20,0,7);x.fill();f(900,280,true);x.textAlign='center';x.fillText(g,0,130);x.textAlign='left';x.restore()}
+function belt(alertIdx){const y=1090;x.fillStyle='rgba(143,160,212,.16)';x.fillRect(0,y+120,1080,14);
+  for(let i=0;i<40;i++){x.fillStyle=i%2?'rgba(143,160,212,.10)':'rgba(143,160,212,.2)';x.fillRect(i*30,y+136,30,8)}
+  const W=[200,150,240,170,210];let px=30;
+  W.forEach((w,i)=>{const bad=i===alertIdx;x.fillStyle=bad?'rgba(255,71,102,.22)':'rgba(79,134,255,.14)';x.strokeStyle=bad?'#ff4766':'rgba(143,176,255,.55)';x.lineWidth=bad?5:3;
+    x.beginPath();x.roundRect(px,y,w,110,18);x.fill();x.stroke();
+    const blob=(bx,by,r,c)=>{const g=x.createRadialGradient(bx,by,2,bx,by,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(bx,by,r,0,7);x.fill()};
+    blob(px+w*.32,y+52,38,i%2?'rgba(57,230,168,.7)':'rgba(255,176,46,.75)');blob(px+w*.7,y+60,30,bad?'rgba(255,71,102,1)':'rgba(79,134,255,.85)');
+    px+=w+22})}
+const yearOf=iso=>new Date(iso).getFullYear();
+const short=(p,n)=>p.length>n?'…'+p.slice(-(n-1)):p;
+
+function circleImg(img,cx,cy,r){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.clip();x.drawImage(img,cx-r,cy-r,r*2,r*2);x.restore();x.strokeStyle='rgba(143,176,255,.8)';x.lineWidth=8;x.beginPath();x.arc(cx,cy,r+4,0,7);x.stroke()}
+function check(y,lab,val,good){f(700,34,false);x.fillStyle='#dfe6ff';x.fillText(lab,170,y);
+  const ok=val===null?null:good(val);x.fillStyle=ok===null?'rgba(143,160,212,.35)':ok===true?'#39e6a8':ok==='mid'?'#ffb02e':'#ff4766';x.beginPath();x.arc(112,y-12,26,0,7);x.fill();
+  f(900,30,true);x.fillStyle='#0c1631';x.textAlign='center';x.fillText(ok===null?'–':ok===true?'✓':ok==='mid'?'~':'✗',112,y-1);x.textAlign='right';f(800,34,false);x.fillStyle=ok===null?'#8fa0d4':'#eef2ff';x.fillText(val===null?'n/a':typeof val==='number'?val+'%':val,996,y);x.textAlign='left'}
+
+function build(){
+  const d=D,v=d.vulns,s=v.severity,a=d.activity,h=d.habits,cards=[];
+  const langs=Object.entries(d.languages.byFiles||{}).filter(([l])=>l!=='Other').sort((p,q)=>q[1]-p[1]);
+  const scanned=d.repos.filter(r=>!r.error).length;
+  cards.push(()=>{screen();if(AV)circleImg(AV,780,330,170);else suitcase(740,330,1);label('Secure Coder Wrapped 2026',150,'#39e6a8');
+    let y=head('How securely did you code this year?',640,912,100,{max:3});T('@'+d.user.login,fit('@'+d.user.login,912,64),y+36,{c:'#ffb02e'});
+    para(`We put ${scanned} of your repos through the X-ray. Swipe to see what came out.`,38,y+120,880,{c:'#a9b6dc'});foot()});
+  cards.push(()=>{screen('rgba(57,230,168,.25)');label('Your 2026 on the belt',150);
+    const big=a.commits!=null?a.commits:scanned;T(num(big),fit(num(big),912,300),440);T(a.commits!=null?'commits this year':'repos scanned',fit('commits this year',912,64),530,{c:'#39e6a8'});
+    let y=660;if(langs.length){langs.slice(0,4).forEach(([l,c])=>{bar(y,l+' files',c,langs[0][1],'#39e6a8');y+=96})}
+    para(`Across ${d.reposInYear||scanned} repo${(d.reposInYear||scanned)===1?'':'s'} you pushed in ${d.year}.`,36,y+30,900,{c:'#dfe6ff'});foot()});
+  if(d.deps.packages)cards.push(()=>{screen('rgba(79,134,255,.35)');label('Strangers you let in',150,'#8fb0ff');T(num(d.deps.packages),fit(num(d.deps.packages),912,300),440,{c:'#8fb0ff'});
+    let y=para('open-source packages ride along in your code. Every one is written by someone you’ve never met.',40,540,900,{c:'#dfe6ff',w:600});
+    const eco=Object.entries(d.deps.ecosystems).sort((p,q)=>q[1]-p[1]);y+=40;eco.slice(0,3).forEach(([e,c])=>{bar(y,e,c,eco[0][1],'#4f86ff');y+=96});foot()});
+  cards.push(()=>{const n=v.advisories;screen(n?'rgba(255,71,102,.35)':'rgba(57,230,168,.3)');label('Contraband found',150,n?'#ff4766':'#39e6a8');
+    T(num(n),fit(num(n),912,320),460,{c:n?'#ff4766':'#39e6a8'});T(n===1?'known vulnerability':'known vulnerabilities',fit('known vulnerabilities',912,64),550);
+    if(n){let y=690;const rows=[['Critical',s.CRITICAL,SEV_COL.CRITICAL],['High',s.HIGH,SEV_COL.HIGH],['Medium',s.MEDIUM,SEV_COL.MEDIUM],['Low',s.LOW,SEV_COL.LOW],['Unrated',s.UNKNOWN,SEV_COL.UNKNOWN]].filter(r=>r[1]);const mx=Math.max(...rows.map(r=>r[1]));rows.forEach(r=>{bar(y,r[0],r[1],mx,r[2]);y+=96})}
+    else para(d.deps.packages?'Nothing known in any package version you lock. Clean bags all year.':'We didn’t find lock files to check. Commit them so we, and you, know exactly what ships.',40,690,900,{c:'#dfe6ff'});foot()});
+  if(d.offender&&d.offender.repos.length>1)cards.push(()=>{screen('rgba(255,122,61,.3)');label('Repeat offender',150,'#ff7a3d');let y=head(d.offender.name,360,912,110,{max:2,c:'#ffb02e'});
+    y=para(`followed you into ${d.offender.repos.length} repos with ${d.offender.advisories} known vulnerabilit${d.offender.advisories===1?'y':'ies'}.`,42,y+40,900,{c:'#dfe6ff',w:600});
+    if(d.offender.fixTo)para(`Upgrade to ${d.offender.fixTo} once and every one of them gets cleaner.`,36,y+30,900,{c:'#39e6a8',w:700});belt(3);foot()});
+  if(d.riskiest||d.cleanest)cards.push(()=>{screen('rgba(255,176,46,.28)');label('Heaviest bag, lightest bag',150,'#ffb02e');let y=300;
+    if(d.riskiest){f(700,30,false);x.fillStyle='#ff4766';x.fillText('Most contraband',84,y);y=head(d.riskiest.name,y+100,912,92,{max:2});y=para(`${d.riskiest.vulns} known vulnerabilit${d.riskiest.vulns===1?'y':'ies'}${d.riskiest.worst?`, the worst is ${d.riskiest.worst.key} in ${d.riskiest.worst.pkg}`:''}.`,36,y+10,900,{c:'#dfe6ff'})+60}
+    if(d.cleanest){f(700,30,false);x.fillStyle='#39e6a8';x.fillText('Cleanest',84,y);y=head(d.cleanest.name,y+100,912,92,{max:2});para(`${num(d.cleanest.packages)} package${d.cleanest.packages===1?'':'s'}, zero known vulnerabilities.`,36,y+10,900,{c:'#dfe6ff'})}
+    belt(d.riskiest?1:-1);foot()});
+  if(a.botPatches||a.securityCommits)cards.push(()=>{screen('rgba(57,230,168,.3)');label('Patches you shipped',150,'#39e6a8');
+    const big=a.botPatches||a.securityCommits;T(num(big),fit(num(big),700,300),440,{c:'#39e6a8'});
+    let y=para(a.botPatches?`automated patches from Dependabot and Renovate merged into your repos this year.`:`commits this year that mention security, a vulnerability or a CVE.`,42,540,900,{c:'#dfe6ff',w:600});
+    if(a.botPatches&&a.securityCommits)para(`Plus ${a.securityCommits} commit${a.securityCommits===1?'':'s'} of your own fixing security issues.`,38,y+40,900,{c:'#a9b6dc'});belt(-1);foot()});
+  cards.push(()=>{screen('rgba(79,134,255,.3)');label('Your security habits',150,'#8fb0ff');let y=head('How your repos look after themselves',300,912,76,{max:2})+60;
+    const g3=(hi,lo)=>v=>v>=hi?true:v>=lo?'mid':false;check(y,'Lock files committed',h.lock,g3(80,40));y+=110;check(y,'Automatic updates',h.autoUpdate,g3(60,25));y+=110;check(y,'Security scan in CI',h.ciScan,g3(50,15));y+=110;
+    check(y,'SECURITY.md',h.securityMd,g3(50,15));y+=110;check(y,'No secret files committed',h.secretRepos.length?`${h.secretRepos.length} repo${h.secretRepos.length===1?'':'s'}`:'clean',v=>v==='clean');foot()});
+  cards.push(()=>{screen('rgba(57,230,168,.22)');label('Your superpower',150,'#39e6a8');let y=head(d.superpower.title,270,912,84,{max:2,c:'#39e6a8'});y=para(d.superpower.line,36,y+10,900,{c:'#dfe6ff',max:3});
+    y=Math.max(y+90,700);label('Your blind spot',y,'#ffb02e');y=head(d.blindSpot.title,y+110,912,84,{max:2,c:'#ffb02e'});para(d.blindSpot.line,36,y+10,900,{c:'#dfe6ff',max:3});foot()});
+  cards.push(()=>{const c=GRADE_COL[d.grade];screen(rgba(c,.32));gradeTag(780,420,d.grade,c);label('Your 2026 secure coder grade',150);
+    T(`${d.score}/100`,72,300,{c});let y=head(d.persona,760,912,100,{max:2});para(d.personaLine,40,y+30,900,{c:'#dfe6ff'});foot()});
+  cards.push(()=>{screen('rgba(79,134,255,.35)');label('Before 2027',150,'#39e6a8');let y=head('Catch it in the pull request, not the Wrapped.',330,912,90,{max:4});
+    para('CodeAnt AI checks dependencies, secrets and code on each PR, so next year’s bags come out clean.',38,y+30,900,{c:'#dfe6ff'});
+    belt(-1);f(700,30,false);x.fillStyle='#ffb02e';x.fillText('Made by Soumya Swarup Sahoo',84,1030);foot()});
+  return cards}
+
+/* ---------- carousel ---------- */
+let cards=[],cur=0;const ticks=$('ticks');
+function show(){if(!cards.length)return;cards[cur]();[...ticks.children].forEach((t,i)=>t.classList.toggle('on',i<=cur));cv.setAttribute('aria-label',`Story card ${cur+1} of ${cards.length}`)}
+function go(k){if(!cards.length)return;cur=(cur+k+cards.length)%cards.length;show()}
+$('prev').onclick=$('tapPrev').onclick=()=>go(-1);$('next').onclick=$('tapNext').onclick=()=>go(1);
+ticks.onclick=ev=>{const i=ev.target.dataset.i;if(i!=null){cur=+i;show()}};
+document.addEventListener('keydown',ev=>{if(!D||ev.target.closest('input,textarea'))return;if(ev.key==='ArrowLeft')go(-1);if(ev.key==='ArrowRight')go(1)});
+function save(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`secure-coder-wrapped-${D.user.login}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
+$('dl1').onclick=async()=>{await save(cur);show()};
+$('dlall').onclick=async()=>{for(let k=0;k<cards.length;k++){await save(k);await new Promise(r=>setTimeout(r,350))}show()};
+function copy(t,el,done){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const o=el.textContent;el.textContent=done;setTimeout(()=>el.textContent=o,1600)}).catch(()=>{el.textContent='Copy failed. Select the text instead.'})}
+
+/* ---------- results ---------- */
+const pc=v=>v==null?'–':v+'%';
+function renderVerdict(){
+  const d=D,v=d.vulns,s=v.severity,a=d.activity;
+  const tag=$('tag');tag.style.background=GRADE_COL[d.grade];tag.classList.remove('pop');void tag.offsetWidth;tag.classList.add('pop');
+  $('grade').textContent=d.grade;$('score').textContent=`${d.score} / 100`;
+  $('rname').textContent='@'+d.user.login;$('persona').textContent=d.persona;$('personaLine').textContent=d.personaLine;
+  const scanned=d.repos.filter(r=>!r.error).length;
+  $('rmeta').textContent=`${d.user.name!==d.user.login?d.user.name+'. ':''}${scanned} repo${scanned===1?'':'s'} scanned${d.usedFallback?` (no pushes in ${d.year}, so we used your most recent ones)`:`, out of ${d.reposInYear} you pushed in ${d.year}`}. Score: ${d.parts.dependencies} of 60 for dependencies, ${d.parts.habits} of 40 for habits${d.parts.bonus?`, plus ${d.parts.bonus} bonus`:''}.`;
+  const st=[['blue',a.commits,'commits in '+d.year],['blue',scanned,'repos scanned'],['blue',d.deps.packages,'packages checked'],['red',v.advisories,'known vulnerabilities'],['red',s.CRITICAL,'critical'],['amber',s.HIGH,'high'],['mint',v.fixable,'have a fix ready'],['mint',a.botPatches,'bot patches merged'],['mint',a.securityCommits,'security fix commits']];
+  $('stats').innerHTML=st.map(([c,n,l])=>`<div class="st ${c}"><b>${n==null?'–':num(n)}</b><span>${esc(l)}</span></div>`).join('');
+  $('sp').innerHTML=`<div class="good"><small>Superpower</small><strong>${esc(d.superpower.title)}</strong><p>${esc(d.superpower.line)}</p></div><div class="bad"><small>Blind spot</small><strong>${esc(d.blindSpot.title)}</strong><p>${esc(d.blindSpot.line)}</p></div>`;
+  const link=`${SITE}?user=${encodeURIComponent(d.user.login)}`;
+  const cap=`My ${d.year} Secure Coder Wrapped is in.\n\nGrade ${d.grade}: ${d.persona}.\n${a.commits!=null?`${num(a.commits)} commits, `:''}${scanned} repos through the X-ray, ${num(v.advisories)} known vulnerabilities in my dependencies${s.CRITICAL?` (${s.CRITICAL} critical)`:''}.\nSuperpower: ${d.superpower.title}.\nBlind spot: ${d.blindSpot.title}.\n\nHow securely did you code this year? ${link}\n#SecureCoderWrapped #AppSec #GitHub`;
+  $('caption').textContent=cap;
+  $('copyCap').onclick=ev=>copy(cap,ev.currentTarget,'Caption copied');
+  $('copyLink').onclick=ev=>copy(link,ev.currentTarget,'Link copied');
+  $('shareX').href=`https://twitter.com/intent/tweet?text=${encodeURIComponent(`My ${d.year} Secure Coder grade: ${d.grade}, ${d.persona}. ${num(v.advisories)} known CVEs in my dependencies. How securely did you code this year?`)}&url=${encodeURIComponent(link)}`;
+  $('shareLi').href=`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`;
+}
+function renderHabits(){
+  const h=D.habits,col=v=>v==null?'#c3cad8':v>=70?'#16a36b':v>=30?'#e7a000':'#d9480f';
+  const sec=h.secretRepos;
+  const items=[
+    ['Lock files committed',h.lock,'Repos with a package manifest that also commit a lock file, so every install gets exactly the versions you tested.','Run your install once and commit <code>package-lock.json</code>, <code>poetry.lock</code>, <code>uv.lock</code> or <code>Cargo.lock</code>. Libraries skip this on purpose; apps shouldn’t.'],
+    ['Automatic updates',h.autoUpdate,'Repos with dependencies that have Dependabot or Renovate set up to open upgrade pull requests for you.','Add <code>.github/dependabot.yml</code> with one entry per package manager, or turn on Dependabot security updates in the repo settings.'],
+    ['Security scan in CI',h.ciScan,'Repos whose GitHub Actions run a security scanner such as CodeQL, Snyk, Trivy, Semgrep, gitleaks or an audit command.','Turn on code scanning with CodeQL from the repo’s Security tab. It’s free for public repos and takes a few clicks.'],
+    ['SECURITY.md',h.securityMd,'Repos that tell researchers how to report a vulnerability privately instead of opening a public issue.','Add a short <code>SECURITY.md</code> with a contact, or enable private vulnerability reporting in the repo settings.'],
+  ];
+  $('habits').innerHTML=items.map(([t,v,p,tip])=>`<div class="hb"><h3>${t}<b style="color:${col(v)}">${pc(v)}</b></h3><div class="meter"><i style="width:${v||0}%;background:${col(v)}"></i></div><p>${p}${v==null?' None of your scanned repos have this to check.':''}</p>${v==null||v<100?`<div class="tip">${tip}</div>`:''}</div>`).join('')+
+    `<div class="hb"><h3>No secret files committed<b style="color:${sec.length?'#d9480f':'#16a36b'}">${sec.length?sec.length+' repo'+(sec.length===1?'':'s'):'Clean'}</b></h3><div class="meter"><i style="width:${sec.length?100:100}%;background:${sec.length?'#d9480f':'#16a36b'}"></i></div>
+    <p>${sec.length?'These files often hold passwords or keys. Open each one and check:':'No .env files, private keys or credential files in the repos we checked.'}</p>
+    ${sec.length?`<div class="chips">${sec.flatMap(r=>r.files.map(f=>`<span class="chip">${esc(r.repo)}/${esc(f)}</span>`)).slice(0,10).join('')}</div><div class="tip">If a real secret was committed, rotate it first. Deleting the file doesn’t remove it from git history. Then add it to <code>.gitignore</code>.</div>`:''}</div>`;
+}
+function renderFix(){
+  const rows=D.fixFirst||[];$('fixSec').hidden=!rows.length;if(!rows.length)return;
+  $('fixSub').textContent=`The vulnerable packages across all your repos, worst first. Packages that show up in several repos are worth fixing once, everywhere.${D.vulns.vulnerablePackages>rows.length?` Showing the top ${rows.length} of ${D.vulns.vulnerablePackages}.`:''}`;
+  $('fixRows').innerHTML=rows.slice(0,15).map(r=>`<tr><td class="nm">${esc(r.name)}<div style="font-weight:600;font-size:13px;color:var(--muted)">${esc(r.eco)}</div></td><td class="ar">${esc(r.versions.slice(0,2).join(', '))}${r.versions.length>2?' …':''} → ${r.fixTo?`<b>${esc(r.fixTo)}</b>`:'<i>no fix yet</i>'}</td>
+    <td class="tgc"><span class="tg"><span class="sev ${r.severity}">${r.severity==='UNKNOWN'?'UNRATED':r.severity}</span><span class="b tr">${r.advisories} issue${r.advisories===1?'':'s'}</span>${r.repos.slice(0,3).map(n=>`<span class="b used">${esc(n)}</span>`).join('')}${r.repos.length>3?`<span class="b tr">+${r.repos.length-3} repos</span>`:''}</span></td></tr>`).join('');
+}
+function renderRepos(){
+  const rs=D.repos;$('repoSub').textContent=`Each repo graded on its own. Open one for the full scan: every CVE, the doors into the app, and a fix plan with commands.`;
+  const tk=(ok,y,n)=>ok===null?'':`<span class="tk ${ok?'y':'n'}">${ok?y:n}</span>`;
+  $('rlist').innerHTML=rs.map(r=>{const has=r.packages>0&&!r.error;
+    return `<div class="rr"><div class="gr${has?'':' na'}" style="${has?`background:${GRADE_COL[r.grade]}`:''}">${has?r.grade:r.error?'Error':'No<br>deps'}</div>
+    <div><h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3>
+      <div class="ds">${r.error?'Couldn’t read this repo.':has?`${num(r.packages)} package${r.packages===1?'':'s'}, ${r.vulns?`<b style="color:#b0102c">${num(r.vulns)} known CVE${r.vulns===1?'':'s'}</b>${r.severity.CRITICAL?`, ${r.severity.CRITICAL} critical`:''}`:'no known CVEs'}`:'No lock files or pinned packages to check'}${r.language?`. ${esc(r.language)}`:''}.</div>
+      <div class="ticks2">${tk(r.habits.lock,'Lock file','No lock file')}${tk(r.habits.autoUpdate,'Auto updates','No auto updates')}${tk(r.habits.ciScan,'CI scan','No CI scan')}${tk(r.habits.securityMd,'SECURITY.md','No SECURITY.md')}${r.habits.secretFiles.length?`<span class="tk bad">Secret-looking files</span>`:''}</div></div>
+    <a class="go2" href="../?repo=${encodeURIComponent(r.full)}">Full scan</a></div>`}).join('');
+}
+
+/* ---------- run ---------- */
+const status=$('status');
+const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all(['900 40px Archivo','700 20px Archivo','500 20px Archivo'].map(s=>document.fonts.load(s))).catch(()=>{}));
+function loadAvatar(u){return new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u+(u.includes('?')?'&':'?')+'s=400';setTimeout(()=>res(null),5000)})}
+let busy=false;
+async function run(){
+  const u=$('user').value.trim();if(!u||busy)return;busy=true;$('go').disabled=true;
+  status.className='status';['r1','r2','r3','r4'].forEach(id=>{$(id).dataset.v=0;$(id).textContent='0'});
+  mstate('scanning','Scanning');$('mrepo').textContent='@'+u.replace(/^@/,'');$('flagR').textContent='';
+  const msgs=['Finding the repos you pushed this year…','Opening every lock file…','Checking each package against OSV.dev…','Looking at your security habits…','Counting your patches…','Printing your grade…'];let mi=0;
+  status.textContent=msgs[0];$('flagL').textContent=msgs[0];
+  const timer=setInterval(()=>{mi=Math.min(mi+1,msgs.length-1);status.textContent=msgs[mi];$('flagL').textContent=msgs[mi]},2400);
+  try{
+    let r;try{r=await fetch(`${API}/functions/v1/profile?user=${encodeURIComponent(u)}`)}catch{throw new Error('Couldn’t reach the scanner. Check your connection and try again.')}
+    const d=await r.json().catch(()=>({error:'The scanner jammed. Try again in a minute.'}));if(!r.ok||d.error)throw new Error(d.error||'Something went wrong. Try again.');
+    clearInterval(timer);D=d;AV=await loadAvatar(d.user.avatar);
+    fill(d.repos.map(r=>r.name));countTo($('r1'),d.repos.length);countTo($('r2'),d.activity.commits,1100);countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
+    $('flagL').textContent='Scan complete';$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');status.textContent='';
+    $('results').style.display='block';renderVerdict();renderHabits();renderFix();renderRepos();
+    await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');show();
+    history.replaceState(null,'','?user='+encodeURIComponent(d.user.login));
+    setTimeout(()=>document.querySelector('.verdict').scrollIntoView({behavior:RM()?'auto':'smooth'}),900);
+    loadRecent();
+  }catch(err){clearInterval(timer);status.className='status err';status.textContent=err.message;mstate('idle','Ready');$('flagL').textContent='Scan stopped'}
+  finally{$('go').disabled=false;busy=false}
+}
+$('f').addEventListener('submit',ev=>{ev.preventDefault();run()});
+async function loadRecent(){
+  try{const r=await fetch(`${API}/rest/v1/profiles?select=display_name,avatar,grade,score&order=scanned_at.desc&limit=12`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+    const rows=await r.json();
+    $('recent').innerHTML=rows.length?rows.map(q=>`<a href="?user=${encodeURIComponent(q.display_name)}" data-user="${esc(q.display_name)}"><span class="gr" style="background:${GRADE_COL[q.grade]||'#8fa0d4'}">${esc(q.grade||'?')}</span><span><strong>@${esc(q.display_name)}</strong><span>${num(q.score)} / 100</span></span></a>`).join(''):'<p style="color:var(--dim)">Nobody yet. Be the first.</p>'}
+  catch{$('recent').innerHTML='<p style="color:var(--dim)">Couldn’t load recent profiles.</p>'}
+}
+$('recent').addEventListener('click',ev=>{const a=ev.target.closest('a[data-user]');if(!a)return;ev.preventDefault();$('user').value=a.dataset.user;window.scrollTo({top:0,behavior:RM()?'auto':'smooth'});run()});
+loadRecent();
+const q0=new URLSearchParams(location.search).get('user');if(q0){$('user').value=q0;run()}
+}
+</script>
+</body></html>
