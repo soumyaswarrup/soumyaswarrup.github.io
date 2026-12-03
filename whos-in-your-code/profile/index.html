@@ -288,6 +288,15 @@ a.brow:hover{background:#0b1430}
 
 /* habits / repos */
 .habits{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.plan-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+.plan-head h2{margin:0}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.plan-item{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:7px}
+.plan-item .ptag{font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#3454a4}
+.plan-item h3{font-size:17px;line-height:1.2;margin:0;color:var(--ink)}
+.plan-item p{font-size:14px;color:var(--muted);margin:0}
+.plan-empty{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:18px;color:var(--muted)}
+@media(max-width:620px){.plan-head .btn{width:100%}}
 .hb{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .hb h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .hb h3 b{font-size:26px;font-stretch:125%;font-weight:900;font-variant-numeric:tabular-nums}
@@ -426,6 +435,11 @@ a.brow:hover{background:#0b1430}
     <h2 class="x">Your security habits</h2>
     <p class="sub">What your repos do to stay safe without you thinking about it. Each one comes with the quickest way to improve it.</p>
     <div class="habits" id="habits"></div>
+  </div></section>
+
+  <section class="light sec" style="padding-top:0"><div class="w">
+    <div class="plan-head"><div><h2 class="x">Your next three moves</h2><p class="sub" style="margin:6px 0 0">A short, prioritized checklist from this scan. Start with exposed secrets and urgent dependency fixes.</p></div><button class="btn" type="button" id="copyPlan">Copy checklist</button></div>
+    <div class="plan" id="actionPlan" aria-live="polite"></div>
   </div></section>
 
   <section class="light sec" style="padding-top:0" id="fixSec"><div class="w">
@@ -761,6 +775,36 @@ function renderHabits(){
     <p>${sec.length?'These files often hold passwords or keys. Open each one and check:':'No .env files, private keys or credential files in the repos we checked.'}</p>
     ${sec.length?`<div class="chips">${sec.flatMap(r=>r.files.map(f=>`<span class="chip">${esc(r.repo)}/${esc(f)}</span>`)).slice(0,10).join('')}</div><div class="tip">If a real secret was committed, rotate it first. Deleting the file doesn’t remove it from git history. Then add it to <code>.gitignore</code>.</div>`:''}</div>`;
 }
+function renderActionPlan(){
+  const d=D,h=d.habits,actions=[],secrets=h.secretRepos||[],rows=d.fixFirst||[];
+  if(secrets.length){
+    actions.push({tag:'Secrets',title:'Rotate any real credentials',body:`${secrets.length} repo${secrets.length===1?' has':'s have'} secret-looking files. If any contain a live key or password, revoke it first; then remove it from git history and add the file to .gitignore.`});
+  }
+  const urgent=rows.find(r=>r.severity==='CRITICAL'&&r.fixTo)||rows.find(r=>r.severity==='HIGH'&&r.fixTo)||rows.find(r=>r.fixTo);
+  if(urgent){
+    const repos=urgent.repos||[];
+    actions.push({tag:`${urgent.severity} dependency`,title:`Upgrade ${urgent.name}`,body:`Move to ${urgent.fixTo} in ${repos.length?`${repos.length} affected repo${repos.length===1?'':'s'}`:'the affected repos'}. Then rerun your package audit and tests.`});
+  }else if(rows.length){
+    const urgentReview=rows.find(r=>r.severity==='CRITICAL')||rows.find(r=>r.severity==='HIGH')||rows[0];
+    actions.push({tag:`${urgentReview.severity} dependency`,title:`Review ${urgentReview.name}`,body:'No fixed version was listed in this scan. Check the advisory for a workaround or mitigation, and watch for a patched release.'});
+  }
+  const habits=[
+    ['lock','Lock files',h.lock,'Commit each app’s resolved dependency lock file so installs stay reproducible.'],
+    ['autoUpdate','Automatic updates',h.autoUpdate,'Enable Dependabot or Renovate so dependency fixes arrive as pull requests.'],
+    ['ciScan','CI security scan',h.ciScan,'Add a security scan to CI so vulnerable changes are caught before merge.'],
+    ['securityMd','Private reporting',h.securityMd,'Add SECURITY.md or enable private vulnerability reporting for researchers.']
+  ].filter(([, ,value])=>value!=null&&value<100).sort((a,b)=>a[2]-b[2]);
+  if(habits.length){
+    const [,title,value,body]=habits[0];
+    actions.push({tag:'Security habit',title:`Improve ${title.toLowerCase()}`,body:`This signal is present in ${value}% of scanned repos. ${body}`});
+  }
+  const shown=actions.slice(0,3);
+  if(!shown.length)shown.push({tag:'All clear',title:'Keep the good habits going',body:'This scan found no known vulnerable dependencies or missing security signals. Keep updates and scans running, and check again after dependency changes.'});
+  $('actionPlan').innerHTML=shown.map((a,i)=>`<article class="plan-item"><span class="ptag">${i+1}. ${esc(a.tag)}</span><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p></article>`).join('');
+  const checklist=`Security action plan for @${d.user.login}\n${shown.map((a,i)=>`${i+1}. ${a.title} — ${a.body}`).join('\n')}`;
+  $('copyPlan').onclick=ev=>copy(checklist,ev.currentTarget,'Checklist copied');
+}
+
 function renderFix(){
   const rows=D.fixFirst||[];$('fixSec').hidden=!rows.length;if(!rows.length)return;
   $('fixSub').textContent=`The vulnerable packages across all your repos, worst first. Packages that show up in several repos are worth fixing once, everywhere.${D.vulns.vulnerablePackages>15?` Showing the top 15 of ${D.vulns.vulnerablePackages}.`:''}`;
@@ -795,7 +839,7 @@ async function run(gesture,fresh){
     const d=await fetchProfile(u,fresh);clearInterval(timer);D=d;AV=await loadAvatar(d.user.avatar);
     fill(d.repos.map(r=>r.name));countTo($('r1'),d.repos.length);countTo($('r2'),d.activity.commits,1100);countTo($('r3'),d.deps.packages,1100);countTo($('r4'),d.vulns.advisories,1400);
     $('flagL').textContent=d.status;$('flagR').textContent=`Grade ${d.grade}`;mstate('done','Done');status.textContent=fresh&&d.cached?'You rescanned a few minutes ago, so this is that result. Try again in 5 minutes.':'';
-    $('results').style.display='block';renderVerdict();renderHabits();renderFix();renderRepos();
+    $('results').style.display='block';renderVerdict();renderHabits();renderActionPlan();renderFix();renderRepos();
     await fontsReady;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"><b></b></i>`).join('');show();
     const vs=new URLSearchParams(location.search).get('vs');
     history.replaceState(null,'','?user='+encodeURIComponent(d.user.login)+(vs?'&vs='+encodeURIComponent(vs):''));
@@ -869,3 +913,4 @@ const q0=new URLSearchParams(location.search).get('user');if(q0){$('user').value
 }
 </script>
 </body></html>
+
