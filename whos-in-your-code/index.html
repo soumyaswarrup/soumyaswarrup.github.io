@@ -194,8 +194,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=v=>Number(v||0).toLocaleString('en-US');
 const C={velvet:'#4a0f1f',deep:'#2d0813',paper:'#fbfaf6',ink:'#1c0a10',coral:'#ff6b4a',cyan:'#2fd4ff',hi:'#f4ff52',ban:'#d81f3d',ghost:'#cfc6ff',pink:'#ffeef1',dim:'#e3b6c1'};
 let D=null,cards=[],cur=0;
+// Same rules as the backend, so cached results get the current persona too.
+const PERSONAS={open:['The Open Door','Anyone gets in. Even the ones on the banned list.'],time:['The Time Capsule','Half your guests arrived years ago and never left.'],hoard:['The Hoarder','You don\u2019t throw parties. You throw festivals.'],mini:['The Minimalist','Small, quiet, invite-only. Respect.'],strict:['The Strict Bouncer','Up to date, nothing flagged. Nobody sneaks past you.'],party:['The House Party','A healthy crowd with a few faces nobody recognises.']};
+function personaOf(d){const v=d.vuln||{},n=v.packages||0,g=d.guests||0,crit=(v.severity||{}).CRITICAL||0;
+  if(crit>=3||(g&&n/g>=.03)||(g<300&&n>=5))return PERSONAS.open;
+  if((d.ghosts?.count||0)>=5||(d.oldest&&d.oldest.years>=6))return PERSONAS.time;
+  if(g>=1000)return PERSONAS.hoard;if(g>0&&g<60)return PERSONAS.mini;
+  if(n===0&&(d.behind?.count||0)<=2)return PERSONAS.strict;return PERSONAS.party}
 
-['excalidraw/excalidraw','vercel/next.js','fastapi/fastapi','langchain-ai/langchain','supabase/supabase'].forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{$('repo').value=r;run()};$('ex').appendChild(b)});
+['excalidraw/excalidraw','vercel/next.js','fastapi/fastapi','open-webui/open-webui','supabase/supabase'].forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{$('repo').value=r;run()};$('ex').appendChild(b)});
 
 /* ---------- canvas ---------- */
 const cv=$('cv'),x=cv.getContext('2d');
@@ -301,7 +308,7 @@ async function run(){
     const r=await fetch(`${API}/functions/v1/deps?repo=${encodeURIComponent(repo)}`);
     const j=await r.json().catch(()=>({error:'The door is jammed. Try again in a minute.'}));
     if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Try again.');
-    D=j;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');
+    [j.persona,j.personaLine]=personaOf(j);D=j;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');
     $('results').style.display='block';details();await fontsReady;show();status.textContent='';
     history.replaceState(null,'','?repo='+encodeURIComponent(j.repo));
     $('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});loadRecent();
@@ -315,9 +322,9 @@ $('dl1').onclick=async()=>{await save(cur);show()};
 $('dlall').onclick=async()=>{for(let k=0;k<cards.length;k++){await save(k);await new Promise(r=>setTimeout(r,350))}show()};
 
 async function loadRecent(){
-  try{const r=await fetch(`${API}/rest/v1/dep_wraps?select=display_name,guests,persona,stars&order=wrapped_at.desc&limit=40`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+  try{const r=await fetch(`${API}/rest/v1/dep_wraps?select=display_name,guests,data&order=wrapped_at.desc&limit=40`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
     const rows=await r.json();const seen=new Set();const list=rows.filter(x=>{const k=x.display_name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,12);
-    $('recent').innerHTML=list.length?list.map(x=>`<a href="?repo=${encodeURIComponent(x.display_name)}" data-repo="${esc(x.display_name)}"><strong>${esc(x.display_name)}</strong><span>${num(x.guests)} guests. ${esc(x.persona||'')}</span></a>`).join(''):'<p class="empty">Nobody yet. Check a repo to open the door.</p>'}
+    $('recent').innerHTML=list.length?list.map(x=>`<a href="?repo=${encodeURIComponent(x.display_name)}" data-repo="${esc(x.display_name)}"><strong>${esc(x.display_name)}</strong><span>${num(x.guests)} guests. ${esc(personaOf(x.data||{})[0])}</span></a>`).join(''):'<p class="empty">Nobody yet. Check a repo to open the door.</p>'}
   catch(e){$('recent').innerHTML='<p class="empty">Couldn’t load recent checks.</p>'}
 }
 $('recent').addEventListener('click',e=>{const a=e.target.closest('a[data-repo]');if(!a)return;e.preventDefault();$('repo').value=a.dataset.repo;window.scrollTo({top:0});run()});
