@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who's In Your Code? 2026</title>
+<meta name="description" content="Your app is mostly other people's packages. Paste a GitHub repo and see the guest list: who came, who's banned, who never left.">
+<meta property="og:title" content="Who's In Your Code? 2026">
+<meta property="og:description" content="Paste a GitHub repo. Get its dependency guest list: who came, who's banned, who never left.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* Design plan
+   Idea: the door of a club. Your repo is the venue, packages are guests,
+   wristbands say who they are, the clipboard is the list. Banned = vulnerable.
+   Colour: oxblood velvet rope, paper clipboard, wristband coral / cyan / highlighter.
+   Type: Archivo only. Expanded black for stamps and wristbands, normal width for reading.
+   Boldness lives in one place: the wristband strips. Everything else stays quiet. */
+:root{
+  --velvet:#4a0f1f;--velvet-deep:#2d0813;--rope:#7a1f35;
+  --paper:#fbfaf6;--ink:#1c0a10;--muted:#7d6a70;--line:#e6ded8;
+  --coral:#ff6b4a;--cyan:#2fd4ff;--hi:#f4ff52;--banned:#d81f3d;--ghost:#cfc6ff;
+  --on-velvet:#ffeef1;--on-velvet-dim:#e3b6c1;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--velvet-deep);color:var(--on-velvet);font:400 17px/1.55 Archivo,system-ui,sans-serif;font-stretch:100%;overflow-x:clip}
+a{color:inherit}
+.w{max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
+.x{font-stretch:125%;font-weight:900;letter-spacing:-.01em}
+
+/* hero */
+.hero{background:radial-gradient(120% 90% at 20% 0%,#6b1730 0%,var(--velvet) 45%,var(--velvet-deep) 100%);padding:56px 0 64px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+h1{margin:0;font-size:clamp(44px,6.2vw,84px);line-height:.92;text-wrap:balance}
+.lede{max-width:34ch;font-size:clamp(18px,2vw,21px);color:var(--on-velvet-dim);margin:22px 0 0}
+.bands{margin-top:30px;display:grid;gap:10px;max-width:440px}
+.band{display:flex;align-items:center;height:44px;border-radius:6px 0 0 6px;padding:0 16px;color:var(--ink);font-size:15px;font-weight:800;font-stretch:125%;position:relative;
+  -webkit-mask:radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) ;mask:radial-gradient(circle 7px at 100% 50%,#0000 98%,#000)}
+.band::after{content:"";position:absolute;right:28px;top:8px;bottom:8px;border-left:2px dashed rgba(0,0,0,.25)}
+.band.c{background:var(--coral);width:96%}.band.y{background:var(--hi);width:82%}.band.b{background:var(--cyan);width:90%}
+
+/* clipboard */
+.clip{background:var(--paper);color:var(--ink);border-radius:14px;padding:46px clamp(20px,3vw,34px) 28px;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 37px,var(--line) 37px 38px);background-position:0 128px}
+.clip::before{content:"";position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:132px;height:40px;border-radius:10px;background:linear-gradient(#cfd3d8,#9aa1a9);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.clip h2{margin:0 0 4px;font-size:26px;line-height:1.1}
+.clip p{margin:0 0 18px;color:var(--muted);font-size:15px}
+form{display:grid;gap:10px}
+label.v{position:absolute;left:-9999px}
+input{width:100%;font:500 17px Archivo,sans-serif;min-height:52px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+button{font:800 16px Archivo,sans-serif;font-stretch:115%;min-height:50px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+button.ghost{background:transparent;color:inherit;border-color:currentColor}
+button:disabled{opacity:.6;cursor:progress}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.tries{margin-top:14px;font-size:14px;color:var(--muted)}
+.tries button{min-height:36px;padding:0 10px;margin:4px 6px 0 0;font-size:13px;font-weight:600;font-stretch:100%;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:8px}
+.status{min-height:24px;margin-top:12px;font-weight:700;font-size:15px}
+.status.err{color:var(--banned)}
+
+/* results */
+section{padding:56px 0}
+.results{display:none;background:var(--velvet)}
+.rhead{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:28px}
+.rhead img{width:56px;height:56px;border-radius:12px;background:var(--rope)}
+.rhead h2{margin:0;font-size:clamp(28px,4vw,44px);line-height:1;word-break:break-word}
+.rhead p{margin:6px 0 0;color:var(--on-velvet-dim);font-size:15px}
+.stage{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:clamp(22px,4vw,52px);align-items:start}
+.card{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--velvet-deep);box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+.card canvas{position:absolute;inset:0;width:100%;height:100%}
+.ticks{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:2}
+.ticks i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3);cursor:pointer}
+.ticks i.on{background:#fff}
+.nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nav .sp{flex:1}
+.nav button{min-height:46px}
+.nav .lite{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.nav .out{background:transparent;color:var(--on-velvet);border-color:rgba(255,238,241,.45)}
+.list{background:var(--paper);color:var(--ink);border-radius:14px;padding:26px clamp(18px,3vw,30px)}
+.list h3{margin:0 0 4px;font-size:22px}
+.list .sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;border-radius:8px;position:relative}
+.row b{font-stretch:125%;font-weight:900;font-size:22px;white-space:nowrap}
+.row span{font-size:15px;font-weight:600}
+.row small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px;word-break:break-word}
+.r-coral{background:var(--coral)}.r-hi{background:var(--hi)}.r-cyan{background:var(--cyan)}.r-ghost{background:var(--ghost)}.r-ban{background:var(--banned);color:#fff}.r-plain{background:#f1ece6}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.share a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.note{margin-top:14px;font-size:13px;color:var(--muted)}
+
+/* recent + how */
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.recent a{display:block;text-decoration:none;background:rgba(255,238,241,.06);border:1px solid rgba(255,238,241,.14);border-radius:12px;padding:14px 16px}
+.recent a:hover{background:rgba(255,238,241,.1)}
+.recent strong{display:block;font-size:16px;word-break:break-word}
+.recent span{font-size:14px;color:var(--on-velvet-dim)}
+h2.sec{margin:0 0 6px;font-size:clamp(26px,3.6vw,38px);line-height:1.05}
+.secsub{margin:0 0 22px;color:var(--on-velvet-dim);max-width:62ch}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.how h3{margin:0 0 6px;font-size:18px}
+.how p{margin:0;color:var(--on-velvet-dim);font-size:15px}
+footer{border-top:1px solid rgba(255,238,241,.14);padding:30px 0 46px;font-size:15px;color:var(--on-velvet-dim)}
+footer .by{color:var(--on-velvet);font-size:17px;margin-bottom:8px}
+.empty{color:var(--on-velvet-dim)}
+
+@media(max-width:880px){.hero-grid,.stage{grid-template-columns:minmax(0,1fr)}.cardcol{max-width:430px;width:100%;margin:0 auto}}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.row b{justify-self:start;font-size:20px;white-space:normal;word-break:break-word}}
+@media(prefers-reduced-motion:no-preference){
+  .band{transform:translateX(-110%);animation:in .7s cubic-bezier(.2,.8,.2,1) forwards}
+  .band.y{animation-delay:.12s}.band.b{animation-delay:.24s}
+  @keyframes in{to{transform:none}}
+  .card canvas{transition:opacity .18s}.card.fade canvas{opacity:.2}
+}
+</style></head><body>
+
+<header class="hero">
+  <div class="w hero-grid">
+    <div>
+      <h1 class="x">Who's in your&nbsp;code?</h1>
+      <p class="lede">Your app is mostly other people's packages. Paste a GitHub repo and see this year's guest list: who came, who's banned, and who never left.</p>
+      <div class="bands" aria-hidden="true">
+        <div class="band c">Banned at the door</div>
+        <div class="band y">Arrived in 2017, still here</div>
+        <div class="band b">Brought 23 friends</div>
+      </div>
+    </div>
+    <div class="clip">
+      <h2 class="x">Check the list</h2>
+      <p>Works with JavaScript (npm, yarn, pnpm) and Python (pip, Poetry, uv) projects.</p>
+      <form id="f">
+        <label class="v" for="repo">GitHub repo</label>
+        <input id="repo" placeholder="owner/repo or github.com link" autocomplete="off" spellcheck="false" required>
+        <button id="go" type="submit">Check the guest list</button>
+      </form>
+      <div class="tries">Try one: <span id="ex"></span></div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="results" id="results"><div class="w">
+  <div class="rhead"><img id="av" alt=""><div><h2 class="x" id="rname"></h2><p id="rmeta"></p></div></div>
+  <div class="stage">
+    <div class="cardcol">
+      <div class="card" id="card"><div class="ticks" id="ticks"></div><canvas id="cv" width="1080" height="1350" role="img" aria-label="Story card"></canvas></div>
+      <div class="nav">
+        <button type="button" class="out" id="prev" aria-label="Previous card">Back</button>
+        <button type="button" class="out" id="next" aria-label="Next card">Next</button>
+        <span class="sp"></span>
+        <button type="button" class="lite" id="dl1">Save this card</button>
+        <button type="button" class="out" id="dlall">Save all</button>
+      </div>
+    </div>
+    <div class="list">
+      <h3 class="x" id="persona"></h3>
+      <p class="sub" id="personaLine"></p>
+      <div class="rows" id="rows"></div>
+      <div class="share" id="share"></div>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <h2 class="sec x">Recently checked</h2>
+  <p class="secsub">Repos other people ran through the door. Open one to see its guest list.</p>
+  <div class="recent" id="recent"><p class="empty">Loading…</p></div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+  <h2 class="sec x">How the door works</h2>
+  <div class="how">
+    <div><h3>The guest list</h3><p>We read the repo's package and lock files from its top folder. A lock file lists every package, including the ones your packages pulled in.</p></div>
+    <div><h3>The banned list</h3><p>Every package version is checked against OSV.dev, Google's open vulnerability database. Severity comes from the GitHub advisory behind each finding.</p></div>
+    <div><h3>Ghosts and throwbacks</h3><p>Release dates come from deps.dev and the npm registry. A ghost is a package with no new release in three years. A throwback is one running a whole major version behind.</p></div>
+    <div><h3>Only public data</h3><p>Public repos only. Nothing is cloned or run, and results are kept for 12 hours so repeat visits are quick.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <div class="by">Made by <a href="https://www.linkedin.com/in/soumyaswarrup/" target="_blank" rel="noopener">Soumya Swarup Sahoo</a></div>
+  Data from GitHub, OSV.dev, deps.dev and the npm registry. Not affiliated with any of them.
+  Want this check on every pull request? <a href="https://www.codeant.ai" target="_blank" rel="noopener">CodeAnt AI</a> scans dependencies, secrets and code on each PR.
+</div></footer>
+
+<script>
+{
+const API='https://dutremkveswqyyyrtpia.supabase.co';
+const KEY='sb_publishable_RsGHS9iGZ74T1sTEEQm8yg_EB86_32Z';
+const SITE=location.origin+location.pathname;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v||0).toLocaleString('en-US');
+const C={velvet:'#4a0f1f',deep:'#2d0813',paper:'#fbfaf6',ink:'#1c0a10',coral:'#ff6b4a',cyan:'#2fd4ff',hi:'#f4ff52',ban:'#d81f3d',ghost:'#cfc6ff',pink:'#ffeef1',dim:'#e3b6c1'};
+let D=null,cards=[],cur=0;
+
+['excalidraw/excalidraw','vercel/next.js','fastapi/fastapi','langchain-ai/langchain','supabase/supabase'].forEach(r=>{const b=document.createElement('button');b.type='button';b.textContent=r;b.onclick=()=>{$('repo').value=r;run()};$('ex').appendChild(b)});
+
+/* ---------- canvas ---------- */
+const cv=$('cv'),x=cv.getContext('2d');
+function f(w,px,wide){x.font=`${w} ${px}px Archivo, sans-serif`;if('fontStretch' in x)x.fontStretch=wide?'ultra-expanded':'normal'}
+function T(s,px,y,o={}){f(o.w||900,px,o.wide!==false);x.fillStyle=o.c||C.pink;x.textAlign=o.a||'left';x.fillText(s,o.x??84,y);x.textAlign='left'}
+function fitPx(s,max,start,wide=true,w=900){let px=start;f(w,px,wide);while(x.measureText(s).width>max&&px>26){px-=3;f(w,px,wide)}return px}
+function lines(s,px,maxW,w,wide){f(w,px,wide);const out=[];let line='';for(const word of String(s).split(' ')){const t=line?line+' '+word:word;if(x.measureText(t).width>maxW&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
+function para(s,px,y,maxW,o={}){const ls=lines(s,px,maxW,o.w||500,false).slice(0,o.max||7);ls.forEach(l=>{T(l,px,y,{...o,w:o.w||500,wide:false});y+=px*1.34});return y}
+function head(s,y,maxW,start,o={}){let px=start,ls;for(;px>40;px-=4){ls=lines(s,px,maxW,900,true);if(ls.length<=(o.max||3))break}ls.forEach(l=>{T(l,px,y,o);y+=px*1.02});return y}
+function wristband(y,h,col,label,o={}){const w=o.w||1000,x0=o.x??0;x.save();x.translate(x0,y);if(o.rot)x.rotate(o.rot);
+  x.fillStyle=col;x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.arc(w,h/2,h*.18,-Math.PI/2,Math.PI/2,true);x.lineTo(w,h);x.lineTo(0,h);x.closePath();x.fill();
+  x.strokeStyle='rgba(0,0,0,.22)';x.setLineDash([8,8]);x.lineWidth=3;x.beginPath();x.moveTo(w-70,10);x.lineTo(w-70,h-10);x.stroke();x.setLineDash([]);
+  if(label){f(900,o.px||34,true);x.fillStyle=o.fg||C.ink;x.fillText(label,o.pad||40,h/2+(o.px||34)*.36)}x.restore()}
+function stamp(s,cx,cy,col,rot=-0.16){x.save();x.translate(cx,cy);x.rotate(rot);f(900,64,true);const w=x.measureText(s).width+60;x.strokeStyle=col;x.lineWidth=8;x.strokeRect(-w/2,-56,w,104);x.fillStyle=col;x.textAlign='center';x.fillText(s,0,22);x.restore()}
+function foot(c){f(700,24,false);x.fillStyle=c;x.fillText("WHO'S IN YOUR CODE 2026",84,1280);x.textAlign='right';const r=D.repo.length>32?D.repo.slice(0,31)+'…':D.repo;x.fillText(r,996,1280);x.textAlign='left'}
+function bg(c){x.fillStyle=c;x.fillRect(0,0,1080,1350)}
+function velvet(){const g=x.createRadialGradient(260,0,60,400,300,1200);g.addColorStop(0,'#6b1730');g.addColorStop(.5,C.velvet);g.addColorStop(1,C.deep);x.fillStyle=g;x.fillRect(0,0,1080,1350)}
+function tag(s,y,c){f(700,28,false);x.fillStyle=c;x.fillText(s,84,y)}
+const yrs=iso=>((Date.now()-Date.parse(iso))/(365.25*864e5));
+const monthYear=iso=>new Date(iso).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+
+function build(){
+  const d=D,v=d.vuln||{},out=[];
+  out.push(()=>{velvet();wristband(150,110,C.coral,'ADMIT ONE',{w:900,rot:-.08,px:40});wristband(300,110,C.hi,'2026',{x:180,w:900,rot:.05,px:40});wristband(450,110,C.cyan,'ALL AGES',{w:820,rot:-.03,px:40});
+    let y=head("Who's in your code?",740,912,118,{c:C.pink});
+    T(d.repo,fitPx(d.repo,912,64),y+40,{c:C.hi});para(`The door list for ${num(d.guests)} packages. Swipe to meet them.`,38,y+120,880,{c:C.dim});foot(C.dim)});
+  out.push(()=>{bg(C.hi);tag('Guests at the party',150,C.ink);const n=num(d.guests);T(n,fitPx(n,912,330),470,{c:C.ink});T('packages',72,560,{c:C.ink});
+    let y=660;if(d.indirect!=null&&d.direct){y=para(`You invited ${num(d.direct)}. They brought ${num(d.indirect)} friends.`,46,y,900,{c:C.ink,w:700});
+      if(d.indirect/d.direct>=1.5)y=para(`For every package you chose, about ${Math.round(d.indirect/d.direct)} more came along.`,38,y+20,900,{c:C.ink})}
+    else if(!d.hasLock)y=para('No lock file here, so this is only the packages you listed yourself. Their friends are invisible.',38,y,900,{c:C.ink});
+    else y=para('Every one of them gets to run inside your app.',40,y,900,{c:C.ink});
+    if(d.indirect)wristband(1060,96,C.ink,`PLUS ONES: ${num(d.indirect)}`,{w:760,px:36,fg:C.hi});foot(C.ink)});
+  const life=d.topArtist||d.topFamily;
+  if(life)out.push(()=>{bg(C.cyan);tag(d.topArtist?'Life of the party':'Biggest crew',150,C.ink);let y=head(life.name,330,912,110,{c:C.ink,max:2});
+    para(d.topArtist?`${num(life.count)} other packages depend on it. If it falls over, the party ends.`:`${num(life.count)} guests from the same family.`,44,y+40,900,{c:C.ink,w:600});
+    if(d.topFamily&&d.topArtist&&d.topFamily.name!==life.name)para(`Biggest crew: ${d.topFamily.name}, ${num(d.topFamily.count)} guests.`,34,y+250,900,{c:C.ink});wristband(1060,96,C.ink,'VIP',{w:420,px:40,fg:C.cyan});foot(C.ink)});
+  out.push(()=>{const has=v.packages>0;bg(has?C.paper:'#e8fbe9');tag('The banned list',150,C.ink);
+    if(has){const n=num(v.packages);T(n,fitPx(n,600,300),440,{c:C.ban});let y=para(`guests let in with known vulnerabilities (${num(v.advisories)} advisories)`,42,520,900,{c:C.ink,w:700});
+      const s=v.severity||{};const parts=[['Critical',s.CRITICAL,C.ban],['High',s.HIGH,C.coral],['Medium',s.MEDIUM,C.hi],['Low',s.LOW,'#d9d3cd']].filter(p=>p[1]);
+      let xx=84;y+=20;parts.forEach(([l,c,col])=>{const lab=`${l} ${c}`;f(800,30,true);const w=x.measureText(lab).width+44;if(xx+w>996){xx=84;y+=70}x.fillStyle=col;x.beginPath();x.roundRect(xx,y,w,56,10);x.fill();x.fillStyle=col===C.ban?'#fff':C.ink;x.fillText(lab,xx+22,y+39);xx+=w+12});
+      if(v.worst){y+=120;T(`${v.worst.name} ${v.worst.version}`,fitPx(`${v.worst.name} ${v.worst.version}`,900,52),y,{c:C.ink});if(v.worst.summary)para(v.worst.summary,32,y+50,900,{c:C.ink,max:3})}
+      stamp('BANNED',800,330,C.ban)}
+    else{T('0',300,460,{c:'#1b7a3a'});para('Nobody on the banned list. No known vulnerabilities in any version you use.',44,560,900,{c:C.ink,w:700});stamp('CLEAN',780,330,'#1b7a3a')}
+    foot(C.ink)});
+  if(d.oldest)out.push(()=>{bg(C.velvet);tag('Oldest guest still here',150,C.dim);let y=head(d.oldest.name,330,912,104,{c:C.pink,max:2});
+    T(`version ${d.oldest.version}`,48,y+10,{c:C.hi,wide:false,w:700});para(d.oldest.years<1?`Released ${monthYear(d.oldest.at)}. Even your oldest guest arrived this year. Very fresh party.`:`Released ${monthYear(d.oldest.at)}. That's ${Math.floor(d.oldest.years)} ${Math.floor(d.oldest.years)===1?'year':'years'} at the same party.`,44,y+110,900,{c:C.pink,w:600});
+    wristband(1000,96,C.hi,`SINCE ${new Date(d.oldest.at).getFullYear()}`,{w:640,px:38});foot(C.dim)});
+  if(d.ghosts&&d.ghosts.checked)out.push(()=>{bg('#1e1838');tag('Ghosts',150,C.ghost);const n=num(d.ghosts.count);T(n,fitPx(n,700,300),440,{c:C.ghost});
+    let y=para(d.ghosts.count?`packages with no new release in 3+ years. They're still on the list, though.`:`Every package you checked has released something in the last 3 years.`,44,530,900,{c:'#ece9ff',w:700});
+    if(d.ghosts.example){para(`Spookiest: ${d.ghosts.example.name}, last seen ${monthYear(d.ghosts.example.latestAt)}.`,36,y+40,900,{c:'#ece9ff'});wristband(1060,96,C.ghost,`LAST SEEN ${new Date(d.ghosts.example.latestAt).getFullYear()}`,{w:700,px:38})}foot('#bdb6e6')});
+  if(d.behind&&d.behind.count)out.push(()=>{bg(C.coral);tag('Throwback hits',150,C.ink);const n=num(d.behind.count);T(n,fitPx(n,700,300),440,{c:C.ink});
+    let y=para('packages running at least one major version behind the latest release.',44,530,900,{c:C.ink,w:700});
+    const e=d.behind.example;if(e){y+=50;T(e.name,fitPx(e.name,900,72),y+40,{c:C.ink});para(`You're on ${e.used}. The latest is ${e.latest}. That's ${e.majors} major ${e.majors===1?'version':'versions'} behind.`,36,y+100,900,{c:C.ink})}foot(C.ink)});
+  if(d.solo&&d.solo.checked&&d.solo.count)out.push(()=>{bg(C.paper);tag('One-person shows',150,C.ink);const n=num(d.solo.count);T(n,fitPx(n,700,300),440,{c:C.ink});
+    para(`of the ${num(d.solo.checked)} packages you chose have a single maintainer. If they walk away, nobody's watching the door.`,42,530,900,{c:C.ink,w:600});
+    if(d.solo.example)wristband(1000,96,C.cyan,d.solo.example.length>22?d.solo.example.slice(0,21)+'…':d.solo.example,{w:780,px:36});foot(C.ink)});
+  out.push(()=>{velvet();tag('Your door policy',150,C.dim);let y=head(d.persona,330,912,120,{c:C.hi,max:3});para(d.personaLine,46,y+30,900,{c:C.pink,w:600});
+    wristband(1010,96,C.coral,'#WHOSINYOURCODE',{w:840,px:36});foot(C.dim)});
+  out.push(()=>{bg(C.paper);tag('Before next year’s party',150,C.ink);let y=head('Check the guest list on every pull request.',320,912,92,{c:C.ink,max:4});
+    para('Your code is only as safe as the packages it lets in. CodeAnt AI checks dependencies, secrets and code on each PR.',38,y+30,900,{c:C.ink});
+    f(700,30,false);x.fillStyle=C.ink;x.fillText('Made by Soumya Swarup Sahoo',84,1180);foot(C.ink)});
+  return out}
+
+/* ---------- details panel ---------- */
+function row(cls,label,val,small){return `<div class="row ${cls}"><span>${esc(label)}${small?`<small>${esc(small)}</small>`:''}</span><b>${esc(val)}</b></div>`}
+function details(){
+  const d=D,v=d.vuln||{};
+  $('av').src=d.avatar&&/^https:\/\//.test(d.avatar)?d.avatar+'&s=112':'';$('rname').textContent=d.repo;
+  $('rmeta').textContent=`${num(d.stars)} stars. Read from ${d.files.join(', ')}. ${d.cached?'Checked in the last 12 hours.':'Checked just now.'}`;
+  $('persona').textContent=d.persona;$('personaLine').textContent=d.personaLine;
+  const s=v.severity||{};let h='';
+  h+=row('r-hi','Guests (packages)',num(d.guests),d.indirect!=null&&d.direct?`${num(d.direct)} you chose, ${num(d.indirect)} came along`:(d.hasLock?'':'No lock file, so only the ones you listed'));
+  h+=row(v.packages?'r-ban':'r-plain','Banned: known vulnerabilities',num(v.packages),v.packages?`${s.CRITICAL||0} critical, ${s.HIGH||0} high${v.advisories>v.checkedDetails?` (severity checked for ${v.checkedDetails} of ${v.advisories} advisories)`:''}`:'Nothing flagged');
+  if(d.topArtist)h+=row('r-cyan','Life of the party',d.topArtist.name,`${num(d.topArtist.count)} packages depend on it`);
+  if(d.oldest)h+=row('r-coral','Oldest guest',d.oldest.years<1?'Under 1 yr':`${Math.floor(d.oldest.years)} yrs`,`${d.oldest.name} ${d.oldest.version}, released ${monthYear(d.oldest.at)}`);
+  if(d.ghosts?.checked)h+=row('r-ghost','Ghosts (no release in 3+ years)',num(d.ghosts.count),d.ghosts.example?`e.g. ${d.ghosts.example.name}`:'');
+  if(d.behind)h+=row('r-plain','A major version behind',num(d.behind.count),d.behind.example?`${d.behind.example.name} ${d.behind.example.used} → ${d.behind.example.latest}`:'');
+  if(d.solo?.checked)h+=row('r-plain','Single-maintainer packages',num(d.solo.count),`of ${num(d.solo.checked)} npm packages checked`);
+  if(d.unpinned)h+=row('r-plain','Unpinned in requirements.txt',num(d.unpinned),'No exact version, so these can change under you');
+  $('rows').innerHTML=h;
+  const link=`${SITE}?repo=${encodeURIComponent(d.repo)}`;
+  const txt=`${d.repo} has ${num(d.guests)} packages at the party${v.packages?`, and ${num(v.packages)} are on the banned list`:''}. Door policy: ${d.persona}. #WhosInYourCode`;
+  $('share').innerHTML=`<a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(link)}" target="_blank" rel="noopener">Post on X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}" target="_blank" rel="noopener">Share on LinkedIn</a><a href="#" id="cp">Copy link</a>`;
+  $('cp').onclick=e=>{e.preventDefault();navigator.clipboard?.writeText(link).then(()=>{e.target.textContent='Link copied';setTimeout(()=>e.target.textContent='Copy link',1600)})};
+  $('note').textContent=(d.lookupFromLock?'This repo lists few packages in its top folder, so age checks use the most depended-upon packages from its lock file. ':'')+(d.directLookedUp<d.directTotal?`Age and maintainer checks cover the first ${d.directLookedUp} of ${d.directTotal} packages it lists. `:'')+'Only the top folder is read, so packages in sub-projects may be missed.';
+}
+
+/* ---------- flow ---------- */
+const ticks=$('ticks');
+function show(){if(!cards.length)return;cards[cur]();[...ticks.children].forEach((t,i)=>t.classList.toggle('on',i<=cur));cv.setAttribute('aria-label',`Card ${cur+1} of ${cards.length}`)}
+function go(k){if(!cards.length)return;cur=(cur+k+cards.length)%cards.length;const c=$('card');c.classList.add('fade');setTimeout(()=>{show();c.classList.remove('fade')},100)}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+ticks.onclick=e=>{const i=e.target.dataset.i;if(i!=null){cur=+i;show()}};
+document.addEventListener('keydown',e=>{if(!D||e.target.closest('input'))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+
+const status=$('status');
+const msgs=['Checking IDs at the door…','Reading the lock file…','Asking OSV who’s banned…','Counting the ghosts…'];
+const fontsReady=(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>Promise.all(['900 40px Archivo','700 20px Archivo','500 20px Archivo'].map(s=>document.fonts.load(s))).catch(()=>{}));
+async function run(){
+  const repo=$('repo').value.trim();if(!repo)return;
+  $('go').disabled=true;status.className='status';let i=0;status.textContent=msgs[0];const t=setInterval(()=>status.textContent=msgs[++i%msgs.length],2200);
+  try{
+    const r=await fetch(`${API}/functions/v1/deps?repo=${encodeURIComponent(repo)}`);
+    const j=await r.json().catch(()=>({error:'The door is jammed. Try again in a minute.'}));
+    if(!r.ok||j.error)throw new Error(j.error||'Something went wrong. Try again.');
+    D=j;cards=build();cur=0;ticks.innerHTML=cards.map((_,k)=>`<i data-i="${k}"></i>`).join('');
+    $('results').style.display='block';details();await fontsReady;show();status.textContent='';
+    history.replaceState(null,'','?repo='+encodeURIComponent(j.repo));
+    $('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});loadRecent();
+  }catch(e){status.className='status err';status.textContent=e.message}
+  finally{clearInterval(t);$('go').disabled=false}
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();run()});
+
+function save(i){return new Promise(res=>{cards[i]();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`whos-in-your-code-${D.repo.replace('/','-')}-${String(i+1).padStart(2,'0')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);res()},'image/png')})}
+$('dl1').onclick=async()=>{await save(cur);show()};
+$('dlall').onclick=async()=>{for(let k=0;k<cards.length;k++){await save(k);await new Promise(r=>setTimeout(r,350))}show()};
+
+async function loadRecent(){
+  try{const r=await fetch(`${API}/rest/v1/dep_wraps?select=display_name,guests,persona,stars&order=wrapped_at.desc&limit=40`,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+    const rows=await r.json();const seen=new Set();const list=rows.filter(x=>{const k=x.display_name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,12);
+    $('recent').innerHTML=list.length?list.map(x=>`<a href="?repo=${encodeURIComponent(x.display_name)}" data-repo="${esc(x.display_name)}"><strong>${esc(x.display_name)}</strong><span>${num(x.guests)} guests. ${esc(x.persona||'')}</span></a>`).join(''):'<p class="empty">Nobody yet. Check a repo to open the door.</p>'}
+  catch(e){$('recent').innerHTML='<p class="empty">Couldn’t load recent checks.</p>'}
+}
+$('recent').addEventListener('click',e=>{const a=e.target.closest('a[data-repo]');if(!a)return;e.preventDefault();$('repo').value=a.dataset.repo;window.scrollTo({top:0});run()});
+loadRecent();
+const q=new URLSearchParams(location.search).get('repo');if(q){$('repo').value=q;run()}
+}
+</script>
+</body></html>
