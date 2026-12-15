@@ -1,0 +1,27 @@
+import * as T from 'three';
+/* A mountain whose face is built from one project's screens. Panels flip up as you walk towards it. */
+const H = 28, B = 52, W = y => B * (1 - y / H);
+const ROWS = [{ y: .9, h: 4.35, xs: [-11.4, 11.4], w: 6.9 }, { y: 5.55, h: 4.35, xs: [-11.4, 11.4], w: 6.9 }, { y: 10.5, h: 3.85, xs: [-9.15, -3.05, 3.05, 9.15], w: 5.85 }, { y: 14.7, h: 3.35, xs: [-5.5, 0, 5.5], w: 5.3 }, { y: 18.4, h: 2.95, xs: [-2.45, 2.45], w: 4.7 }, { y: 21.7, h: 2.1, xs: [0], w: 3.4 }];
+const loader = new T.TextureLoader();
+export function screenMountain(key, r) {
+  const g = new T.Group(), depth = 13, tilt = Math.atan(depth / H);
+  /* rock */
+  const face = new T.BufferGeometry(), v = [], c = [], col = new T.Color(), rock = ['#8d8699', '#a29bab', '#7c768a'], snow = '#f7f4f0';
+  const P = (x, y, z) => [x, y, z], tri = (a, b, d) => { const m = (a[1] + b[1] + d[1]) / 3; col.set(m > 21 + r() * 2.5 ? snow : rock[r() * 3 | 0]); [a, b, d].forEach(q => { v.push(...q); c.push(col.r, col.g, col.b) }) };
+  const ring = y => { const w = W(y) / 2, zf = depth * (1 - y / H), j = () => (r() - .5) * (y > 1 && y < H - 2 ? 2.2 : 0), o = []; for (let i = 0; i <= 4; i++) o.push(P(-w + i / 4 * 2 * w, y, zf - .45)); o.push(P(w * 1.12 + j(), y + j() * .4, -2), P(w * .6 + j(), y, -zf * .9 - 2), P(-w * .5 + j(), y, -zf * .9 - 2 + j()), P(-w * 1.12 + j(), y + j() * .4, -2)); return o };
+  const ys = [-5, 0, 5, 10.2, 14.5, 18.2, 21.6, 24.6, 27.4], rs = ys.map(ring); for (let k = 0; k < ys.length - 1; k++) { const a = rs[k], b = rs[k + 1], n = a.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(a[i], a[j], b[j]); tri(a[i], b[j], b[i]) } } const top = P(.6, 29.6, 0), l = rs.at(-1); l.forEach((q, i) => tri(q, l[(i + 1) % l.length], top));
+  face.setAttribute('position', new T.Float32BufferAttribute(v, 3)); face.setAttribute('color', new T.Float32BufferAttribute(c, 3)); face.computeVertexNormals(); g.add(new T.Mesh(face, new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: T.DoubleSide })));
+  /* screens lie on the front face */
+  const slope = new T.Group(); slope.position.set(0, 0, depth); slope.rotation.x = -tilt; g.add(slope); const k = 1 / Math.cos(tilt), mat = new T.MeshBasicMaterial({ color: '#ffffff' }), vm = new T.MeshBasicMaterial({ color: '#ffffff' }), frame = new T.MeshLambertMaterial({ color: '#2b2622' }), panels = []; let n = 0;
+  const panel = (x, y, w, h, m, cell) => { const p = new T.Group(), q = new T.PlaneGeometry(w, h); q.translate(0, h / 2, 0); const s = new T.Mesh(q, m), f = new T.Mesh(new T.BoxGeometry(w + .34, h + .34, .3), frame); f.position.set(0, h / 2, -.17); p.add(f, s); p.position.set(x, y * k, .16); p.userData = { y, x, cell, uv: q.attributes.uv, sp: r() }; slope.add(p); panels.push(p); return p };
+  const setCell = (p, i) => { const u0 = (i % 4) / 4, v0 = 1 - (Math.floor(i / 4) + 1) / 2, a = p.userData.uv, e = .002; a.setXY(0, u0 + e, v0 + .5 - e); a.setXY(1, u0 + .25 - e, v0 + .5 - e); a.setXY(2, u0 + e, v0 + e); a.setXY(3, u0 + .25 - e, v0 + e); a.needsUpdate = true; p.userData.cell = i };
+  const big = panel(0, .9, 14.9, 9.3, vm, -1); ROWS.forEach(R => R.xs.forEach(x => { const p = panel(x, R.y, R.w, R.h, mat, 0); setCell(p, (n * 3 + (n >> 3)) % 8); n++ }));
+  let tex, vid, vt, on = false; const dark = new T.Color(), st = { rise: 0 };
+  g.userData = { big, load() { if (on) return; on = true; tex = loader.load(`/theme/screens/${key}.webp`, () => { mat.needsUpdate = true }); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; mat.map = tex; mat.needsUpdate = true; vid = document.createElement('video'); Object.assign(vid, { src: `/theme/screens/${key}.mp4`, muted: true, loop: true, playsInline: true, preload: 'auto' }); vid.setAttribute('playsinline', ''); vt = new T.VideoTexture(vid); vt.colorSpace = T.SRGBColorSpace; vt.generateMipmaps = false; vm.map = tex; vm.needsUpdate = true; const first = big.children[1].geometry.attributes.uv, full = first.array.slice(); big.userData.uv = first; setCell(big, 0); vid.addEventListener('playing', () => { first.array.set(full); first.needsUpdate = true; vm.map = vt; vm.needsUpdate = true }, { once: true }) },
+    unload() { if (!on) return; on = false; vid.pause(); vid.removeAttribute('src'); vid.load(); vt.dispose(); tex.dispose(); tex = null; mat.map = vm.map = null; mat.needsUpdate = vm.needsUpdate = true },
+    play(b) { if (!on) return; if (b && vid.paused) vid.play().catch(() => { }); else if (!b && !vid.paused) vid.pause() },
+    run(t, night, near) { /* near: 0 far away .. 1 arrived */
+      st.rise += (Math.max(st.rise, near) - st.rise) * .12; const R = st.rise; const lit = tex && tex.image ? 1 - night * .1 : .03; dark.setScalar(lit); mat.color.copy(dark); vm.color.copy(dark);
+      panels.forEach((p, i) => { const a = i ? .12 + p.userData.y / 24 * .6 + p.userData.sp * .08 : 0, u = Math.min(1, Math.max(0, (R - a) / .2)), e = 1 - Math.pow(1 - u, 3) * (1 - u * .0); p.visible = u > 0; let flip = 0; if (i && u === 1) { const per = 7 + p.userData.sp * 6, q = (t + p.userData.sp * 30) % per; if (q < 1) { flip = q; if (q > .5 && !p.userData.sw) { p.userData.sw = 1; setCell(p, (p.userData.cell + 3) % 8) } } else p.userData.sw = 0 } p.rotation.x = -(1 - e) * 1.5; p.rotation.y = flip ? (flip < .5 ? flip * Math.PI : (flip - 1) * Math.PI) : 0; p.position.z = .16 + (flip ? Math.sin(flip * Math.PI) * 2.2 : 0) }) } };
+  return g;
+}

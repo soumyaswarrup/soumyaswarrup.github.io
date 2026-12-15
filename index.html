@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/theme/icon.png">
 <link rel="preload" href="/theme/yatra.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=trek2">
+<link rel="stylesheet" href="/site.css?v=trek3">
 </head>
 <body>
 <script>function flipTheme(){var d=document.documentElement,t=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=t;try{localStorage.theme=t}catch(e){}document.querySelectorAll(".mode").forEach(function(b){b.setAttribute("aria-label",t==="dark"?"Switch to normal mode":"Switch to dark mode")})}</script>
@@ -39,8 +39,9 @@
       <a class="skip" href="#about">Skip the walk</a>
     </div>
     <article class="card" aria-live="polite"></article>
+    <div class="way"><span></span><button type="button">Get there faster</button></div>
     <div class="finale"><h2>That's everything I've built so far</h2><p>Pick any one to walk back to it, or keep scrolling to read about me.</p><p class="cta"><a class="btn" href="#about">About me</a><a class="btn plain" href="#contact">Contact</a></p></div>
-    <div class="dock"><div class="swap2" role="group" aria-label="Trail"><button type="button" data-trail="himachal">Himachal</button><button type="button" data-trail="uttarakhand">Uttarakhand</button></div><div class="map" role="group" aria-label="Stops"></div></div>
+    <div class="dock"><div class="swap2" role="group" aria-label="Trail"><button type="button" data-trail="himachal">Himachal</button><button type="button" data-trail="uttarakhand">Uttarakhand</button></div><div class="map" role="group" aria-label="Stops"></div><button class="snd" type="button" aria-pressed="false" aria-label="Footstep sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
   </div>
 </section>
 <header class="hero still">
@@ -88,7 +89,7 @@
     <p class="note">All free. The games run in your browser.</p>
     <article class="feature">
       <a class="pic" href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener"><img src="/theme/opensec-weekly.webp" width="1200" height="627" alt="OpenSec Weekly" loading="lazy"></a>
-      <div><h3><a href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">OpenSec Weekly</a></h3><p>Where I write about what's happening in security. I run it on my own, and it's free on LinkedIn.</p><p class="cta"><a class="btn" href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">Read the newsletter</a></p></div>
+      <div><h3><a href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">OpenSec Weekly</a></h3><p>One cybersecurity tool every week: what it does, where it helps and what I think of it. Free on LinkedIn.</p><p class="cta"><a class="btn" href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">Read the newsletter</a></p></div>
     </article>
     <article class="feature flip">
       <a class="pic" href="https://www.infosectools.site" target="_blank" rel="noopener"><img src="/theme/infosec-tools.webp" width="1200" height="627" alt="InfoSec Tools" loading="lazy"></a>
@@ -127,7 +128,7 @@
 <footer class="ground">© 2026 Soumya Swarup Sahoo</footer>
 <script type="module">
 let ok=false;try{const c=document.createElement('canvas');ok=!!c.getContext('webgl2')}catch(e){}
-if(ok)import('/theme/trek.js?v=2').catch(()=>document.documentElement.classList.add('flat'));else document.documentElement.classList.add('flat');
+if(ok)import('/theme/trek.js?v=3').catch(()=>document.documentElement.classList.add('flat'));else document.documentElement.classList.add('flat');
 </script>
 </body>
 </html>

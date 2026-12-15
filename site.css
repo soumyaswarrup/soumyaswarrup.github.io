@@ -185,3 +185,14 @@ html:not([data-theme=dark]) .star span{top:54px}
 @media(max-height:620px) and (min-width:801px){.card .shot{display:none}.intro{top:76px}.intro h1{font-size:44px}}
 @media(prefers-reduced-motion:reduce){.stage *,.stage canvas{transition-duration:.01s!important}}
 @media(max-width:560px){nav{position:relative}nav .mode{position:absolute;right:-6px;top:max(10px,env(safe-area-inset-top))}.pick b{font-size:21px}.star span{font-size:14px}#trek[data-at=end] .star:nth-child(3) span,#trek[data-at=end] .star:nth-child(7) span{top:auto;bottom:36px}#trek[data-at=end] .star:nth-child(4) span{transform:translateX(-50%) translateY(2px)}#trek[data-at=end] .star:nth-child(6) span{transform:translateX(-94%)}}
+
+/* slow walk */
+.card{width:330px;bottom:96px;padding:10px 12px 14px}
+.way{position:absolute;z-index:3;left:0;right:0;bottom:104px;display:flex;justify-content:center;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:0 20px;transition:opacity .5s,visibility .5s}
+.way span{font:400 clamp(24px,2.6vw,34px)/1.15 Yatra,sans-serif;text-align:center}
+.way button{font:600 16px/1 Mukta,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+#trek:not([data-at=walk]) .way{opacity:0;visibility:hidden;transition-duration:.2s}
+.snd{width:48px;height:48px;flex:none;border:0;border-radius:12px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.snd svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.snd[aria-pressed=true] .off,.snd[aria-pressed=false] .on{display:none}
+@media(max-width:800px){.card,.card.flip{display:block;padding:12px 12px 14px;bottom:76px}.card>div{padding:0 4px}.way{bottom:84px}.map{max-width:150px}.map button{width:11px}.map button::before{width:9px;height:9px;margin:-4.5px}.snd{width:44px;height:44px}.swap2 button{padding:0 9px}}
