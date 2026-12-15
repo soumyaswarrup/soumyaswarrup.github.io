@@ -13,7 +13,7 @@ const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i,
 const ridged = (x, y) => { let a = .55, s = 0; for (let k = 0; k < 4; k++) { const n = 1 - Math.abs(2 * noise(x, y) - 1); s += a * n * n; x *= 2.1; y *= 2.1; a *= .48 } return s };
 const pathX = d => 13 * Math.sin(d * .017 + seed) + 5 * Math.sin(d * .043 + seed * 2);
 const baseY = d => 5 * Math.sin(d * .013 + seed) + d * .022;
-let spots = [];               // landmark pads: {x,z,water}
+let spots = [], lands = [];               // landmark pads: {x,z,water}
 const side = i => i % 2 ? -1 : 1;
 function height(x, z) {
   const d = -z, dx = x - pathX(d), a = Math.abs(dx), b = baseY(d);
@@ -39,17 +39,25 @@ let night = root.dataset.theme === 'light' ? 0 : 1, nightT = night, trail = 'him
 const mix = (k, i) => { const p = PAL[trail], a = i === undefined ? p.day[k] : p.day[k][i], b = i === undefined ? p.night[k] : p.night[k][i]; return C(a).lerp(C(b), night) };
 /* lights */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1), sun = new THREE.DirectionalLight(0xffffff, 1); sun.position.set(-60, 70, 20); scene.add(hemi, sun);
+const blaze = new THREE.PointLight('#ff9a3d', 0, 24, 1.3); scene.add(blaze);
 const lamp = new THREE.SpotLight(0xffe2b0, 0, 60, .5, .75, 1.1); lamp.position.set(0, .25, 0); lamp.target.position.set(0, -1.6, -9); cam.add(lamp, lamp.target);
 /* ---------- sky ---------- */
 const sky = new THREE.Group(); scene.add(sky);
-const skyU = { top: { value: C('#000') }, mid: { value: C('#000') }, low: { value: C('#000') }, n: { value: 1 }, t: { value: 0 } };
+function milky() { // soft band of light, drawn once
+  const W = 1024, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(21); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+  const blob = (X, Y, R, col) => { for (const o of [-W, 0, W]) { if (X + o < -R || X + o > W + R) continue; const g = x.createRadialGradient(X + o, Y, 0, X + o, Y, R); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(X + o - R, Y - R, R * 2, R * 2) } };
+  for (let i = 0; i < 520; i++) { const X = r() * W, q = (r() + r() + r()) / 3 - .5, R = 14 + r() * 46; blob(X, H / 2 + q * 170 + Math.sin(X / W * Math.PI * 4) * 12, R, `rgba(${88 + r() * 40 | 0},${84 + r() * 30 | 0},${130 + r() * 40 | 0},${.05 + r() * .09})`) }
+  x.globalCompositeOperation = 'multiply'; for (let i = 0; i < 130; i++) { const X = r() * W, R = 10 + r() * 26; for (const o of [-W, 0, W]) { const g = x.createRadialGradient(X + o, H / 2 + (r() - .5) * 50, 0, X + o, H / 2, R); g.addColorStop(0, 'rgba(24,22,48,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(X + o - R, H / 2 - R * 2, R * 2, R * 4) } }
+  x.globalCompositeOperation = 'source-over'; const q = document.createElement('canvas'); q.width = 200; q.height = 50; const y = q.getContext('2d'); y.imageSmoothingQuality = x.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, 200, 50); x.drawImage(q, 0, 0, W, H);
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t }
+const skyU = { top: { value: C('#000') }, mid: { value: C('#000') }, low: { value: C('#000') }, n: { value: 1 }, t: { value: 0 }, mw: { value: milky() } };
 const dome = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: skyU,
   vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec3 v;uniform vec3 top,mid,low;uniform float n;
-  float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
-  float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  uniform sampler2D mw;
   void main(){vec3 d=normalize(v);float y=max(d.y,0.);vec3 c=mix(low,mid,smoothstep(0.,.24,y));c=mix(c,top,smoothstep(.18,.75,y));
-  if(n>.01){float b=dot(d,normalize(vec3(.62,.5,.6)));float g=exp(-b*b*22.);float q=ns(d*5.)*.6+ns(d*11.)*.3+ns(d*25.)*.16;c+=n*g*smoothstep(.3,1.,q)*vec3(.34,.32,.5)*smoothstep(.02,.3,y);}
+  vec3 A=vec3(.62,.5,.6)/.998,U=normalize(cross(A,vec3(0.,1.,0.))),W=cross(A,U);float b=dot(d,A);
+  if(n>.01&&abs(b)<.5){float an=atan(dot(d,W),dot(d,U))/6.28318+.5;c+=n*texture2D(mw,vec2(an,b+.5)).rgb*smoothstep(.02,.3,y);}
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
   }` })); dome.renderOrder = -20; sky.add(dome);
@@ -86,7 +94,7 @@ function build(name) {
   trail = name; seed = TRAILS[name].seed; tickers.length = 0;
   if (world) { scene.remove(world); world.traverse(o => { o.geometry?.dispose(); if (o.material && o.material !== landMat) { o.material.map?.dispose(); o.material.dispose?.() } }) }
   ridges.splice(0).forEach(r => { sky.remove(r.a, r.b);[r.a, r.b].forEach(m => { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose() }) });
-  world = new THREE.Group(); scene.add(world); spots = [];
+  world = new THREE.Group(); scene.add(world); spots = []; lands = [];
   const places = TRAILS[name].places;
   spots = places.map((p, i) => { const d = D(i) + 19, x = pathX(d) + side(i) * (p.water ? 13.5 : 11.5); return { x, z: -d, y: baseY(d) + .35, water: p.water } });
   /* ground */
@@ -103,7 +111,7 @@ function build(name) {
   const G = small ? 900 : 2600, blade = new THREE.ConeGeometry(.028, .34, 3); blade.translate(0, .15, 0); const tuft = new THREE.InstancedMesh(blade, new THREE.MeshLambertMaterial({ flatShading: true }), G); for (let i = 0; i < G; i++) { const d = r() * END, a = 1.9 + Math.pow(r(), 1.6) * 8, x = pathX(d) + (r() < .5 ? -a : a); e.set((r() - .5) * .7, r() * 6, (r() - .5) * .7); m.compose(v.set(x, height(x, -d) - .03, -d), qn.setFromEuler(e), s3.setScalar(.6 + r())); tuft.setMatrixAt(i, m); tuft.setColorAt(i, c.set('#6f9a55').lerp(tmp.set('#c2b463'), r())) } tuft.frustumCulled = false; world.add(tuft);
   const R = small ? 90 : 180, rock = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.3), new THREE.MeshLambertMaterial({ color: '#b3abb5', flatShading: true }), R); for (let i = 0; i < R; i++) { const d = r() * END, a = 1.8 + r() * 5, x = pathX(d) + (r() < .5 ? -a : a); e.set(r() * 3, r() * 3, 0); m.compose(v.set(x, height(x, -d), -d), qn.setFromEuler(e), s3.set(.5 + r(), .4 + r() * .6, .5 + r())); rock.setMatrixAt(i, m) } rock.frustumCulled = false; world.add(rock);
   /* places */
-  places.forEach((p, i) => { const s = spots[i], L = landmark(p, rng(i * 13 + seed)); L.position.set(s.x, s.y, s.z); L.rotation.y = side(i) > 0 ? -.75 : .75; world.add(L); const d = D(i) + 8.2, x = pathX(d) + side(i) * 3.4, M = milestone(p.name); M.position.set(x, height(x, -d) - .06, -d); M.rotation.y = side(i) > 0 ? -.34 : .34; world.add(M) });
+  places.forEach((p, i) => { const s = spots[i], L = landmark(p, rng(i * 13 + seed)); L.position.set(s.x, s.y, s.z); L.rotation.y = side(i) > 0 ? -.75 : .75; world.add(L); lands.push(L); L.userData.run = tickers.splice(0); L.userData.d = D(i) + 19; const d = D(i) + 8.2, x = pathX(d) + side(i) * 3.4, M = milestone(p.name); M.position.set(x, height(x, -d) - .06, -d); M.rotation.y = side(i) > 0 ? -.34 : .34; world.add(M) });
   for (let k = 0; k < 3; k++) ridges.push(makeRidge(k));
   applyTheme();
 }
@@ -153,13 +161,13 @@ addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.c
 addEventListener('scroll', read, { passive: true });
 function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 70 : 58; cam.updateProjectionMatrix(); layoutStars(); if (world) applyTheme(); const q = Math.tan(cam.fov * Math.PI / 360) * 1; rig.userData.x = Math.min(.62, q * cam.aspect * .66); read() }
 addEventListener('resize', size); new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) { t0 = performance.now(); requestAnimationFrame(frame) } }).observe(stage);
-const V = new THREE.Vector3(); let slow = 0, queued = false, step = 0, lastD = 0, pace = 0;
+const V = new THREE.Vector3(); let avg = 16, settle = 0, queued = false, step = 0, lastD = 0, pace = 0;
 function frame(now) {
   if (!visible || document.hidden) return; requestAnimationFrame(frame); draw(now)
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && visible) { t0 = performance.now(); requestAnimationFrame(frame) } });
 function draw(now, snap) {
-  const ms = now - t0, dt = clamp(ms / 1000, 0, .05); t0 = now; if (!snap) { if (ms > 34) slow++; else slow = Math.max(0, slow - .5); if (slow > 50 && dpr > .8) { dpr = Math.max(.8, dpr * .75); renderer.setPixelRatio(dpr); starMat.uniforms.px.value = ff.material.uniforms.px.value = dpr; size(); slow = 0 } }
+  const ms = now - t0, dt = clamp(ms / 1000, 0, .1); t0 = now; if (!snap) { avg = lerp(avg, Math.min(ms, 120), .12); if (++settle > 24 && avg > 30 && dpr > .55 && ms < 400) { dpr = Math.max(.55, dpr * (avg > 60 ? .6 : .8)); renderer.setPixelRatio(dpr); starMat.uniforms.px.value = ff.material.uniforms.px.value = Math.max(dpr, .8); size(); settle = 0; avg = 20 } }
   skyU.t.value += dt; const T = skyU.t.value;
   p = snap || RM ? tp : lerp(p, tp, 1 - Math.exp(-dt * 5)); if (Math.abs(night - nightT) > .002) { night = snap ? nightT : lerp(night, nightT, 1 - Math.exp(-dt * 3.2)); if (Math.abs(night - nightT) < .004) night = nightT; applyTheme() }
   if (fly < 1) fly = snap ? 1 : Math.min(1, fly + dt / 4.2); const fe = 1 - Math.pow(1 - fly, 3);
@@ -172,7 +180,7 @@ function draw(now, snap) {
   cam.rotation.set(pitch - ly * .09 - (1 - fe) * .42, yaw - lx * .16, Math.sin(ph) * .008 * bob); if (fly < 1) { cam.position.y += (1 - fe) * 46; cam.position.z += (1 - fe) * 36 }
   sky.position.set(cam.position.x, cam.position.y * .55, cam.position.z); ff.position.set(x, y, -d);
   const X = rig.userData.x, hide = end * .9 + (1 - fe) * .9 + (tall ? .17 : open * .05); pl.position.set(-X, -.47 - hide + Math.sin(ph) * .05 * bob, -.98 - Math.cos(ph) * .13 * bob); pr.position.set(X, -.47 - hide - Math.sin(ph) * .05 * bob, -.98 + Math.cos(ph) * .13 * bob); pl.rotation.set(-.28 + Math.cos(ph) * .16 * bob, 0, -.1); pr.rotation.set(-.28 - Math.cos(ph) * .16 * bob, 0, .1);
-  for (const f of tickers) f(T, night);
+  let fire = null; for (const L of lands) { const q = L.userData.d - d; L.visible = q > -16 && q < 165; if (!L.visible) continue; for (const f of L.userData.run) f(T, night); if (L.userData.fire && q < 70) fire = fire || L } if (fire) { fire.userData.fire.getWorldPosition(blaze.position); blaze.position.y += 1.3; blaze.intensity = (5 + 1.2 * Math.sin(T * 13) + .8 * Math.sin(T * 7.3)) * (.2 + night) } else blaze.intensity = 0;
   const lp = lineG.attributes.position.array, W = stage.clientWidth, H = stage.clientHeight;
   nodes.forEach((n, i) => {
     if (p > i + .62) n.on = true; n.born = n.on ? (snap ? 1 : Math.min(1, n.born + dt / 1.5)) : 0; const b = 1 - Math.pow(1 - n.born, 4), cur = act === i ? 1 : 0; n.cur = lerp(n.cur || 0, cur, .08);
