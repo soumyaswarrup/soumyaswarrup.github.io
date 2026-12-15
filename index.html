@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soumya Swarup Sahoo: cybersecurity, tools and games</title>
 <meta name="description" content="Product Specialist in cybersecurity at WhizHack. I write OpenSec Weekly and turn security into small tools and games.">
-<meta name="theme-color" content="#f6e7d0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141a2e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#111727">
+<script>(function(d){var t;try{t=localStorage.theme}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js")})(document.documentElement)</script>
 <meta property="og:title" content="Soumya Swarup Sahoo: cybersecurity, tools and games">
 <meta property="og:description" content="Product Specialist in cybersecurity at WhizHack. I write OpenSec Weekly and turn security into small tools and games.">
 <meta property="og:url" content="https://soumyaswarrup.github.io/">
@@ -14,20 +14,46 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/theme/icon.png">
 <link rel="preload" href="/theme/yatra.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=mountains">
+<link rel="stylesheet" href="/site.css?v=trek">
 </head>
 <body>
-<header class="hero">
+<script>function flipTheme(){var d=document.documentElement,t=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=t;try{localStorage.theme=t}catch(e){}document.querySelectorAll(".mode").forEach(function(b){b.setAttribute("aria-label",t==="dark"?"Switch to normal mode":"Switch to dark mode")})}</script>
+<section id="trek" aria-label="A walk through the mountains and my projects" data-at="start">
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="stars"></div>
+    <div class="top">  <div class="wrap">
+    <nav>
+      <a class="me" href="/">Soumya</a>
+      <div class="links"><a class="on" href="/">Home</a><a href="/games/">Games</a><a href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">Newsletter</a><a href="/#contact">Contact</a><button class="mode" type="button" onclick="flipTheme()" aria-label="Switch between dark and normal mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button></div>
+    </nav>
+    </div></div>
+    <div class="intro">
+      <h1>Soumya Swarup Sahoo</h1>
+      <p>I'm a Product Specialist in cybersecurity at WhizHack. Come for a walk. At every stop, one of my projects turns up in the sky.</p>
+      <p class="ask">Which trail?</p>
+      <div class="picks">
+        <button class="pick" type="button" data-trail="himachal"><b>Himachal</b><span>Shimla to McLeod Ganj, 10 stops</span></button>
+        <button class="pick" type="button" data-trail="uttarakhand"><b>Uttarakhand</b><span>Haridwar to Mukteshwar, 10 stops</span></button>
+      </div>
+      <a class="skip" href="#about">Skip the walk</a>
+    </div>
+    <article class="card" aria-live="polite"></article>
+    <div class="finale"><h2>That's everything I've built so far</h2><p>Pick any one to walk back to it, or keep scrolling to read about me.</p><p class="cta"><a class="btn" href="#about">About me</a><a class="btn plain" href="#contact">Contact</a></p></div>
+    <div class="dock"><div class="swap2" role="group" aria-label="Trail"><button type="button" data-trail="himachal">Himachal</button><button type="button" data-trail="uttarakhand">Uttarakhand</button></div><div class="map" role="group" aria-label="Stops"></div></div>
+  </div>
+</section>
+<header class="hero still">
   <div class="wrap">
     <nav>
       <a class="me" href="/">Soumya</a>
-      <div class="links"><a class="on" href="/">Home</a><a href="/games/">Games</a><a href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">Newsletter</a><a href="/#contact">Contact</a></div>
+      <div class="links"><a class="on" href="/">Home</a><a href="/games/">Games</a><a href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">Newsletter</a><a href="/#contact">Contact</a><button class="mode" type="button" onclick="flipTheme()" aria-label="Switch between dark and normal mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button></div>
     </nav>
     <h1>Soumya Swarup Sahoo</h1>
     <p>I'm a Product Specialist at WhizHack. I explain security products to the people who buy them, and after work I turn security into small tools and games.</p>
     <div class="cta"><a class="btn" href="https://www.linkedin.com/in/soumyaswarrup/" target="_blank" rel="noopener">LinkedIn</a><a class="btn plain" href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">OpenSec Weekly</a><a class="btn plain" href="https://github.com/soumyaswarrup" target="_blank" rel="noopener">GitHub</a></div>
   </div>
-  <picture class="hills"><source media="(prefers-color-scheme: dark)" srcset="/theme/hills-dark.svg"><img src="/theme/hills-light.svg" width="1280" height="490" alt="Hand-drawn Himalayan ridges, a paraglider, and a yellow milestone that says 0 km, Himachal Pradesh"></picture>
+  <div class="hills"><img class="day" src="/theme/hills-light.svg" width="1280" height="490" alt="Hand-drawn Himalayan ridges, a paraglider, and a yellow milestone that says 0 km, Himachal Pradesh" loading="lazy"><img class="night" src="/theme/hills-dark.svg" width="1280" height="490" alt="Himalayan ridges at night" loading="lazy"></div>
 </header>
 
 <main class="wrap">
@@ -41,7 +67,7 @@
     <img src="/theme/soumya.webp" width="260" height="260" alt="Pencil portrait of Soumya with mountains behind him">
   </section>
 
-  <picture class="scene"><source media="(prefers-color-scheme: dark)" srcset="/theme/triund-dark.svg"><img src="/theme/triund-light.svg" width="1280" height="420" alt="Drawing of tents and a campfire under the snow peaks at Triund" loading="lazy"></picture>
+  <div class="scene"><img class="day" src="/theme/triund-light.svg" width="1280" height="420" alt="Drawing of tents and a campfire under the snow peaks at Triund" loading="lazy"><img class="night" src="/theme/triund-dark.svg" width="1280" height="420" alt="Drawing of tents and a campfire under the snow peaks at Triund" loading="lazy"></div>
 
   <section id="what">
     <h2>What I do</h2>
@@ -55,7 +81,7 @@
     </div>
   </section>
 
-  <picture class="scene"><source media="(prefers-color-scheme: dark)" srcset="/theme/bir-dark.svg"><img src="/theme/bir-light.svg" width="1280" height="420" alt="Drawing of paragliders over the green valley at Bir" loading="lazy"></picture>
+  <div class="scene"><img class="day" src="/theme/bir-light.svg" width="1280" height="420" alt="Drawing of paragliders over the green valley at Bir" loading="lazy"><img class="night" src="/theme/bir-dark.svg" width="1280" height="420" alt="Drawing of paragliders over the green valley at Bir" loading="lazy"></div>
 
   <section id="work">
     <h2>Things I've built</h2>
@@ -80,7 +106,7 @@
     </div>
   </section>
 
-  <picture class="scene"><source media="(prefers-color-scheme: dark)" srcset="/theme/road-dark.svg"><img src="/theme/road-light.svg" width="1280" height="420" alt="Drawing of a winding mountain road under a string of prayer flags" loading="lazy"></picture>
+  <div class="scene"><img class="day" src="/theme/road-light.svg" width="1280" height="420" alt="Drawing of a winding mountain road under a string of prayer flags" loading="lazy"><img class="night" src="/theme/road-dark.svg" width="1280" height="420" alt="Drawing of a winding mountain road under a string of prayer flags" loading="lazy"></div>
 
   <section id="stack">
     <h2>What I work with</h2>
@@ -99,5 +125,9 @@
   </section></div>
 </main>
 <footer class="ground">© 2026 Soumya Swarup Sahoo</footer>
+<script type="module">
+let ok=false;try{const c=document.createElement('canvas');ok=!!c.getContext('webgl2')}catch(e){}
+if(ok)import('/theme/trek.js?v=1').catch(()=>document.documentElement.classList.add('flat'));else document.documentElement.classList.add('flat');
+</script>
 </body>
 </html>
