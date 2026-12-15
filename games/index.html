@@ -3,76 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Games — Soumya Swarup Sahoo</title>
-<meta name="description" content="Decoy Dash and Merge Rush: phone games that teach security, each with a comic that unlocks at a score of 10.">
-<meta name="theme-color" content="#0d0c14">
+<title>Games by Soumya Swarup Sahoo</title>
+<meta name="description" content="Decoy Dash, WhizHack Shootout and Merge Rush: browser games that teach security, each with a comic to unlock.">
+<meta name="theme-color" content="#f6e7d0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141a2e" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Games by Soumya Swarup Sahoo">
-<meta property="og:description" content="Decoy Dash and Merge Rush: tap-to-fly security games with unlockable comics.">
+<meta property="og:description" content="Decoy Dash, WhizHack Shootout and Merge Rush: browser games that teach security, each with a comic to unlock.">
 <meta property="og:url" content="https://soumyaswarrup.github.io/games/">
-<meta property="og:image" content="https://soumyaswarrup.github.io/decoy-dash/art/og.jpg">
+<meta property="og:image" content="https://soumyaswarrup.github.io/theme/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css">
+<link rel="icon" href="/theme/icon.png">
+<link rel="preload" href="/theme/yatra.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=himachal">
 </head>
 <body>
-<div class="wrap">
-  <nav style="flex-wrap:wrap">
-    <a class="me bang" href="/" style="text-decoration:none">SOUMYA SWARUP SAHOO</a>
-    <div class="links"><a href="/">Home</a><a class="on" href="/games/">Games</a><a href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">Newsletter</a><a href="/#contact">Contact</a></div>
-  </nav>
+<header class="hero band">
+  <div class="wrap">
+    <nav>
+      <a class="me" href="/">Soumya Swarup Sahoo</a>
+      <div class="links"><a href="/">Home</a><a class="on" href="/games/">Games</a><a href="https://www.linkedin.com/newsletters/opensec-weekly-7224090788576555011/" target="_blank" rel="noopener">Newsletter</a><a href="/#contact">Contact</a></div>
+    </nav>
+    <h1>Games</h1>
+    <p>Built for phones and booth screens. Every game unlocks a comic.</p>
+  </div>
+  <picture class="hills"><source media="(prefers-color-scheme: dark)" srcset="/theme/hills-dark.svg"><img src="/theme/hills-light.svg" width="1280" height="490" alt="Hand-drawn Himalayan ridges, a paraglider, and a yellow milestone that says 0 km, Himachal Pradesh"></picture>
+</header>
 
-  <section id="games" style="margin-top:0">
-    <div class="sh"><h2 class="bang">THE GAMES</h2><span>Built for phones and booth screens. Every game unlocks a comic.</span></div>
-    <div class="games">
-      <article class="game dd" id="decoy-dash">
-        <div class="shot"><img src="/decoy-dash/art/og.jpg" alt="Decoy Dash game artwork" loading="lazy"><span class="badge px">OT SECURITY</span></div>
-        <div class="body">
-          <div class="for">WhizHack · AISS 2026 booth</div>
-          <h3 class="bang">DECOY DASH</h3>
-          <p>Fly a rogue bot through a power plant's network. Every easy way in is a trap: decoy PLCs, fake credentials, shifting sensors, segment walls and inline IPS beams. A game about deception in OT security.</p>
-          <div class="chips"><i>Deception</i><i>Honeytokens</i><i>Micro-segmentation</i><i>Inline IPS</i></div>
-          <a class="comic" href="/decoy-dash/book/"><img src="/decoy-dash/book/img/p01.jpg" alt="" loading="lazy"><span><b>THE TRAP DOOR</b><small>16-page deception field guide, unlocked in the game</small></span></a>
-          <div class="row"><a class="btn play" href="/decoy-dash/">Play</a><a class="btn" href="/decoy-dash/#board">Leaderboard</a></div>
-        </div>
-      </article>
-
-      <article class="game ts" id="shootout">
-        <div class="shot"><img src="/shootout/art/og.jpg" alt="WhizHack Shootout artwork: a power plant at night" loading="lazy"><span class="badge px">OT SECURITY</span></div>
-        <div class="body">
-          <div class="for">WhizHack · AISS 2026 booth</div>
-          <h3 class="bang">WHIZHACK SHOOTOUT</h3>
-          <p>Make a finger gun at your webcam and drop your thumb to fire. The targets are devices on a power plant's network: shoot the intruders, spare the real PLCs and HMIs, and let the WhizHack decoys expose the intruders disguised as normal equipment. Built on the Finger Gun Tabs gesture engine.</p>
-          <div class="chips"><i>Deception</i><i>Asset visibility</i><i>Cloned devices</i><i>Hand tracking</i></div>
-          <a class="comic" href="/shootout/comic/"><img src="/decoy-dash/comic/pages/page-01.jpg" alt="" loading="lazy"><span><b>THE DECOY FILES #1</b><small>16-page comic, unlocked at 5 kills</small></span></a>
-          <div class="row"><a class="btn play" href="/shootout/">Play</a></div>
-        </div>
-      </article>
-
-      <article class="game mr" id="merge-rush">
-        <div class="shot"><img src="/merge-rush/comic/pages/page-01.jpg" alt="Checkmate comic cover from Merge Rush" loading="lazy" style="object-position:50% 22%"><span class="badge px">APPSEC</span></div>
-        <div class="body">
-          <div class="for">Inspired by CodeAnt AI</div>
-          <h3 class="bang">MERGE RUSH</h3>
-          <p>Fly Ant and your pull request to production. Dodge bugs, moving vulnerabilities, IaC misconfigurations and quality gates, and skip the vulnerable packages. A game about AI code review.</p>
-          <div class="chips"><i>AI code review</i><i>SAST</i><i>SCA</i><i>IaC scanning</i></div>
-          <a class="comic" href="/merge-rush/comic/"><img src="/merge-rush/comic/pages/page-01.jpg" alt="" loading="lazy"><span><b>CHECKMATE #1</b><small>46-page comic, unlocked in the game</small></span></a>
-          <div class="row"><a class="btn play" href="/merge-rush/">Play</a><a class="btn" href="/merge-rush/#board">Leaderboard</a></div>
-        </div>
-      </article>
+<main class="wrap">
+  <section class="game" id="decoy-dash">
+    <a class="pic" href="/decoy-dash/"><img src="/theme/decoy-dash.webp" width="1200" height="627" alt="Decoy Dash"></a>
+    <div>
+      <h2>Decoy Dash</h2>
+      <p class="for">Made for the WhizHack booth at AISS 2026</p>
+      <p>Fly a rogue bot through a power plant's network. Every easy way in is a trap: decoy PLCs, fake credentials, shifting sensors, segment walls and inline IPS beams.</p>
+      <a class="comic" href="/decoy-dash/book/"><img src="/decoy-dash/book/img/p01.jpg" alt="" loading="lazy"><span><b>The Trap Door</b><small>16-page deception field guide, unlocked in the game</small></span></a>
+      <div class="cta"><a class="btn" href="/decoy-dash/">Play</a><a class="btn plain" href="/decoy-dash/#board">Leaderboard</a></div>
+    </div>
+  </section>
+  <section class="game" id="shootout">
+    <a class="pic" href="/shootout/"><img src="/theme/shootout.webp" width="1200" height="627" alt="Shootout"></a>
+    <div>
+      <h2>Shootout</h2>
+      <p class="for">Made for the WhizHack booth at AISS 2026</p>
+      <p>Make a finger gun at your webcam and drop your thumb to fire. Shoot the intruders, spare the real PLCs and HMIs, and let the decoys expose the ones disguised as normal equipment. Built on the Finger Gun Tabs gesture engine.</p>
+      <a class="comic" href="/shootout/comic/"><img src="/decoy-dash/comic/pages/page-01.jpg" alt="" loading="lazy"><span><b>The Decoy Files #1</b><small>16-page comic, unlocked at 5 kills</small></span></a>
+      <div class="cta"><a class="btn" href="/shootout/">Play</a></div>
+    </div>
+  </section>
+  <section class="game" id="merge-rush">
+    <a class="pic" href="/merge-rush/"><img src="/theme/merge-rush.webp" width="1200" height="627" alt="Merge Rush"></a>
+    <div>
+      <h2>Merge Rush</h2>
+      <p class="for">Inspired by CodeAnt AI</p>
+      <p>Fly Ant and your pull request to production. Dodge bugs, moving vulnerabilities, IaC misconfigurations and quality gates, and skip the vulnerable packages.</p>
+      <a class="comic" href="/merge-rush/comic/"><img src="/merge-rush/comic/pages/page-01.jpg" alt="" loading="lazy"><span><b>Checkmate #1</b><small>46-page comic, unlocked in the game</small></span></a>
+      <div class="cta"><a class="btn" href="/merge-rush/">Play</a><a class="btn plain" href="/merge-rush/#board">Leaderboard</a></div>
     </div>
   </section>
 
   <section>
-    <div class="sh"><h2 class="bang">HOW THEY WORK AT A BOOTH</h2></div>
-    <div class="how">
-      <div class="step"><div class="n bang">1. SCAN</div><h4>A QR on the stand</h4><p>Visitors play on their own phone in 30 to 60 seconds. No app, no install.</p></div>
-      <div class="step"><div class="n bang">2. LEARN</div><h4>Every obstacle is a real feature</h4><p>Each run ends by explaining which product capability caught you, so the pitch lands while they're having fun.</p></div>
-      <div class="step"><div class="n bang">3. UNLOCK</div><h4>A comic as the reward</h4><p>Score 10 to unlock the comic. Players sign up with a work email, which gives the team qualified leads and a live leaderboard for the big screen.</p></div>
+    <h2>How they work at a booth</h2>
+    <div class="booth">
+      <div><h3>Scan</h3><p>Visitors scan a QR on the stand and play on their own phone in 30 to 60 seconds. No app, no install.</p></div>
+      <div><h3>Learn</h3><p>Every obstacle is a real product feature. Each run ends by explaining which one caught you.</p></div>
+      <div><h3>Unlock</h3><p>A good score unlocks the comic. Players sign up with a work email, so the team gets leads and a live leaderboard for the big screen.</p></div>
     </div>
   </section>
-
-  <footer>© 2026 Soumya Swarup Sahoo. Merge Rush and Checkmate are independent fan work inspired by CodeAnt AI, not official CodeAnt AI publications.</footer>
-</div>
+</main>
+<footer class="ground" style="margin-top:88px">© 2026 Soumya Swarup Sahoo. Merge Rush and Checkmate are independent fan work inspired by CodeAnt AI, not official CodeAnt AI publications.</footer>
 </body>
 </html>
